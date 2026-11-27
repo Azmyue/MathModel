@@ -20,7 +20,7 @@
 | [`CUMCM2026_D/`](CUMCM2026_D/) | 2026 国赛 D | 复杂电磁环境时频冲突检测与消解 |
 | [`skills/`](skills/) | 工作流 | 竞赛分工、论文模板、建模规范 |
 | [`bin/`](bin/) | 脚本 | `mma`、`tex_to_docx.py` |
-| [`wiki/`](wiki/) | 笔记 | 概念索引 + 国赛 LaTeX 样张 |
+| [`wiki/`](wiki/) | 知识库 | 案例 / 概念 / 硬规则；由进化轮次写入 |
 
 每道赛题目录约定（CUMCM2026_D 除外）：
 
@@ -49,9 +49,9 @@ pip install numpy scipy pandas matplotlib scikit-learn \
             xgboost openpyxl seaborn
 ```
 
-可选：`pandoc`（tex → docx）、`git`。
+可选：`pandoc`（tex → docx）。
 
-本仓库 **没有** 附带 `.venv` 和 Pandoc 二进制。`bin/mma` 里的路径仍指向原数据盘（`/mnt/data20g/math-modeling`），在本机克隆后需自行改环境变量，或直接用各题目录下的脚本。
+`bin/mma` 默认路径指向本机建模根目录，克隆后按环境改 `MATH_MODELING_ROOT`，或直接运行各题 `code/` 下的脚本。
 
 ---
 
@@ -140,18 +140,78 @@ bash compile_check.sh          # 默认 cumcm-layout.tex
 
 ---
 
+## 知识库自动进化
+
+建模 skill 会按轮次吃论文、抽路径、回写 wiki 和硬规则。操作说明在 [`skills/math-modeling-contest/references/evolution.md`](skills/math-modeling-contest/references/evolution.md)。
+
+**何时跑一轮**
+
+- 说「继续进化 / 灌论文 / lint wiki」
+- 刚写完一题或刚读完一篇获奖论文
+- 已挂定时任务时按点触发
+
+**一轮动作（按序）**
+
+1. 收集 3–8 篇可抽取文本的优秀论文或复现笔记
+2. ingest 进知识库（记来源；不改正文 raw）
+3. 抽路径：题型、对象、假设、模型链、关键数、灵敏度、摘要怎么写数
+4. 更新 `wiki/cases/` 一页 + 相关 `wiki/concepts/`，必要时 `wiki/errors/error-book.md`
+5. 互链：新页至少 2 条 `[[wikilinks]]`，老页补回链
+6. 同一教训出现 ≥2 个案例 → 写入 `skills/math-modeling-contest/references/hard-rules.md`，并在本轮 `evolution/round-NN.md` 记 diff
+7. lint：孤儿页、断链、index 遗漏、缺 frontmatter、缺单位的关键数
+8. 在 `wiki/log.md` 写本轮前后页数、链接数、新增规则数
+
+**本仓库里的落点**
+
+| 路径 | 作用 |
+|------|------|
+| [`skills/math-modeling-contest/evolution/`](skills/math-modeling-contest/evolution/) | 已完成 round-01 … round-05 的轮次记录 |
+| [`skills/math-modeling-contest/references/hard-rules.md`](skills/math-modeling-contest/references/hard-rules.md) | 稳定硬规则（重复出现才晋升） |
+| [`skills/math-modeling-contest/scripts/lint_wiki.py`](skills/math-modeling-contest/scripts/lint_wiki.py) | 断链 / 孤儿 / index 检查 |
+| [`wiki/SCHEMA.md`](wiki/SCHEMA.md) | 页面类型、frontmatter、案例页必填字段 |
+| [`wiki/index.md`](wiki/index.md) | 概念 / 案例 / 对照总表 |
+| [`wiki/log.md`](wiki/log.md) | 每轮对照数字 |
+| [`wiki/cases/`](wiki/cases/) | 赛题案例页 |
+| [`wiki/concepts/`](wiki/concepts/) | 可复用方法 |
+| [`wiki/errors/error-book.md`](wiki/errors/error-book.md) | 会再犯的坑 |
+
+已完成轮次：
+
+| 轮次 | 做了什么 |
+|------|----------|
+| [round-01](skills/math-modeling-contest/evolution/round-01.md) | 15 题路径级对照，写出第一版 skill 与 19 条硬规则 |
+| [round-02](skills/math-modeling-contest/evolution/round-02.md) | 规则提升到 23 条；加上 lint 脚本与对照页 |
+| [round-03](skills/math-modeling-contest/evolution/round-03.md) | 加厚案例字段；假设三件套、摘要清单不编最优 |
+| [round-04](skills/math-modeling-contest/evolution/round-04.md) | 近五年国赛定位表；案例补奖级 / 主备模型 / 为什么选 |
+| [round-05](skills/math-modeling-contest/evolution/round-05.md) | 端到端流程与思考模式写入 skill |
+
+**自己跑下一轮**
+
+```text
+继续进化
+```
+
+或：
+
+```bash
+python3 skills/math-modeling-contest/scripts/lint_wiki.py
+```
+
+（脚本默认 wiki 路径是本机 `~/software/math-modeling-wiki`；克隆后把脚本里的 `WIKI` 改成本仓库的 `wiki/`。）
+
+约定：路径级（没读全文）案例标 `confidence: medium/low`；规则没有第二次出现不准写入 hard-rules；一轮必须同时改 wiki 和 skill。
+
 ## skills / bin / wiki
 
 | 路径 | 作用 |
 |------|------|
-| `skills/math-modeling-contest/` | 国赛/美赛端到端流程：编码与论文分工、检查清单、模板 |
+| `skills/math-modeling-contest/` | 国赛/美赛端到端流程、硬规则、进化轮次 |
 | `skills/paper-writing-templates/` | 摘要数字清单、章节骨架、图表规范、Word 参考文档 |
 | `skills/mathematical-modeling/` | 通用建模方法 |
 | `skills/mathmodelagent/` | 与 MathModelAgent 的衔接说明 |
-| `bin/mma` | doctor / figure / writing-check / word（依赖原数据盘路径，克隆后需改） |
+| `bin/mma` | doctor / figure / writing-check / word（克隆后改 `MATH_MODELING_ROOT`） |
 | `bin/tex_to_docx.py` | TeX 转 Word 辅助 |
-| `wiki/index.md` | 概念与往年案例索引（仅 markdown，未收录 raw PDF） |
-| `wiki/latex/` | `cumcm-layout.tex` 排版样张 |
+| `wiki/` | 进化产物：案例、概念、Error Book、LaTeX 样张 |
 
 ---
 
