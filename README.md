@@ -1,7 +1,6 @@
 # MathModel
 
-个人数学建模竞赛工作区：各题的 **代码、数据、结果、图表、LaTeX/Word 论文**。  
-仓库只收复现所需文件，不含 API Key、`.env`、Python 虚拟环境和历年资料包。
+个人数学建模竞赛工作区：各题的 **代码、数据、结果、图表、LaTeX/Word 论文**。
 
 - 仓库：https://github.com/Azmyue/MathModel
 - 许可证：见 `LICENSE`（MIT）
@@ -153,19 +152,6 @@ bash compile_check.sh          # 默认 cumcm-layout.tex
 | `bin/tex_to_docx.py` | TeX 转 Word 辅助 |
 | `wiki/index.md` | 概念与往年案例索引（仅 markdown，未收录 raw PDF） |
 | `wiki/latex/` | `cumcm-layout.tex` 排版样张 |
-
----
-
-## 未收录（有意省略）
-
-- `.env`、API Key、证书、凭证文件
-- `.venv/`、`opt/`（Pandoc 等本地二进制）
-- `tmp/`、`logs/`、`__pycache__/`、LaTeX 中间文件（`.aux` `.log` `.toc`）
-- `source-materials/`：历年赛题合集、书籍 PDF、他人论文包（体积大且不宜公开）
-- `vendor/`：上游 MathModelAgent / nature-skills 完整副本
-- `wiki/raw/`：知识库原始 PDF 归档
-
-需要这些本地文件时，仍在原数据盘 `/data/disk/math-modeling`（或旧路径 `/mnt/data20g/math-modeling`）。
 
 ---
 
