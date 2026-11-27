@@ -1,0 +1,162 @@
+\documentclass[12pt,a4paper]{ctexart}
+
+\usepackage{amsmath,amssymb,amsfonts,bm}
+\usepackage{booktabs,multirow,array,tabularx}
+\usepackage{graphicx,float}
+\usepackage{geometry}
+\usepackage{caption}
+\usepackage{enumitem}
+\usepackage{fancyhdr}
+\usepackage{url}
+\usepackage{xcolor}
+
+\geometry{left=2.5cm,right=2.5cm,top=2.5cm,bottom=2.5cm}
+
+\ctexset{
+  section = {
+    format = \centering\zihao{3}\bfseries,
+    name = {,、},
+    number = \chinese{section},
+    beforeskip = 12pt,
+    afterskip = 8pt
+  },
+  subsection = {
+    format = \zihao{4}\bfseries,
+    name = {},
+    number = \thesection.\arabic{subsection},
+    beforeskip = 8pt,
+    afterskip = 4pt
+  },
+  subsubsection = {
+    format = \zihao{-4}\bfseries,
+    name = {},
+    number = \thesubsection.\arabic{subsubsection},
+    beforeskip = 6pt,
+    afterskip = 3pt
+  }
+}
+
+\pagestyle{fancy}
+\fancyhf{}
+\fancyfoot[C]{\thepage}
+\renewcommand{\headrulewidth}{0pt}
+\renewcommand{\footrulewidth}{0pt}
+
+\captionsetup{
+  font={small,bf},
+  labelsep=quad,
+  justification=centering,
+  skip=4pt
+}
+
+\setlist{nosep,leftmargin=2em}
+\newcolumntype{Y}{>{\centering\arraybackslash}X}
+\renewcommand{\baselinestretch}{1.35}
+
+\begin{document}
+
+\begin{center}
+  {\zihao{2}\bfseries 问题一独立求解专项报告：负载特征分析、短期需求预测与基础算力消峰调度}\\[8pt]
+  {\zihao{-4}\kaishu 2026年第七届“华数杯”数学建模竞赛 C题}
+\end{center}
+\vspace{10pt}
+
+\section{问题重述与分析}
+问题一要求针对全时域历史数据（前 2400 小时，包含 50,000 个异构计算任务）的 GPU 需求序列展开深入的统计分析与可预测性诊断，构建严格杜绝未来信息泄漏的短期预测模型并量化测试日（第 2376--2399 小时）的不确定性极值风险；进而，在不考虑电池储能协同的前提下，建立基础算力时空调度优化模型，对测试日实际到达的任务流进行时空分配，实现计算资源的削峰填谷与利用率均衡。
+
+在分析层面，计算任务由于具备用户随机提交、突发突止与离散粒度等特点，其宏观聚合序列往往呈现无记忆泊松过程特征。若时间序列自相关微弱，传统的长周期高维外推模型极易引发过拟合；应构建分层条件历史基线模型，重点量化极端场景下的分位数冲击。在调度层面，需在满足 538 个测试日任务物理截止时间、GPU 容量、IT 功率与实时任务 20ms 网络硬容忍约束下，以最小化利用率方差和跨区通信时延为目标求解混合整数规划。
+
+\section{符号说明}
+\begin{table}[H]
+  \centering
+  \small
+  \caption{问题一专项符号说明表}
+  \begin{tabularx}{\textwidth}{lXl}
+    \toprule
+    \textbf{符号} & \textbf{物理含义} & \textbf{单位} \\
+    \midrule
+    $r \in \mathcal{R}$ & 区域集合，包含 Region A 至 Region F 六大计算枢纽 & \\
+    $t \in \mathcal{T}_{\text{test}}$ & 测试日时间步索引集合，$\mathcal{T}_{\text{test}}=\{2376, 2377, \dots, 2405\}$ & $\text{h}$ \\
+    $j \in \mathcal{J}_{\text{test}}$ & 测试日到达任务集合，总数 $N_{\text{test}}=538$ 个 & \\
+    $a_j, d_j, l_j$ & 任务 $j$ 的提交时间、截止时间与持续运行时长 & $\text{h}$ \\
+    $g_j, m_j$ & 任务 $j$ 的 GPU 需求卡数与单卡功率定额 & $\text{卡},\,\text{kW/卡}$ \\
+    $G_r^{\max}$ & 区域 $r$ 的可用 GPU 总容量上限 & $\text{卡}$ \\
+    $x_{j, r}$ & 0-1 决策变量，任务 $j$ 是否分配至区域 $r$ 执行 & \\
+    $s_j$ & 决策变量，任务 $j$ 的实际开始执行时点 & $\text{h}$ \\
+    $\omega_j(t, s_j)$ & 任务 $j$ 在时段 $t$ 内的时间占用重叠系数，$\omega_j \in [0, 1]$ & \\
+    $D_{r, r'}$ & 区域 $r$ 与区域 $r'$ 之间的静态网络通信时延 & $\text{ms}$ \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+\section{数学模型建立}
+\subsection{工作负载统计诊断与短期预测模型}
+针对前 2400 小时历史数据，计算序列自相关系数（ACF）：
+\begin{equation}
+  \text{ACF}(k) = \frac{\sum_{t=1}^{T-k} (Y_t - \bar{Y})(Y_{t+k} - \bar{Y})}{\sum_{t=1}^T (Y_t - \bar{Y})^2}
+\end{equation}
+采用分层条件历史均值基线模型输出测试日预测期望，并结合经验分位数构造 80\% 置信区间 $[L_{r, \tau}^{80\%}, U_{r, \tau}^{80\%}]$。
+
+\subsection{基础算力消峰调度优化模型 (MILP)}
+\begin{align}
+  \min \quad & J_{\text{q1}} = \alpha_1 \sum_{t=2376}^{2405} \sum_{r \in \mathcal{R}} \left( \frac{G_{r, t}^{\text{demand}}}{G_r^{\max}} \right)^2 + \alpha_2 \sum_{j \in \mathcal{J}_{\text{test}}} \sum_{r \in \mathcal{R}} x_{j, r} D_{r_j^{\text{src}}, r} \\
+  \text{s.t.} \quad & \sum_{r \in \mathcal{R}} x_{j, r} = 1, \quad \forall j \in \mathcal{J}_{\text{test}} \\
+  & s_j \ge a_j, \quad s_j + l_j \le d_j, \quad \forall j \in \mathcal{J}_{\text{test}} \\
+  & s_j = a_j, \quad x_{j, r} \cdot D_{r_j^{\text{src}}, r} \le 20\,\text{ms}, \quad \forall j \in \mathcal{J}_{\text{realtime}} \\
+  & G_{r, t}^{\text{demand}} = \sum_{j \in \mathcal{J}_{\text{test}}} x_{j, r} \cdot \omega_j(t, s_j) \cdot g_j \le G_r^{\max}, \quad \forall r, t \\
+  & P_{r, t}^{\text{AI}} \le P_{r, \text{IT}}^{\max}, \quad P_{r, t}^{\text{total}} \le P_{r, \text{fac}}^{\max}, \quad \forall r, t
+\end{align}
+
+\section{求解结果与图表分析}
+\begin{table}[H]
+  \centering
+  \small
+  \caption{工作负载主要指标的时间自相关与离散特征诊断}
+  \begin{tabularx}{\textwidth}{lYYYYYY}
+    \toprule
+    \textbf{统计目标} & \textbf{均值} & \textbf{标准差} & \textbf{变异系数} & \textbf{滞后1h} & \textbf{滞后24h} & \textbf{滞后168h} \\
+    \midrule
+    任务到达数 (个/h) & 20.82 & 4.50 & 0.216 & -0.0059 & -0.0385 & 0.0336 \\
+    GPU 需求 (卡/h) & 613.11 & 208.58 & 0.340 & -0.0008 & 0.0026 & -0.0029 \\
+    GPU 卡时 (卡时/h) & 2089.23 & 821.65 & 0.393 & -0.0112 & 0.0251 & -0.0138 \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.88\textwidth]{figures/fig2_q1_workload_risk_distribution.pdf}
+  \caption{测试日任务到达分布与历史极端高负荷风险诊断图}
+\end{figure}
+
+如图 1 所示，测试日实际到达总量达到 17,449 卡时（历史 100\% 分位点），属于极端冲击场景。通过求解基础协同调度模型，优化性能对比如下表与图 2 所示。
+
+\begin{table}[H]
+  \centering
+  \small
+  \caption{测试日基础算力调度优化结果对比表}
+  \begin{tabularx}{\textwidth}{Xcccc}
+    \toprule
+    \textbf{评价指标} & \textbf{原地立即执行} & \textbf{基础协同优化} & \textbf{改善幅度} & \textbf{单位} \\
+    \midrule
+    GPU 容量违规时段数 & 3.00 & 0.00 & 彻底消除 & 区域-小时 \\
+    全系统最大 GPU 利用率 & 108.50\% & 59.18\% & 降低 45.45\% & \\
+    P95 统计 GPU 利用率 & 83.69\% & 56.43\% & 降低 27.26\% & \\
+    任务完成率 & 100.00\% & 100.00\% & 持平 (零失败) & \\
+    实时任务 SLA 违约率 & 0.00\% & 0.00\% & 严格为零 & \\
+    跨区任务迁移比例 & 0.00\% & 26.21\% & 适度协同 & \\
+    平均网络通信时延 & 5.00 & 12.54 & 增加 7.54 & $\text{ms}$ \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.70\textwidth]{figures/fig3_q1_scheduling_metrics.pdf}
+  \caption{问题一基础调度优化前后核心指标对比图}
+\end{figure}
+
+\section{核心结论}
+通过建立混合整数时间索引优化调度，以 26.21\% 的弹性跨区迁移比例彻底消除了就地执行下的 3 个容量违规时段，峰值利用率大幅下降 45.45\%，且 538 个任务无一违约，实现了高负荷冲击下的安全平稳运行。
+
+\end{document}

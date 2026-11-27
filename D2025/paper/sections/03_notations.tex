@@ -1,0 +1,33 @@
+\section{符号说明}
+
+本文统一使用下表所列符号。
+
+\begin{table}[H]
+\centering
+\caption{符号说明}
+\begin{tabular}{cl}
+\toprule
+符号 & 含义 \\
+\midrule
+$N,\,M$ & 网络端点数、巷道条数（两网络均为 663、977） \\
+$e=(u,v)$ & 一条巷道，$u$、$v$ 为其低、高端点 \\
+$L_e,\,i_e$ & 巷道 $e$ 的长度、底坡 \\
+$B,\,H$ & 巷道断面宽度（4 m）、高度（3 m） \\
+$h_0$ & 漫延初始水位（0.1 m） \\
+$Q$ & 单点突水量（30 m$^3$/min $=0.5$ m$^3$/s） \\
+$v_Q$ & 连续性供给波速，$Q/(Bh_0)$ \\
+$n_M$ & Manning 糙率（$1/60$） \\
+$v_M(e)$ & 巷道 $e$ 的 Manning 重力流速 \\
+$t_{\mathrm{node}}(n)$ & 端点 $n$ 的水流到达时刻 \\
+$t_{\mathrm{enter}}(e)$ & 巷道 $e$ 的首次进水时刻 \\
+$t_{\mathrm{fill}}(e)$ & 巷道 $e$ 的充满水时刻 \\
+$q_e$ & 流经巷道 $e$ 的流量份额（全网突水量为 1） \\
+$V_e^{\mathrm{gap}}$ & 巷道 $e$ 从 $h_0$ 充至 $H$ 的缺口体积 \\
+$h(e,t)$ & $t$ 时刻巷道 $e$ 的水深 \\
+$h_{\mathrm{crit}}$ & 涉水通行临界水深（0.3 m） \\
+$v_{\mathrm{dry}},v_{\mathrm{down}},v_{\mathrm{up}}$ & 干巷道、顺水、逆水行进速度（4、2、1 m/s） \\
+$d(n)$ & 时间依赖最短路中到达节点 $n$ 的时刻 \\
+$T_{\mathrm{notice}}$ & 逃生通知发布时刻 \\
+\bottomrule
+\end{tabular}
+\end{table}

@@ -1,0 +1,43 @@
+{
+ "interfaces": {
+  "Si_ep/Si_sub(重掺杂)": {
+   "r01": -0.5475,
+   "r12": 0.0179,
+   "prod": 0.0098,
+   "higher_order_pct": 0.01,
+   "dd_rel_pct": 8e-05
+  },
+  "SiC_ep/SiC_sub(重掺杂)": {
+   "r01": -0.4444,
+   "r12": 0.0196,
+   "prod": 0.0087,
+   "higher_order_pct": 0.008,
+   "dd_rel_pct": 6e-05
+  },
+  "SiC Restrahlen区": {
+   "r01": -0.7333,
+   "r12": 0.1304,
+   "prod": 0.0957,
+   "higher_order_pct": 0.923,
+   "dd_rel_pct": 0.00735
+  }
+ },
+ "visibility": {
+  "1": {
+   "mean_V": 0.0903,
+   "std_V": 0.1759
+  },
+  "2": {
+   "mean_V": 0.0913,
+   "std_V": 0.166
+  },
+  "3": {
+   "mean_V": 0.2939,
+   "std_V": 0.2193
+  },
+  "4": {
+   "mean_V": 0.2887,
+   "std_V": 0.214
+  }
+ }
+}

@@ -1,0 +1,200 @@
+<?xml version="1.0" encoding="utf-8" standalone="no"?>
+<!DOCTYPE svg PUBLIC "-//W3C//DTD SVG 1.1//EN"
+  "http://www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd">
+<svg xmlns:xlink="http://www.w3.org/1999/xlink" width="633.96pt" height="275.184pt" viewBox="0 0 633.96 275.184" xmlns="http://www.w3.org/2000/svg" version="1.1">
+ <metadata>
+  <rdf:RDF xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:cc="http://creativecommons.org/ns#" xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#">
+   <cc:Work>
+    <dc:type rdf:resource="http://purl.org/dc/dcmitype/StillImage"/>
+    <dc:date>2026-09-12T03:35:11.728573</dc:date>
+    <dc:format>image/svg+xml</dc:format>
+    <dc:creator>
+     <cc:Agent>
+      <dc:title>Matplotlib v3.11.2, https://matplotlib.org/</dc:title>
+     </cc:Agent>
+    </dc:creator>
+   </cc:Work>
+  </rdf:RDF>
+ </metadata>
+ <defs>
+  <style type="text/css">*{stroke-linejoin: round; stroke-linecap: butt}</style>
+ </defs>
+ <g id="figure_1">
+  <g id="patch_1">
+   <path d="M 0 275.184 
+L 633.96 275.184 
+L 633.96 0 
+L 0 0 
+z
+" style="fill: #ffffff"/>
+  </g>
+  <g id="axes_1">
+   <g id="line2d_1">
+    <path d="M 473.951803 216.269617 
+L 473.951803 248.825872 
+L 73.975574 248.825872 
+L 73.975574 153.870128 
+" clip-path="url(#pfdc25adcb1)" style="fill: none; stroke: #666666; stroke-width: 1.6; stroke-linecap: round"/>
+   </g>
+   <g id="patch_2">
+    <path d="M 128.311967 118.600851 
+Q 139.632049 118.600851 148.93967 118.600851 
+" style="fill: none; stroke: #222222; stroke-width: 1.8; stroke-linecap: round"/>
+    <path d="M 142.53967 115.400851 
+L 148.93967 118.600851 
+L 142.53967 121.800851 
+z
+" style="fill: #222222; stroke: #222222; stroke-width: 1.8; stroke-linecap: round"/>
+   </g>
+   <g id="patch_3">
+    <path d="M 264.152951 118.600851 
+Q 275.473033 118.600851 284.780654 118.600851 
+" style="fill: none; stroke: #222222; stroke-width: 1.8; stroke-linecap: round"/>
+    <path d="M 278.380654 115.400851 
+L 284.780654 118.600851 
+L 278.380654 121.800851 
+z
+" style="fill: #222222; stroke: #222222; stroke-width: 1.8; stroke-linecap: round"/>
+   </g>
+   <g id="patch_4">
+    <path d="M 397.478361 107.748766 
+Q 408.798443 99.609702 418.484564 92.645445 
+" style="fill: none; stroke: #222222; stroke-width: 1.8; stroke-linecap: round"/>
+    <path d="M 411.420212 93.7834 
+L 418.484564 92.645445 
+L 415.156317 98.979699 
+z
+" style="fill: #222222; stroke: #222222; stroke-width: 1.8; stroke-linecap: round"/>
+   </g>
+   <g id="patch_5">
+    <path d="M 397.478361 129.452936 
+Q 408.798443 153.870128 419.272068 176.461529 
+" style="fill: none; stroke: #222222; stroke-width: 1.8; stroke-linecap: round"/>
+    <path d="M 419.483354 169.309231 
+L 419.272068 176.461529 
+L 413.677002 172.001121 
+z
+" style="fill: #222222; stroke: #222222; stroke-width: 1.8; stroke-linecap: round"/>
+   </g>
+   <g id="patch_6">
+    <path d="M 73.975574 162.009191 
+Q 73.975574 157.93966 73.975574 155.658982 
+" style="fill: none; stroke: #666666; stroke-width: 1.6; stroke-linecap: round"/>
+    <path d="M 70.775574 162.058982 
+L 73.975574 155.658982 
+L 77.175574 162.058982 
+z
+" style="fill: #666666; stroke: #666666; stroke-width: 1.6; stroke-linecap: round"/>
+   </g>
+   <g id="patch_7">
+    <path d="M 29.198361 156.040545 
+L 119.255902 156.040545 
+Q 128.311967 156.040545 128.311967 148.227043 
+L 128.311967 88.974659 
+Q 128.311967 81.161157 119.255902 81.161157 
+L 29.198361 81.161157 
+Q 20.142295 81.161157 20.142295 88.974659 
+L 20.142295 148.227043 
+Q 20.142295 156.040545 29.198361 156.040545 
+z
+" clip-path="url(#pfdc25adcb1)" style="fill: #e8f1f8; stroke: #222222; stroke-width: 1.8; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_8">
+    <path d="M 157.492623 156.040545 
+L 255.096885 156.040545 
+Q 264.152951 156.040545 264.152951 148.227043 
+L 264.152951 88.974659 
+Q 264.152951 81.161157 255.096885 81.161157 
+L 157.492623 81.161157 
+Q 148.436557 81.161157 148.436557 88.974659 
+L 148.436557 148.227043 
+Q 148.436557 156.040545 157.492623 156.040545 
+z
+" clip-path="url(#pfdc25adcb1)" style="fill: #fff4e5; stroke: #222222; stroke-width: 1.8; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_9">
+    <path d="M 293.333607 156.040545 
+L 388.422295 156.040545 
+Q 397.478361 156.040545 397.478361 148.227043 
+L 397.478361 88.974659 
+Q 397.478361 81.161157 388.422295 81.161157 
+L 293.333607 81.161157 
+Q 284.277541 81.161157 284.277541 88.974659 
+L 284.277541 148.227043 
+Q 284.277541 156.040545 293.333607 156.040545 
+z
+" clip-path="url(#pfdc25adcb1)" style="fill: #f3f8ee; stroke: #222222; stroke-width: 1.8; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_10">
+    <path d="M 429.17459 109.919183 
+L 519.232131 109.919183 
+Q 528.288197 109.919183 528.288197 102.105682 
+L 528.288197 56.418403 
+Q 528.288197 48.604902 519.232131 48.604902 
+L 429.17459 48.604902 
+Q 420.118525 48.604902 420.118525 56.418403 
+L 420.118525 102.105682 
+Q 420.118525 109.919183 429.17459 109.919183 
+z
+" clip-path="url(#pfdc25adcb1)" style="fill: #e6f4ea; stroke: #222222; stroke-width: 1.8; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_11">
+    <path d="M 429.17459 218.440034 
+L 519.232131 218.440034 
+Q 528.288197 218.440034 528.288197 210.626533 
+L 528.288197 164.939254 
+Q 528.288197 157.125753 519.232131 157.125753 
+L 429.17459 157.125753 
+Q 420.118525 157.125753 420.118525 164.939254 
+L 420.118525 210.626533 
+Q 420.118525 218.440034 429.17459 218.440034 
+z
+" clip-path="url(#pfdc25adcb1)" style="fill: #fce8e6; stroke: #222222; stroke-width: 1.8; stroke-linejoin: miter"/>
+   </g>
+   <g id="text_1">
+    <text style="font-weight: 700; font-size: 16px; font-family: 'Noto Sans CJK JP', sans-serif; text-anchor: middle; fill: #111111" x="316.98" y="32.438128" transform="rotate(-0 316.98 32.438128)">贪心初解：单步决策</text>
+   </g>
+   <g id="text_2">
+    <text style="font-size: 13.5px; font-family: 'Noto Sans CJK JP', sans-serif; fill: #111111" transform="translate(39.61967 105.904523)">按 A→B→C</text>
+    <text style="font-size: 13.5px; font-family: 'Noto Sans CJK JP', sans-serif; fill: #111111" transform="translate(40.477131 123.71714)">冲突度降序</text>
+    <!-- 取下一台 $i$ -->
+    <g style="fill: #111111" transform="translate(43.784631 141.618351)">
+     <text>
+      <tspan x="0" y="-0.609375" style="font-size: 13.5px; font-family: 'Noto Sans CJK JP'; fill: #111111">取</tspan>
+      <tspan x="13.499969" y="-0.609375" style="font-size: 13.5px; font-family: 'Noto Sans CJK JP'; fill: #111111">下</tspan>
+      <tspan x="26.999939" y="-0.609375" style="font-size: 13.5px; font-family: 'Noto Sans CJK JP'; fill: #111111">一</tspan>
+      <tspan x="40.499908" y="-0.609375" style="font-size: 13.5px; font-family: 'Noto Sans CJK JP'; fill: #111111">台</tspan>
+      <tspan x="53.999878" y="-0.609375" style="font-size: 13.5px; font-family: 'Noto Sans CJK JP'; fill: #111111"> </tspan>
+      <tspan x="57.02388" y="-0.609375" style="font-style: oblique; font-size: 13.5px; font-family: 'DejaVu Sans'; fill: #111111">i</tspan>
+     </text>
+    </g>
+   </g>
+   <g id="text_3">
+    <text style="font-size: 13.5px; font-family: 'Noto Sans CJK JP', sans-serif; fill: #111111" transform="translate(159.044754 105.857062)">候选动作按代价</text>
+    <text style="font-size: 13.5px; font-family: 'Noto Sans CJK JP', sans-serif; fill: #111111" transform="translate(152.294754 123.710812)">升序：保留→平移</text>
+    <text style="font-size: 13.5px; font-family: 'Noto Sans CJK JP', sans-serif; fill: #111111" transform="translate(186.044754 141.53714)">→撤销</text>
+   </g>
+   <g id="text_4">
+    <text style="font-size: 13.5px; font-family: 'Noto Sans CJK JP', sans-serif; fill: #111111" transform="translate(307.127951 105.903468)">依次试放：</text>
+    <text style="font-size: 13.5px; font-family: 'Noto Sans CJK JP', sans-serif; fill: #111111" transform="translate(307.127951 123.724523)">与已占栅格</text>
+    <text style="font-size: 13.5px; font-family: 'Noto Sans CJK JP', sans-serif; fill: #111111" transform="translate(307.127951 141.550851)">是否冲突？</text>
+   </g>
+   <g id="text_5">
+    <text style="font-size: 13px; font-family: 'Noto Sans CJK JP', sans-serif; fill: #111111" transform="translate(428.703361 75.608839)">可行：钉入栅格</text>
+    <text style="font-size: 13px; font-family: 'Noto Sans CJK JP', sans-serif; fill: #111111" transform="translate(448.203361 92.749543)">更新占用</text>
+   </g>
+   <g id="text_6">
+    <text style="font-size: 13px; font-family: 'Noto Sans CJK JP', sans-serif; fill: #111111" transform="translate(441.703361 184.12969)">均不可行：</text>
+    <text style="font-size: 13px; font-family: 'Noto Sans CJK JP', sans-serif; fill: #111111" transform="translate(448.203361 201.28969)">标记撤销</text>
+   </g>
+   <g id="text_7">
+    <text style="font-size: 12.5px; font-family: 'Noto Sans CJK JP', sans-serif; text-anchor: middle; fill: #444444" x="271.699672" y="234.845974" transform="rotate(-0 271.699672 234.845974)">还有未放置</text>
+   </g>
+  </g>
+ </g>
+ <defs>
+  <clipPath id="pfdc25adcb1">
+   <rect x="10.08" y="10.08" width="613.8" height="255.024"/>
+  </clipPath>
+ </defs>
+</svg>

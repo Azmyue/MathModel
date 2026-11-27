@@ -1,0 +1,6 @@
+﻿Strategy,cost_cny,carbon_tco2,renewable_utilization,curtailment_mwh,peak_net_import_mw,net_import_std_mw,audit_passed
+no_storage,-419820300.0,8.850563,0.67915,3706065.0,31.597867,96.868599,True
+peak,-458371300.0,0.0,0.702959,3431057.0,0.0,103.957491,True
+cost,-459210300.0,0.0,0.703356,3426463.0,0.0,104.155532,True
+carbon,-459217600.0,0.0,0.703324,3426838.0,0.0,104.158071,True
+comprehensive,-459199100.0,0.0,0.70339,3426078.0,0.0,104.142971,True

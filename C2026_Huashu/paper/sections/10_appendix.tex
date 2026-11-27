@@ -1,0 +1,46 @@
+\section*{附录A\quad 支撑材料与核心参数说明}
+\addcontentsline{toc}{section}{附录A\quad 支撑材料与核心参数说明}
+
+\subsection*{A.1\quad 支撑材料文件清单}
+本文全部数据处理、统计分析、预测模型、MILP 优化求解、图表生成与合规审计程序均归档于支撑材料目录中，主要模块清单如下表所示。
+
+\begin{table}[H]
+  \centering
+  \small
+  \caption{支撑材料程序与结果清单}
+  \begin{tabularx}{\textwidth}{llX}
+    \toprule
+    \textbf{模块名称} & \textbf{对应实现定位} & \textbf{核心功能与输出产物} \\
+    \midrule
+    数据读取与校验 & 数据解析模块 & 统一解析 Excel 附件、字段类型与多维尺寸严格交叉校验 \\
+    基座机理核算 & 负荷核算模块 & 分钟重叠折算、逐时功率平衡与四项核心评价指标闭环核算 \\
+    预测与风险诊断 & 预测诊断模块 & 需求序列时间自相关检验与短期滚动分层基线预测 \\
+    任务调度求解 & 调度优化模块 & 混合整数时间索引调度与可行启发式跨区分配算法 \\
+    储能优化求解 & 储能协同模块 & 电池储能充放电 MILP 与末端 SOC 守恒回溯求解 \\
+    全要素协同管线 & 协同流水线 & 算—电—储交替方向协调优化端到端串联控制 \\
+    独立后验审计 & 独立审计模块 & 原始 CSV 决策数据全量硬约束无偏差校验 \\
+    出版级图表生成 & 图表绘制模块 & 生成本文全部 10 幅高质量学术矢量与标量图 \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+\subsection*{A.2\quad 区域计算与能源系统关键物理参数}
+系统六大区域的核心硬件配置与能源约束基准参数汇总如下表。
+
+\begin{table}[H]
+  \centering
+  \small
+  \caption{六大区域数据中心与储能系统配置参数汇总}
+  \begin{tabularx}{\textwidth}{lYYYYYY}
+    \toprule
+    \textbf{区域} & \textbf{GPU容量 (卡)} & \textbf{IT上限 (MW)} & \textbf{设施上限 (MW)} & \textbf{储能容量 (MWh)} & \textbf{储能功率 (MW)} & \textbf{初始SOC (MWh)} \\
+    \midrule
+    Region A & 1,500 & 1,200 & 1,600 & 300 & 100 & 150 \\
+    Region B & 1,500 & 1,200 & 1,600 & 300 & 100 & 150 \\
+    Region C & 1,200 & 1,000 & 1,400 & 300 & 100 & 150 \\
+    Region D & 4,500 & 3,600 & 4,600 & 800 & 200 & 400 \\
+    Region E & 2,500 & 2,000 & 2,500 & 500 & 150 & 250 \\
+    Region F & 2,500 & 2,000 & 2,500 & 500 & 150 & 250 \\
+    \bottomrule
+  \end{tabularx}
+\end{table}

@@ -1,0 +1,157 @@
+{
+  "principle": "女胎NIPT不依赖Y浓度，可相对男胎推荐时点提前Δ周；Δ做敏感性，不虚构覆盖率最优",
+  "male_reference_timepoints": {
+    "1": 21.0,
+    "2": 19.5,
+    "3": 21.0
+  },
+  "recommended_delta_weeks": 1.5,
+  "sensitivity": [
+    {
+      "delta": 0.5,
+      "groups": [
+        {
+          "group": 1,
+          "male_t": 21.0,
+          "female_t": 20.5,
+          "female_n": 79,
+          "bmi_range": [
+            20.703125,
+            31.511524091641498
+          ]
+        },
+        {
+          "group": 2,
+          "male_t": 19.5,
+          "female_t": 19.0,
+          "female_n": 50,
+          "bmi_range": [
+            31.619831582914998,
+            35.33859303
+          ]
+        },
+        {
+          "group": 3,
+          "male_t": 21.0,
+          "female_t": 20.5,
+          "female_n": 16,
+          "bmi_range": [
+            35.66794980855845,
+            43.708714055
+          ]
+        }
+      ]
+    },
+    {
+      "delta": 1.0,
+      "groups": [
+        {
+          "group": 1,
+          "male_t": 21.0,
+          "female_t": 20.0,
+          "female_n": 79,
+          "bmi_range": [
+            20.703125,
+            31.511524091641498
+          ]
+        },
+        {
+          "group": 2,
+          "male_t": 19.5,
+          "female_t": 18.5,
+          "female_n": 50,
+          "bmi_range": [
+            31.619831582914998,
+            35.33859303
+          ]
+        },
+        {
+          "group": 3,
+          "male_t": 21.0,
+          "female_t": 20.0,
+          "female_n": 16,
+          "bmi_range": [
+            35.66794980855845,
+            43.708714055
+          ]
+        }
+      ]
+    },
+    {
+      "delta": 1.5,
+      "groups": [
+        {
+          "group": 1,
+          "male_t": 21.0,
+          "female_t": 19.5,
+          "female_n": 79,
+          "bmi_range": [
+            20.703125,
+            31.511524091641498
+          ]
+        },
+        {
+          "group": 2,
+          "male_t": 19.5,
+          "female_t": 18.0,
+          "female_n": 50,
+          "bmi_range": [
+            31.619831582914998,
+            35.33859303
+          ]
+        },
+        {
+          "group": 3,
+          "male_t": 21.0,
+          "female_t": 19.5,
+          "female_n": 16,
+          "bmi_range": [
+            35.66794980855845,
+            43.708714055
+          ]
+        }
+      ]
+    },
+    {
+      "delta": 2.0,
+      "groups": [
+        {
+          "group": 1,
+          "male_t": 21.0,
+          "female_t": 19.0,
+          "female_n": 79,
+          "bmi_range": [
+            20.703125,
+            31.511524091641498
+          ]
+        },
+        {
+          "group": 2,
+          "male_t": 19.5,
+          "female_t": 17.5,
+          "female_n": 50,
+          "bmi_range": [
+            31.619831582914998,
+            35.33859303
+          ]
+        },
+        {
+          "group": 3,
+          "male_t": 21.0,
+          "female_t": 19.0,
+          "female_n": 16,
+          "bmi_range": [
+            35.66794980855845,
+            43.708714055
+          ]
+        }
+      ]
+    }
+  ],
+  "invalid_metric_removed": "孕周>=推荐时点 的所谓覆盖率（与“提前检测”目标不一致，已删除）",
+  "female_person_n": 145,
+  "male_female_bmi_mean": {
+    "male": 32.24141130312028,
+    "female": 31.909327308931033
+  }
+}

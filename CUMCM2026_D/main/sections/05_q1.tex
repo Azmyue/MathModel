@@ -1,0 +1,163 @@
+\section{问题一模型建立及求解}
+
+\subsection{数据预处理与质量检查}
+
+附件 1 给出每台装备的一条原始用频计划，字段包括装备编号、频段区间、时间区间、间隔时长和使用次数。按照数据预处理的一般原则，先保留原始字段，再将区间字符串拆解为可计算的起点与终点，不直接覆盖原始记录\cite{han2011}。由此得到装备编号 $i$、类别 $c_i$、频段起点 $f_i$、频宽 $w_i$、首次用频时刻 $t_i$、单次时长 $d_i$、间隔时长 $p_i$ 和使用次数 $n_i$ 八个建模字段，其中类别由装备编号首字母确定。
+
+数据质量检查包含完整性、唯一性、格式和物理边界四个方面。附件共含 150 条计划，装备编号全部唯一；A、B、C 三类分别为 20、40、90 台，与题设数量一致。频段区间均符合左闭右开格式 $[f_i,f_i+w_i)$，且满足 $0\leq f_i<f_i+w_i\leq100$；时间区间均可解析为 $[t_i,t_i+d_i)$，未出现负时刻或终点小于起点的记录；间隔满足 $p_i\geq d_i$，使用次数均为正整数。因此，本题不存在需要插补、删除或人为修正的缺失和非法记录，后续计算完全基于原始计划。
+
+\begin{table}[H]
+\centering
+\small
+\caption{数据处理与质量检查}
+\label{tab:q1_data_check}
+\begin{tabularx}{\textwidth}{lYY}
+\toprule
+处理对象 & 处理方法 & 检查结果 \\
+\midrule
+装备编号 & 去除首尾空格，识别类别 & 150 条，编号唯一，A/B/C=20/40/90 \\
+频段区间 & 拆分起点与终点，采用左闭右开 & 全部满足 $0\leq f_i<f_i+w_i\leq100$ \\
+时间区间 & 拆分首次时刻与单次时长 & 全部满足 $0\leq t_i<t_i+d_i$ \\
+周期参数 & 检查 $p_i\geq d_i$ 与 $n_i\geq1$ & 无非法周期，最晚结束时刻为 621 \\
+派生占用 & 展开 $t_i+kp_i$ 的周期脉冲 & 形成 100 个频段与 621 个时刻的网格 \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.88\textwidth]{figures/fig2_q1_data_processing.png}
+\caption{数据处理前后对比}
+\par\vspace{2pt}{\footnotesize 左图为附件中 150 条计划的首次频段与时间区间；右图按间隔时长和使用次数展开全部周期脉冲，两图采用相同坐标范围。}
+\label{fig:q1_data_processing}
+\end{figure}
+
+图~\ref{fig:q1_data_processing} 直观展示了原始记录到模型输入的转换。处理前每台装备仅以一条首次用频区间出现，无法直接反映后续周期占用；处理后，同一记录按 $t_i+kp_i$ 展开为多个时频矩形，时间轴上的重复条带由此显现。冲突检测针对右图所示的完整周期占用进行，而不是只比较附件中的首次区间，因此不会漏掉不同计划在后续周期发生的交叠。
+
+字段标准化后，频宽 $w_i$ 的取值为 $3,10,15$，单次时长 $d_i$ 的取值为 $2,3,5$，间隔 $p_i$ 的取值为 $8,40,60$，使用次数 $n_i$ 的取值为 $3,4,12$。这些离散取值保留了装备类别和周期计划的结构，不进行连续化或标准化处理。对每条记录进一步展开周期脉冲，计算第 $k$ 次用频的起止时刻 $t_i+kp_i$ 与 $t_i+kp_i+d_i$；全部计划的最晚结束时刻为 621，因此将时间网格截取为 $0\leq t<621$，频段网格保持为 $0\leq f<100$。该处理把原始表中的区间描述转换成后续冲突判定可以直接访问的离散时频占用集合。
+
+数据处理结果形成两类相互校验的中间量：一类是每台装备的周期矩形集合，另一类是将所有矩形叠加后的时频占用矩阵。前者用于逐对判断冲突，后者用于统计重叠层数、冲突网格数量和占用率；两者均由同一组清洗后的八个建模字段生成，避免统计图表与冲突清单采用不同口径。频谱分配问题通常同时包含离散资源、相邻计划约束和组合优化结构\cite{hale1980,aardal2007}，因此保留离散区间和类别优先级比对数据进行连续平滑更符合问题本身。
+
+\subsection{时频占用与冲突判定几何模型建立}
+
+\subsubsection{时空离散点集表征}
+
+对于任意用频装备 $i \in E$，其提报的用频计划由六元组 $(f_i, w_i, t_i, d_i, p_i, n_i)$ 唯一定义。该离散区间表征与频谱分配问题中的资源占用建模一致\cite{hale1980}。在二维时频空间 $\mathbb{Z}_{\ge 0} \times \mathbb{Z}_{\ge 0}$ 中，频段轴投影为连续整数区间：
+\begin{equation}
+\mathcal{F}_i = [f_i,\, f_i + w_i) \cap \mathbb{Z} = \{f \in \mathbb{Z} \mid f_i \le f < f_i + w_i\}.
+\label{eq:freq_proj}
+\end{equation}
+在时间轴上，装备 $i$ 包含 $n_i$ 次周期性发射脉冲。第 $k$ 次发射（$k = 0, 1, \dots, n_i - 1$）的时间区间为：
+\begin{equation}
+\mathcal{T}_{i,k} = [t_i + k p_i,\, t_i + k p_i + d_i) \cap \mathbb{Z}.
+\label{eq:time_pulse}
+\end{equation}
+装备 $i$ 在整个任务周期内的总时间占用集合为各脉冲区间的并集：
+\begin{equation}
+\mathcal{T}_i = \bigcup_{k=0}^{n_i - 1} \mathcal{T}_{i,k}.
+\label{eq:time_proj}
+\end{equation}
+因此，装备 $i$ 在二维时频网格平面上占据的离散像素点集可严格表达为笛卡尔积：
+\begin{equation}
+R_i = \mathcal{F}_i \times \mathcal{T}_i = \left\{(f, t) \in \mathbb{Z}^2 \;\middle|\; f \in \mathcal{F}_i,\; \exists k \in \{0, \dots, n_i - 1\} \text{ s.t. } t \in \mathcal{T}_{i,k} \right\}.
+\label{eq:grid_occupancy}
+\end{equation}
+单个装备所占用的二维时频像素总面积为 $|R_i| = w_i \cdot d_i \cdot n_i$。由于各装备的 $p_i \ge d_i$，内部脉冲互不交叠，面积具有精确可加性。
+
+\subsubsection{时频冲突充要判定准则}
+
+两台不同用频装备 $i, j \in E$（$i \neq j$）发生时频冲突，当且仅当它们在时频网格中至少共享一个相同的离散网格单元。即定义冲突指示变量 $C_{ij} \in \{0, 1\}$：
+\begin{equation}
+C_{ij} = \mathbb{I}\left( R_i \cap R_j \neq \emptyset \right).
+\label{eq:conflict_def}
+\end{equation}
+结合式~\eqref{eq:freq_proj} 与式~\eqref{eq:time_proj}，两装备冲突等价于频段投影区间与时间脉冲区间同时发生非空交叠。由于频段为连续区间，两区间相交的充要代数判据为：
+\begin{equation}
+\mathcal{F}_i \cap \mathcal{F}_j \neq \emptyset \iff \max(f_i, f_j) < \min(f_i + w_i, f_j + w_j).
+\label{eq:freq_intersect}
+\end{equation}
+在时间轴上，两装备存在重叠当且仅当存在脉冲对序号 $k \in \{0, \dots, n_i - 1\}$ 与 $m \in \{0, \dots, n_j - 1\}$ 满足：
+\begin{equation}
+\mathcal{T}_{i,k} \cap \mathcal{T}_{j,m} \neq \emptyset \iff \max(t_i + k p_i,\, t_j + m p_j) < \min(t_i + k p_i + d_i,\, t_j + m p_j + d_j).
+\label{eq:time_intersect}
+\end{equation}
+将频段判定与时间脉冲判定联合，得到冲突检测的综合数学模型：
+\begin{equation}
+\begin{aligned}
+C_{ij} = & \left[ \max(f_i, f_j) < \min(f_i + w_i, f_j + w_j) \right] \\
+& \cdot \bigvee_{k=0}^{n_i - 1} \bigvee_{m=0}^{n_j - 1} \left[ \max(t_i + k p_i, t_j + m p_j) < \min(t_i + k p_i + d_i, t_j + m p_j + d_j) \right].
+\end{aligned}
+\label{eq:conflict_model}
+\end{equation}
+
+\subsubsection{冲突网络拓扑与多重栅格重叠模型}
+
+全网冲突结构可映射为无向图 $G = (V, \mathcal{E})$，其中顶点集 $V = E$ 代表 150 台装备，边集 $\mathcal{E} = \{(i, j) \mid i < j,\; C_{ij} = 1\}$ 代表全部发生冲突的无序计划对。
+装备 $i$ 的冲突度数定义为与该装备冲突的其他装备总数：
+\begin{equation}
+\mathrm{deg}(i) = \sum_{j \in E \setminus \{i\}} C_{ij}.
+\label{eq:degree}
+\end{equation}
+在二维时频网格 $(f, t)$ 上，定义位置 $(f, t)$ 处的冲突覆盖厚度（即重叠层数）：
+\begin{equation}
+O(f, t) = \sum_{i \in E} \mathbb{I}\left( (f, t) \in R_i \right).
+\label{eq:overlap_thickness}
+\end{equation}
+当 $O(f, t) \ge 2$ 时，网格单元 $(f, t)$ 处于冲突状态；全网时频冲突单元总面积即为所有满足 $O(f, t) \ge 2$ 的网格测度之和。
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.88\textwidth]{figures/fig_flowchart.png}
+\caption{总体求解技术路线}
+\par\vspace{2pt}{\footnotesize 全流程四阶段：拓扑诊断、单参数消解、梳状集合填充装填及多维周期尺度协同重构。}
+\label{fig:flowchart}
+\end{figure}
+
+本问题冲突检测与求解的技术路线框架如图~\ref{fig:flowchart} 所示。全网 150 台装备的周期时频脉冲经空间离散求交后，构建出全局冲突拓扑图，再依次推进消解、装填与重构。
+
+\subsection{算法设计与复杂度分析}
+
+针对 150 台装备的离散计划，总装备对数为 $\binom{150}{2} = 11175$ 对。若直接采用全量枚举，单对检测的时间复杂度为 $O(n_i \cdot n_j)$（本题中 $n_i \le 12$，乘积最大仅为 144 次标量比较）。
+为保证工业级运行效率与零误差，本文设计了“频段投影空间剪枝 + 栅格矩阵精确散列映射”的双核检测算法：
+先对频段进行快速一维区间相交粗筛，排除所有频段不相交的非候选对；对剩余候选对遍历脉冲并记录冲突位置。利用 Python 对时频栅格建立二维稀疏矩阵，直接统计出每对装备交叠的具体网格坐标集合与重叠层数。算法在常规计算机上耗时小于 0.05 秒，具有极高的工程可行性。
+
+\subsection{求解结果与拓扑特性分析}
+
+运行检测模型，全面统计出问题一的时频冲突指标如表~\ref{tab:q1_summary} 所示。
+
+\begin{table}[H]
+\centering
+\small
+\caption{问题一时频冲突检测统计指标汇总}
+\label{tab:q1_summary}
+\begin{tabularx}{\textwidth}{lYYYY}
+\toprule
+指标项目 & A 类装备 & B 类装备 & C 类装备 & 全网总体 \\
+\midrule
+装备总数 / 台 & 20 & 40 & 90 & 150 \\
+涉冲突装备数 / 台 & 20 & 40 & 82 & 142 \\
+完全孤立无冲突数 / 台 & 0 & 0 & 8 & 8 \\
+平均冲突度数 & 4.50 & 4.50 & 2.27 & 3.16 \\
+最大冲突度数 & 8 & 9 & 6 & 9 \\
+冲突计划对数 / 对 & 1 (A-A) & 18 (B-B) & 15 (C-C) & 237 \\
+跨类冲突分布 / 对 & \multicolumn{2}{c}{29 (A-B)} & \multicolumn{2}{c}{59 (A-C),~~115 (B-C)} \\
+最大时频重叠层数 & - & - & - & 4 层 \\
+重叠时频网格总数 / 格 & - & - & - & 2279 \\
+原始时频占用网格数 / 格 & - & - & - & 14127 \\
+原始时频综合占用率 & - & - & - & 22.75\% \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+检测结果显示，全网共精确检出 237 对时频冲突。在装备参与度方面，全部 20 台 A 类装备与全部 40 台 B 类装备均深陷冲突之中（涉险率 100\%）；90 台 C 类装备中有 82 台发生冲突，仅有 8 台装备（如 C005、C006、C007、C021、C061、C062、C072、C081）完全处于净空状态。全网冲突时空交叠与处理后的周期占用分布如图~\ref{fig:q1_occ} 所示。
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.88\textwidth]{figures/fig1_q1_occupancy_conflict.png}
+\caption{时频占用分布与多重冲突厚度热力}
+\par\vspace{2pt}{\footnotesize 子图依次为三类装备时频占用分布、网格重叠层数热力图、跨类别冲突矩阵与时域切片占用统计。}
+\label{fig:q1_occ}
+\end{figure}
+
+图~\ref{fig:q1_occ} 表明：全网原始时频占用率为 22.75\%，但时频分布严重不均。在中间核心频段（频段 20 至 70）与时间跨度 100 至 500 时段，用频脉冲密集扎堆，导致 2279 个网格单元出现 2 层及以上多重覆盖，最高重叠层数达 4 层。从冲突对类别构成看，跨类别的 B-C 冲突（115 对）与 A-C 冲突（59 对）占据绝对主体，占总冲突对数的 73.42\%；而同一级别内，A-A 冲突全网仅有 1 对（经查验为 A010 与 A015 在频段 $[30, 35)$、时间 $[385, 390)$ 处相撞）。
+

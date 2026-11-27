@@ -1,0 +1,115 @@
+\section{问题一模型建立及求解}
+
+\subsection{双光束干涉测厚模型的建立}
+
+\subsubsection{干涉条件与条纹周期}
+
+反射光谱的干涉极大（亮纹）出现在两束光同相处。由叠加公式~\eqref{eq:superpose}，条纹项为 $\cos\delta(\tilde\nu)$，其极大对应相位差
+\begin{equation}
+\delta(\tilde\nu_k) = 4\pi n d \cos\theta_t\, \tilde\nu_k = 2\pi k,
+\qquad k = k_0, k_0+1, k_0+2,\dots
+\label{eq:maxcond}
+\end{equation}
+即亮纹处的光程差为真空半波长的偶数倍（相邻级次 $k$ 依次递增）。设波数 $\tilde\nu_k$ 与 $\tilde\nu_{k+1}=\tilde\nu_k+\Delta\tilde\nu$ 处相继出现条纹峰，两级次相减得
+\begin{equation}
+4\pi n d \cos\theta_t \,\Delta\tilde\nu = 2\pi(k+1-k) = 2\pi
+\quad\Longrightarrow\quad
+\boxed{\ d = \frac{1}{2 n \cos\theta_t\, \Delta\tilde\nu}\ }
+\label{eq:master}
+\end{equation}
+式~\eqref{eq:master} 是问题一的核心结论：外延层厚度由可测量（条纹周期 $\Delta\tilde\nu$、入射角 $\theta_i$）与材料量（折射率 $n$）显式表达，无需任何迭代优化。该公式的成立有三个隐含前提，逐一明确其适用范围：其一，两束光必须空间相干——红外傅里叶变换光谱仪的相干长度 $L_c=\lambda^2/\Delta\lambda$ 在测量波段远大于光程差 $2nd\cos\theta_t$（约几十微米），相干性满足；其二，外延层对光的吸收须可忽略，否则条纹幅度沿波数衰减、峰位偏移——这一点由第四章透明区选取保证；其三，界面须近似平行平面，否则不同光照位置的厚度差异会展宽条纹——该假设在模型评价章讨论。
+
+它同时给出两个可检验的预言。其一，对式~\eqref{eq:master} 取对数微分，
+\begin{equation}
+\frac{\partial \Delta\tilde\nu}{\Delta\tilde\nu} = -\frac{\partial n}{n} - \frac{\partial d}{d} - \frac{\partial(\cos\theta_t)}{\cos\theta_t},
+\label{eq:sens}
+\end{equation}
+同一晶圆片（$d$、$n$ 不变）在更大入射角下 $\theta_t$ 增大、$\cos\theta_t$ 减小，条纹周期随之增大——条纹变疏；以碳化硅为例，$\theta_i$ 从 $10^\circ$ 到 $15^\circ$ 时 $\theta_t$ 由 $3.8^\circ$ 增至 $5.7^\circ$，$\cos\theta_t$ 相对减小 $0.28\%$，预测周期增大 $0.28\%$。其二，折射率更大的材料在同厚度下条纹更密。两条预言的定量对照见图~\ref{fig:q1pred}：面板 (a) 给出理论曲线 $\Delta\tilde\nu(\theta_i)=1/(2n d_{10^\circ}\cos\theta_t)$ 与附件1、附件2 实测周期的对照，实测比理论大 $0.39\%$ 对 $0.28\%$，方向一致、量级吻合；面板 (b) 以四组数据验证周期--厚度反比关系 $d\propto 1/\Delta\tilde\nu$——碳化硅与硅的数据点落在同一条反比参考线附近，且硅因折射率更大（$3.42$ 对 $2.6$）、外延层更薄而位于左上方。
+
+\subsubsection{峰位量化的误差传播}
+
+条纹峰位只能定位到采样步长的一半（$\pm0.5\times0.964\,\mathrm{cm^{-1}}$）。对式~\eqref{eq:master} 取全微分，厚度误差为
+\begin{equation}
+\frac{\sigma_d}{d} = \sqrt{\Big(\frac{\sigma_n}{n}\Big)^2 + \Big(\frac{\sigma_{\tilde\nu}}{\Delta\tilde\nu}\Big)^2 + \tan^2\theta_t\,\sigma_{\theta_t}^2 },
+\label{eq:errprop}
+\end{equation}
+三项分别对应折射率插值误差、峰位量化误差与入射角标定误差。代入数值：$\sigma_{\tilde\nu}/\Delta\tilde\nu \approx 0.48/243 \approx 0.2\%$ 为单峰对的主导项；该随机误差随参与平均的峰对数 $K$ 以 $1/\sqrt{K}$ 收敛——碳化硅 $K=13$ 对给出统计不确定度约 $0.06\%$，与实测逐对变异系数（$7.2\%$ 的离群剔除前波动主要来自色散残差的系统成分）共同构成最终不确定度的两个来源。
+
+\subsubsection{色散修正的必要性论证}
+
+式~\eqref{eq:master} 中的 $n$ 严格说是条纹对中点波数处的有效折射率。若在整个反演波段用同一常数 $\bar{n}$，色散会引入系统偏差：条纹周期在波段内并非常数，而是随 $\tilde\nu$ 缓变。对碳化硅，$n$ 在 $1000\sim4000\,\mathrm{cm^{-1}}$（对应 $10\sim2.5\,\mu\mathrm{m}$）内从 $2.598$ 升至 $2.686$，相对变化 $3.4\%$——不可忽略；对硅，$n$ 几乎恒定，常数近似成立。
+
+色散修正的定量论证如下。由 Cauchy 展开~\eqref{eq:cauchy}，相邻峰对间的折射率增量 $\Delta n_k \approx |dn/d\tilde\nu|\,\Delta\tilde\nu$；若用常数 $\bar n$ 反演第 $k$ 对峰，厚度偏差为
+\begin{equation}
+\frac{\Delta d_k}{d} \approx -\frac{n(\tilde\nu_{k+\frac12})-\bar n}{n(\tilde\nu_{k+\frac12})},
+\label{eq:disperr}
+\end{equation}
+即偏差正比于该峰对处实际折射率与全局均值的偏离。以碳化硅为例：波段低端（$\tilde\nu=1000\,\mathrm{cm^{-1}}$，$\lambda=10\,\mu\mathrm{m}$）$n=2.598$，波段高端（$\tilde\nu=4000\,\mathrm{cm^{-1}}$，$\lambda=2.5\,\mu\mathrm{m}$）$n=2.686$；若取 $\bar n = 2.64$（全段均值），则两端反演偏差分别为 $-1.6\%$ 与 $+1.7\%$——呈系统性"低端偏小、高端偏大"的斜率式漂移，这正是逐对厚度 $d_k$ 序列随波数漂移的来源之一，必须逐峰对局部取 $n(\tilde\nu)$ 消除。
+
+据此，问题一的模型以"逐条纹局部取 $n(\tilde\nu)$"为正式形态：第 $k$ 对相邻峰给出局部厚度
+\begin{equation}
+d_k = \frac{1}{2\, n(\tilde{\nu}_{k+\frac12}) \cos\theta_{t,k}\, (\tilde{\nu}_{k+1}-\tilde{\nu}_k)},
+\qquad
+\cos\theta_{t,k} = \sqrt{1-\Big(\frac{\sin\theta_i}{n(\tilde{\nu}_{k+\frac12})}\Big)^2},
+\label{eq:locald}
+\end{equation}
+其中中点波数 $\tilde\nu_{k+1/2}=(\tilde\nu_k+\tilde\nu_{k+1})/2$、对应波长 $\lambda_{k+1/2}=10^4/\tilde\nu_{k+1/2}$（单位 $\mu\mathrm{m}$）。整体厚度由各 $d_k$ 的鲁棒平均得到：
+\begin{equation}
+\hat d = \mathrm{mean}\big(\{d_k : q_1 - 1.5\,\mathrm{IQR} \le d_k \le q_3 + 1.5\,\mathrm{IQR}\}\big),
+\label{eq:robustmean}
+\end{equation}
+其中 IQR 准则剔除因峰位检测偶发误差产生的离群对；更严格的物理一致性筛在问题二的算法中给出。该模型对常数折射率情形（硅）自动退化为本问题的原型公式~\eqref{eq:master}。
+
+\subsubsection{模型汇总}
+
+四组数据的条纹周期先验与峰检测参数汇总于表~\ref{tab:q1params}：碳化硅因外延层厚（$7.7\,\mu\mathrm{m}$）条纹密、硅层薄（$3.4\,\mu\mathrm{m}$）条纹疏，两组周期先验相差近一倍；去包络核宽 $2001$ 点对应 $964\,\mathrm{cm^{-1}}$，为周期的 $2.2\sim4.0$ 倍，最小峰距取周期的 $5\%\sim10\%$，同一套参数自动适配两组材料，无需逐谱调参。
+
+\begin{table}[H]
+\centering
+\caption{四组数据周期先验与检测参数}\par\vspace{2pt}
+{\footnotesize 采样步长 $0.482\,\mathrm{cm^{-1}}$；核宽与峰距按周期倍数规则统一确定}
+\footnotesize
+\begin{tabular}{clccccc}
+\toprule
+附件 & 材料 & 条纹周期 ($\mathrm{cm^{-1}}$) & 采样点/周期 & 去包络核宽 (点) & 最小峰距 (点) & 检出峰数 \\
+\midrule
+1 & 碳化硅 & $243.5$ & $505$ & $2001$ & $50$ & $14$ \\
+2 & 碳化硅 & $244.4$ & $504$ & $2001$ & $50$ & $14$ \\
+3 & 硅 & $438.7$ & $910$ & $2001$ & $50$ & $4$ \\
+4 & 硅 & $437.3$ & $907$ & $2001$ & $50$ & $4$ \\
+\bottomrule
+\end{tabular}
+\label{tab:q1params}
+\end{table}
+
+综合几何关系~\eqref{eq:opd}--\eqref{eq:phase}、色散关系~\eqref{eq:disp} 与局部反演~\eqref{eq:locald}--\eqref{eq:robustmean}，单光束对干涉测厚模型为
+\begin{equation}
+\left\{
+\begin{aligned}
+&\text{输入：光谱条纹峰位序列 } \{\tilde{\nu}_k\},\ \text{入射角 } \theta_i,\ \text{色散表 } \{(\lambda_j,n_j)\} \\
+&d_k = \Big[2\, n(\tilde{\nu}_{k+\frac12}) \cos\theta_{t,k}\, \Delta\tilde{\nu}_k\Big]^{-1} \\
+&\hat{d} = \mathrm{mean}\big(\{d_k\}\ \text{经 IQR 离群剔除}\big)
+\end{aligned}
+\right.
+\label{eq:q1model}
+\end{equation}
+
+\subsection{模型求解}
+
+求解的关键量是条纹峰位序列的可靠提取，流水线各步的参数与作用如下。原始谱先经 Savitzky--Golay 平滑（窗 51、阶 3）提取基线，残差超过 $4\times\mathrm{MAD}$ 的孤立野点以平滑值替换——四组数据各检出 1 点；随后截取 $1000\sim4000\,\mathrm{cm^{-1}}$ 且反射率 $\le 60\%$ 的透明区，剔除 Restrahlen 带与吸收边。去包络用滑动中位数滤波（核 2001 点，约为条纹周期的 $2\sim4$ 倍），核宽由式~\eqref{eq:sens} 预估的周期先验直接锁定。峰检测在轻平滑（窗 31）后的振荡分量上进行：显著性阈值取 $0.3\sigma_g$、最小峰距 50 点（$24\,\mathrm{cm^{-1}}$，远小于真实周期，抑制噪声假峰而不漏真峰）。碳化硅两角度各检出 14 峰、硅各检出 4 峰，与条纹周期先验（$\Delta\tilde\nu\approx243$ 与 $438\,\mathrm{cm^{-1}}$ 覆盖透明区）完全吻合。
+
+峰位序列代入式~\eqref{eq:locald} 逐对计算局部厚度，经式~\eqref{eq:robustmean} 的鲁棒平均得到厚度估计。求解全程为确定性流水线：无迭代优化、无随机初值，同一输入必产生同一输出；计算量集中在峰检测一步，四组谱的总计算时间不足一秒。
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.98\textwidth]{fig_q1_prediction.png}
+\caption{模型预言与实测对照}\par\vspace{2pt}
+{\footnotesize (a) 条纹周期随入射角变化的理论曲线与附件1、附件2 实测值；(b) 四组数据的周期--厚度反比关系}
+\label{fig:q1pred}
+\end{figure}
+
+图~\ref{fig:q1pred} 给出模型预言的定量验证。(a) 中理论曲线仅以 $10^\circ$ 的实测周期标定参考厚度，$15^\circ$ 处的预测值为纯外推：预测周期增量 $+0.28\%$ 对实测 $+0.39\%$，偏差 $0.11\%$ 在峰位量化误差（$\pm0.5\%$）以内；(b) 中两种材料四个数据点沿反比参考线分布，偏离量最大的点（附件4）也不足 $2\%$，且偏离方向可用各自的逐对变异系数解释。模型的两条几何--材料预言同时成立，说明式~\eqref{eq:master} 对"几何项 + 材料项"的分解是正确的。
+
+\subsection{结果分析}
+
+模型给出两条可直接对照数据的物理预言并均获验证（见第四章图~\ref{fig:spectra}）：入射角从 $10^\circ$ 增至 $15^\circ$，碳化硅条纹周期从 $243.5$ 增至 $244.4\,\mathrm{cm^{-1}}$（$+0.39\%$），与几何光程差缩短的预测（$+0.28\%$）方向一致；折射率更大的硅条纹周期（约 $438\,\mathrm{cm^{-1}}$）远小于碳化硅，符合"大折射率、薄层"的双重预期。模型在问题二中将接受双角互证与合成回放的定量检验，其可靠性结论一并在该章给出。

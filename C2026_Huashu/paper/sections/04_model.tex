@@ -1,0 +1,70 @@
+\section{算电协同共享基座模型}
+
+算电协同系统由算力负载空间分布、能耗功率等效折算、电力能量动态平衡以及网络通信拓扑四个核心机理模块耦合而成。本节建立贯穿四小问的底层物理与数学共享基座。
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.75\textwidth]{../figures/fig1_system_architecture.pdf}
+  \caption{跨区域算—储—电多目标协同系统结构示意图}
+\end{figure}
+
+\subsection{任务时间重叠与负荷等效映射机理}
+对于持续时长为 $l_j$、于 $s_j$ 时刻开工的任意任务 $j$，其在离散小时时段 $[t, t+1)$ 内的物理存在时间段为 $[s_j, s_j+l_j] \cap [t, t+1)$。定义时段占用重叠系数 $\omega_j(t, s_j)$ 为：
+\begin{equation}
+  \omega_j(t, s_j) = \max\left(0, \min(s_j + l_j, t + 1) - \max(s_j, t)\right)
+\end{equation}
+由于任务持续时间以小时为基准，$\omega_j(t, s_j) \in [0, 1]$ 精确度量了该任务在小时 $t$ 内的运行负荷分量。若任务 $j$ 分配给区域 $r$（即 $x_{j,r}=1$），则其产生的瞬时 GPU 需求与 IT 功率负荷分别表示为：
+\begin{align}
+  G_{r, t}^{\text{demand}} &= \sum_{j \in \mathcal{J}} x_{j, r} \cdot \omega_j(t, s_j) \cdot g_j \\
+  P_{r, t}^{\text{AI}} &= \sum_{j \in \mathcal{J}} x_{j, r} \cdot \omega_j(t, s_j) \cdot g_j \cdot m_j \cdot 10^{-3}
+\end{align}
+其中 $m_j$ 为任务所用 GPU 类型的满载功率（$\text{kW/卡}$），乘以 $10^{-3}$ 换算为兆瓦（$\text{MW}$）。
+
+结合区域基础非 AI 负荷 $P_{r, t}^{\text{nonAI}}$ 与环境制冷 PUE 修正，区域 $r$ 在时段 $t$ 的数据中心总设施功率负荷为：
+\begin{equation}
+  P_{r, t}^{\text{total}} = \left( P_{r, t}^{\text{AI}} + P_{r, t}^{\text{nonAI}} \right) \cdot \text{PUE}_{r, t}
+\end{equation}
+
+\subsection{多源电力动态平衡与储能守恒方程}
+在任意时段 $t$ 与区域 $r$，系统电能供给由公用电网购电 $P_{r, t}^{\text{grid}}$、本地可用新能源出力 $R_{r, t}^{\text{avail}}$ 以及电池储能放电 $P_{r, t}^{\text{dis}}$ 组成；负荷消费与去向由数据中心总负荷 $P_{r, t}^{\text{total}}$、储能充电 $P_{r, t}^{\text{ch}}$、绿电外送售电 $P_{r, t}^{\text{sell}}$ 以及不可避免的弃电 $P_{r, t}^{\text{curtail}}$ 构成。由此建立严格的逐时能量守恒方程：
+\begin{equation}
+  P_{r, t}^{\text{grid}} + R_{r, t}^{\text{avail}} + P_{r, t}^{\text{dis}} = P_{r, t}^{\text{total}} + P_{r, t}^{\text{ch}} + P_{r, t}^{\text{sell}} + P_{r, t}^{\text{curtail}}
+\end{equation}
+
+对于具备储能设施的区域，荷电状态 $S_{r, t}$ 遵循如下动态一阶差分状态转移方程：
+\begin{equation}
+  S_{r, t} = S_{r, t-1} + \eta_{\text{ch}} P_{r, t}^{\text{ch}} \cdot \Delta t - \frac{1}{\eta_{\text{dis}}} P_{r, t}^{\text{dis}} \cdot \Delta t, \quad \forall t \in \mathcal{T}
+\end{equation}
+式中 $\Delta t = 1\,\text{h}$。储能充放电状态必须满足互斥逻辑与物理倍率约束：
+\begin{equation}
+  0 \le P_{r, t}^{\text{ch}} \le P_{r, \text{ch}}^{\max}, \quad 0 \le P_{r, t}^{\text{dis}} \le P_{r, \text{dis}}^{\max}, \quad S_r^{\min} \le S_{r, t} \le C_{r, \text{bat}}^{\max}
+\end{equation}
+
+\subsection{网络时延拓扑与核心评价指标体系}
+六个区域间的通信时延拓扑矩阵如图 2 所示。若源自区域 $r_j^{\text{src}}$ 的任务 $j$ 迁移至区域 $r$ 执行，其引起的端到端通信时延为 $D_{r_j^{\text{src}}, r}$。
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.62\textwidth]{../figures/fig10_network_latency_matrix.pdf}
+  \caption{六大区域间网络通信时延拓扑矩阵}
+\end{figure}
+
+全系统的四大综合评价指标定义如下：
+\begin{enumerate}[itemsep=1.5pt]
+  \item \textbf{全系统净运行成本}（元）：
+  \begin{equation}
+    F_{\text{cost}} = \sum_{t=0}^{2406} \sum_{r \in \mathcal{R}} \left( c_{r, t}^{\text{buy}} P_{r, t}^{\text{grid}} - c_{r, t}^{\text{sell}} P_{r, t}^{\text{sell}} \right) \cdot \Delta t
+  \end{equation}
+  \item \textbf{电网购电碳排放量}（$\text{tCO}_2$）：
+  \begin{equation}
+    F_{\text{carbon}} = \sum_{t=0}^{2406} \sum_{r \in \mathcal{R}} \mu_{r, t} P_{r, t}^{\text{grid}} \cdot \Delta t
+  \end{equation}
+  \item \textbf{任务加权平均网络通信时延}（$\text{ms}$）：
+  \begin{equation}
+    F_{\text{latency}} = \frac{1}{|\mathcal{J}|} \sum_{j \in \mathcal{J}} \sum_{r \in \mathcal{R}} x_{j, r} \cdot D_{r_j^{\text{src}}, r}
+  \end{equation}
+  \item \textbf{新能源消纳利用率}（$\%$）：
+  \begin{equation}
+    F_{\text{ren\_util}} = 1 - \frac{\sum_{t=0}^{2406} \sum_{r \in \mathcal{R}} P_{r, t}^{\text{curtail}}}{\sum_{t=0}^{2406} \sum_{r \in \mathcal{R}} R_{r, t}^{\text{avail}}}
+  \end{equation}
+\end{enumerate}

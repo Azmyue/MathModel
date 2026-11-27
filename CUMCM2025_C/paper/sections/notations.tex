@@ -1,0 +1,93 @@
+\section{符号说明}
+
+本文使用的主要符号及其含义如下：
+
+\subsection{基本变量}
+
+\begin{table}[H]
+\centering
+\begin{tabular}{cl}
+\hline
+\textbf{符号} & \textbf{含义} \\
+\hline
+$Y_{ij}$ & 孕妇$i$第$j$次检测的Y染色体浓度 \\
+$w_{ij}$ & 孕妇$i$第$j$次检测的孕周（单位：周） \\
+$B_i$ & 孕妇$i$的BMI（体重指数） \\
+$w_i^{达标}$ & 孕妇$i$首次Y染色体浓度$\geq 4\%$的孕周 \\
+$n$ & 样本总数 \\
+$K$ & K-means聚类的分组数 \\
+\hline
+\end{tabular}
+\end{table}
+
+\subsection{模型参数}
+
+\begin{table}[H]
+\centering
+\begin{tabular}{cl}
+\hline
+\textbf{符号} & \textbf{含义} \\
+\hline
+$\mu_k$ & 第$k$组的BMI聚类中心 \\
+$C_k$ & 第$k$组的样本集合 \\
+$t_k^*$ & 第$k$组的最佳NIPT检测时点 \\
+$P_k(t)$ & 第$k$组在时点$t$的达标比例 \\
+$R_k(t)$ & 第$k$组在时点$t$的潜在风险 \\
+$\beta_j$ & 回归模型的第$j$个系数 \\
+\hline
+\end{tabular}
+\end{table}
+
+\subsection{评价指标}
+
+\begin{table}[H]
+\centering
+\begin{tabular}{cl}
+\hline
+\textbf{符号} & \textbf{含义} \\
+\hline
+$r$ & Pearson相关系数 \\
+$R^2$ & 决定系数（拟合优度） \\
+RMSE & 均方根误差（Root Mean Squared Error） \\
+MAE & 平均绝对误差（Mean Absolute Error） \\
+$s(i)$ & 样本$i$的轮廓系数（Silhouette Score） \\
+SSE & 簇内平方和（Sum of Squared Errors） \\
+AUC & ROC曲线下面积 \\
+VIF & 方差膨胀因子（Variance Inflation Factor） \\
+\hline
+\end{tabular}
+\end{table}
+
+\subsection{风险权重函数}
+
+\begin{table}[H]
+\centering
+\begin{tabular}{cl}
+\hline
+\textbf{符号} & \textbf{含义} \\
+\hline
+$r(t, w^{达标})$ & 在时点$t$检测但达标时间为$w^{达标}$的风险权重 \\
+& $= 1$ （早期，$w^{达标} \leq 12$周） \\
+& $= 3$ （中期，$13 \leq w^{达标} < 28$周） \\
+& $= 10$ （晚期，$w^{达标} \geq 28$周） \\
+$\mathbb{1}(\cdot)$ & 指示函数，条件为真时返回1，否则返回0 \\
+\hline
+\end{tabular}
+\end{table}
+
+\subsection{机器学习模型}
+
+\begin{table}[H]
+\centering
+\begin{tabular}{cl}
+\hline
+\textbf{符号} & \textbf{含义} \\
+\hline
+RF & 随机森林（Random Forest） \\
+XGBoost & 极端梯度提升（eXtreme Gradient Boosting） \\
+$f(\mathbf{x})$ & 预测函数，输入特征向量$\mathbf{x}$，输出达标时间 \\
+$\Omega(f)$ & 正则化项，防止过拟合 \\
+$\omega$ & 多目标优化的权重参数，$\omega \in [0,1]$ \\
+\hline
+\end{tabular}
+\end{table}

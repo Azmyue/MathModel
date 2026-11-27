@@ -1,0 +1,49 @@
+{
+ "note": "cascade_fill: q0 renormalized to n_src (not 1); leftover rate stays in wet-connected component",
+ "old_dual": {
+  "p3_m1": {
+   "fill_med_d": 60.18,
+   "fill_max_d": 60.23,
+   "sum_q0": 1.0
+  },
+  "p3_m2": {
+   "fill_med_d": 3.98,
+   "fill_max_d": 4.04,
+   "sum_q0": 1.0
+  }
+ },
+ "p1_m1": {
+  "fill_min_d": 33.71440566618448,
+  "fill_med_d": 33.72359857112936,
+  "fill_max_d": 33.74268431265369,
+  "sum_q0": 1.0,
+  "wet": 977,
+  "reached": 663
+ },
+ "p1_m2": {
+  "fill_min_d": 1.9795418423539168,
+  "fill_med_d": 2.0198777816686455,
+  "fill_max_d": 2.0360893962612954,
+  "sum_q0": 1.0,
+  "wet": 39,
+  "reached": 28
+ },
+ "p3_m1": {
+  "fill_min_d": 3.6290238297868442,
+  "fill_med_d": 13.582385640301396,
+  "fill_max_d": 16.882825251829114,
+  "sum_q0": 1.9999999999999998,
+  "wet": 977,
+  "reached": 663
+ },
+ "p3_m2": {
+  "fill_min_d": 0.4256047342233521,
+  "fill_med_d": 2.0049337231594735,
+  "fill_max_d": 2.0360893962612954,
+  "sum_q0": 2.0,
+  "wet": 52,
+  "reached": 41
+ },
+ "mine1_dual_basin": "shared: wetA=wetB=977, both sources feed one pond, fill ~ gap/(2Q)",
+ "mine2_dual_basin": "separate: wetA=39 wetB=13 inter=0; each pond fills at Q not 2Q; max set by larger pond A"
+}

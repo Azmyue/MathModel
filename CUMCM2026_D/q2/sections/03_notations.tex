@@ -1,0 +1,35 @@
+\section{符号说明}
+
+\begin{table}[H]
+\centering
+\footnotesize
+\setlength{\heavyrulewidth}{0.8pt}
+\setlength{\lightrulewidth}{0.5pt}
+\setlength{\cmidrulewidth}{0.5pt}
+\caption{符号说明}
+\label{tab:notations}
+\begin{tabularx}{\textwidth}{>{\centering\arraybackslash}p{0.20\textwidth}>{\raggedright\arraybackslash}X>{\centering\arraybackslash}p{0.14\textwidth}}
+\toprule
+符号 & 含义 & 单位 \\
+\midrule
+$\mathcal I$ & 原始计划集合 & \\
+$i,j$ & 计划编号 & \\
+$c(i)$ & 计划 $i$ 的装备类别 & \\
+$f_i,w_i$ & 计划 $i$ 的频段起点与带宽 & 频点 \\
+$t_i,d_i$ & 计划 $i$ 的首次开始时刻与单次时长 & 时步 \\
+$g_i,n_i$ & 计划 $i$ 的空闲间隔与使用次数 & 时步；次 \\
+$s_i$ & 相邻两次使用的起始时刻间隔 & 时步 \\
+$R_i$ & 计划 $i$ 的完整时频占用集合 & \\
+$c_{ij}$ & 计划 $i,j$ 的冲突指示变量 & \\
+$\Omega$ & 离散时频资源平面 & \\
+$\delta f_i,\delta t_i$ & 频段与首次时刻的平移量 & 频点；时步 \\
+$\delta g_i$ & C 类计划的间隔调整量 & 时步 \\
+$y_i$ & 计划 $i$ 的撤销指示变量 & \\
+$R_i'$ & 调整后计划 $i$ 的占用集合 & \\
+$S(f_0,t_0)$ & 新增计划在锚点 $(f_0,t_0)$ 的占用集合 & \\
+$z_q$ & 候选锚点 $q$ 的选择变量 & \\
+$M$ & 新增 C 类计划数量 & 台 \\
+$T$ & 时域覆盖长度 & 时步 \\
+\bottomrule
+\end{tabularx}
+\end{table}

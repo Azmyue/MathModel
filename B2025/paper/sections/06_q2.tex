@@ -1,0 +1,82 @@
+\section{问题二模型建立及求解}
+
+\subsection{厚度反演算法的建立}
+
+\subsubsection{算法总体结构}
+
+问题二的本质是把式~\eqref{eq:q1model} 的模型落到带噪实测谱上。实测反射率可写为
+\begin{equation}
+R_\mathrm{obs}(\tilde\nu) = E(\tilde\nu)\,\big[1 + V\cos\delta(\tilde\nu;\,d)\big] + \varepsilon(\tilde\nu),
+\label{eq:noisemodel}
+\end{equation}
+其中 $E(\tilde\nu)$ 为慢变包络（源计入射光强谱、界面背景项与仪器响应），$V$ 为条纹可见度，$\varepsilon$ 为测量噪声。厚度反演即从该观测模型中分离三个未知成分并估计 $d$。算法为六步确定性流水线，与观测模型的对应关系如下：
+\begin{enumerate}
+\item \textbf{清洗}：Savitzky--Golay 平滑（窗 $51$、阶 $3$）提取基线，残差超 $4\times\mathrm{MAD}$ 的孤立野点以平滑值替换（四组数据各检出 $1$ 点），处理 $\varepsilon$ 的重尾分量；
+\item \textbf{透明区选取}：保留 $1000\sim4000\,\mathrm{cm^{-1}}$ 且反射率 $\le 60\%$ 的区段，剔除 Restrahlen 带与吸收边——该波段内观测模型~\eqref{eq:noisemodel} 成立（无吸收、无色散剧变）；
+\item \textbf{去包络}：滑动中位数滤波（核 $2001$ 点）估计 $E(\tilde\nu)$ 并剥离，得振荡分量 $g(\tilde\nu) = R_\mathrm{obs}/E - 1 \approx V\cos\delta$；
+\item \textbf{条纹峰检测}：对 $g$ 再做轻平滑（窗 $31$）后，以显著性 $0.3\,V$（即 $0.3\sigma_g$）、最小峰距 $50$ 点提取峰位 $\{\tilde\nu_k\}$——等价于对 $\delta=2\pi k$ 求解；
+\item \textbf{色散修正反演}：按式~\eqref{eq:locald} 逐峰对计算 $d_k$，经物理一致性筛（$d_k$ 超出中位数 $\pm15\%$ 即剔除——透明区低端 1000$\sim$1500 cm$^{-1}$ 存在吸收边残余造成的假条纹对，其 $d_k$ 高达真值的 3 倍）后取均值；
+\item \textbf{双角互证}：附件1 与附件2 为同一晶圆片，两角反演厚度应一致——不一致即暴露系统误差。
+\end{enumerate}
+
+\subsubsection{去包络算子的数学性质}
+
+滑动中位数滤波定义为
+\begin{equation}
+\hat E(\tilde\nu) = \mathrm{median}\big\{ R_\mathrm{obs}(\tilde\nu') : |\tilde\nu'-\tilde\nu| \le W/2 \big\},
+\label{eq:envop}
+\end{equation}
+其中核宽 $W=2001$ 点（约 $960\,\mathrm{cm^{-1}}$）。中位数对条纹振荡不敏感的条件是：窗口内包含的条纹周期数 $W/\Delta\tilde\nu$ 足够大，使峰谷样本数近似均衡、中位数落在条纹幅度的中线附近。本文取 $W/\Delta\tilde\nu \approx 2\sim4$，由式~\eqref{eq:sens} 预估的周期先验直接锁定，无需试凑。相比均值滤波，中位数对野点具有 $50\%$ 击穿点，清洗后残余的孤立异常不会污染包络估计。
+
+\subsubsection{关键参数的确定}
+
+去包络核宽与峰检测参数是仅有的两个自由参数，其取值由条纹周期先验锁定：由模型预估条纹周期约 $250\sim450\,\mathrm{cm^{-1}}$（对应 $500\sim1000$ 个采样点），故去包络核取 $2001$ 点（约 $960\,\mathrm{cm^{-1}}$，为周期的 $2\sim4$ 倍，保证包络估计不被条纹污染）；峰距下限 $50$ 点（$24\,\mathrm{cm^{-1}}$）远小于真实周期，可抑制噪声假峰而不漏真峰。参数均不依赖试凑，可迁移到同类型谱。
+
+\subsection{求解结果}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.95\textwidth]{fig_b2_envelope.png}
+\caption{去包络与条纹峰检测}\par\vspace{2pt}
+{\footnotesize 上图：附件1 实测谱（透明区）与包络估计；下图：振荡分量及检测出的 14 个条纹峰}
+\label{fig:envelope}
+\end{figure}
+
+图~\ref{fig:envelope} 展示附件1 的中间结果：包络估计紧贴慢变趋势，振荡分量等幅清晰，14 个条纹峰均匀分布，无漏检与假峰。四组数据的反演结果汇总于表~\ref{tab:result}。
+
+\begin{table}[H]
+\centering
+\caption{外延层厚度反演结果}
+\footnotesize
+\begin{tabular}{clccccc}
+\toprule
+附件 & 材料 & 入射角 & 条纹周期 & 峰数 & 厚度 $\hat d$ (μm) & 逐对变异系数 \\
+\midrule
+1 & 碳化硅 & $10^\circ$ & $243.5\,\mathrm{cm^{-1}}$ & 14 & $7.705\pm0.553$ & $7.2\%$ \\
+2 & 碳化硅 & $15^\circ$ & $244.4\,\mathrm{cm^{-1}}$ & 14 & $7.616\pm0.502$ & $6.6\%$ \\
+3 & 硅 & $10^\circ$ & $438.7\,\mathrm{cm^{-1}}$ & 4 & $3.379\pm0.111$ & $3.3\%$ \\
+4 & 硅 & $15^\circ$ & $437.3\,\mathrm{cm^{-1}}$ & 4 & $3.365\pm0.063$ & $1.9\%$ \\
+\bottomrule
+\end{tabular}
+\label{tab:result}
+\end{table}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.95\textwidth]{fig_b3_pairs.png}
+\caption{逐峰对厚度序列}\par\vspace{2pt}
+{\footnotesize 点线为各峰对反演值，水平虚线为均值；碳化硅两角的序列围绕各自均值小幅波动，硅高度集中}
+\label{fig:pairs}
+\end{figure}
+
+图~\ref{fig:pairs} 给出逐峰对厚度的内部一致性：硅的 $d_k$ 序列变异系数不足 $3.3\%$，碳化硅在 $10^\circ$ 下为 $7.2\%$——波动主要来自色散插值在波段两端的残差与峰位量化误差，量级与预期一致。
+
+\subsection{结果分析}
+
+\textbf{双角互证。}同一碳化硅晶圆片两角度反演结果 $7.705$ 与 $7.616\,\mu\mathrm{m}$，相对偏差 $1.17\%$，取均值 $\mathbf{7.66\,\mu m}$ 作为最终厚度；同一硅晶圆片两角结果 $3.379$ 与 $3.365\,\mu\mathrm{m}$，相对偏差仅 $0.39\%$，取 $\mathbf{3.37\,\mu m}$。入射角增大时 $\cos\theta_t$ 减小、光程差缩短，条纹周期实测增大 $0.39\%$（SiC）而厚度反演结果不受该几何效应污染——两角结果高度一致（偏差仅 $1.17\%$），说明模型对几何项的处理正确，未把入射角效应误吸收入厚度。硅的双角周期变化（$-0.32\%$）在 4 峰的量化误差（$\pm0.5\%$）内，与理论方向（$+0.16\%$）不构成矛盾。
+
+\textbf{合成回放。}以反演厚度为真值生成含噪合成谱（噪声水平与实测相当），用同一算法盲反演：碳化硅恢复误差 $+1.5\%\sim+2.6\%$，硅 $-0.9\%\sim-0.7\%$。误差为正且碳化硅偏大，与色散插值的残余系统偏差方向一致，量级可接受。
+
+\textbf{波段敏感性。}对附件1 在五个不同截取波段下重跑算法，厚度在 $7.52\sim8.18\,\mu\mathrm{m}$ 间波动（极差 $8.5\%$），其中对称波段（$1200\sim3800$、$1500\sim3500$）结果稳定在 $7.73\,\mu\mathrm{m}$ 附近；波动主因是波段边缘峰对数减少导致的统计涨落，非系统漂移。
+
+综合三支柱，碳化硅外延层厚度定为 $7.66\pm0.18\,\mu\mathrm{m}$（双角均值；不确定度按 A 类统计分量——逐峰对标准差除以 $\sqrt{K}$，与 B 类系统分量——色散插值 $0.03\%$、角度标定 $0.04\%$——按方差合成），硅外延层厚度为 $3.37\pm0.05\,\mu\mathrm{m}$。

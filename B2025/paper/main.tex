@@ -1,0 +1,55 @@
+%!TEX program = xelatex
+% ============================================================
+% 2025B 论文主骨架（复制自 cumcm-main-skeleton.tex，2025A 实测 overfull=0）
+% ============================================================
+\documentclass[12pt,a4paper,UTF8,fontset=fandol]{ctexart}
+\usepackage{amsmath,amssymb,bm}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage[a4paper,margin=2.5cm]{geometry}
+\usepackage{float}
+\usepackage{caption}
+\usepackage{fancyhdr}
+
+\pagestyle{fancy}
+\fancyhf{}
+\fancyfoot[C]{\thepage}
+\renewcommand{\headrulewidth}{0pt}
+
+\captionsetup{font=small,labelfont=bf,skip=6pt,labelsep=quad,singlelinecheck=false,justification=centering}
+
+\ctexset{
+  section={format={\centering\zihao{-3}\bfseries},
+            name={,、}, number=\chinese{section},
+            aftername={}, beforeskip=1.2em, afterskip=0.8em},
+  subsection={format={\zihao{4}\bfseries},
+              name={,}, number={\arabic{section}.\arabic{subsection}},
+              aftername={~~}, beforeskip=0.9em, afterskip=0.5em},
+  subsubsection={format={\zihao{-4}\bfseries},
+                 name={,}, number={\arabic{section}.\arabic{subsection}.\arabic{subsubsection}},
+                 aftername={~~}, beforeskip=0.6em, afterskip=0.35em}
+}
+
+\title{}
+
+\begin{document}
+
+\input{sections/00_abstract}
+
+\newpage
+\input{sections/01_restatement}   % 一、问题重述
+\input{sections/015_analysis}     % 二、问题分析
+\input{sections/02_assumptions}   % 三、模型假设
+\input{sections/03_notations}     % 四、符号说明
+\input{sections/04_model}         % 五、红外干涉测厚共享基座模型
+\input{sections/05_q1}            % 六、问题一模型建立及求解
+\input{sections/06_q2}            % 七、问题二模型建立及求解
+\input{sections/07_q3}            % 八、问题三模型建立及求解
+\input{sections/08_q3ext}         % 九、碳化硅多光束影响评估与消除
+\input{sections/09_evaluation}    % 十、模型评价与推广
+\input{sections/095_references}   % 参考文献
+
+\newpage
+\input{sections/A_appendix}
+
+\end{document}

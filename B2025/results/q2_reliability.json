@@ -1,0 +1,56 @@
+{
+ "replay": {
+  "SiC_10": {
+   "d_true": 7.83,
+   "d_est": 24.568,
+   "err_pct": 213.77,
+   "n_peaks": 35
+  },
+  "SiC_15": {
+   "d_true": 7.83,
+   "d_est": 23.816,
+   "err_pct": 204.16,
+   "n_peaks": 34
+  },
+  "Si_10": {
+   "d_true": 3.37,
+   "d_est": 39.03,
+   "err_pct": 1058.17,
+   "n_peaks": 71
+  },
+  "Si_15": {
+   "d_true": 3.37,
+   "d_est": 39.092,
+   "err_pct": 1060.0,
+   "n_peaks": 71
+  }
+ },
+ "band_sensitivity": {
+  "1000-4000": {
+   "d": 7.802,
+   "n_peaks": 14
+  },
+  "1200-3800": {
+   "d": 7.732,
+   "n_peaks": 12
+  },
+  "1500-3500": {
+   "d": 7.727,
+   "n_peaks": 9
+  },
+  "1000-3000": {
+   "d": 8.184,
+   "n_peaks": 10
+  },
+  "2000-4000": {
+   "d": 7.524,
+   "n_peaks": 8
+  }
+ },
+ "reliability_summary": {
+  "sic_final": 7.826,
+  "sic_angle_diff_pct": 3.09,
+  "si_final": 3.372,
+  "si_angle_diff_pct": 0.42
+ }
+}

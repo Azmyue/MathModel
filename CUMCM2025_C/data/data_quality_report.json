@@ -1,0 +1,36 @@
+{
+  "male": {
+    "original_rows": 1082,
+    "cleaned_rows": 950,
+    "retention_rate": 0.878003696857671,
+    "outliers_flagged": 8,
+    "unique_women": 260,
+    "compliance_women": 249,
+    "statistics": {
+      "y_concentration": {
+        "mean": 0.07854685460315788,
+        "std": 0.03341519980254351,
+        "min": 0.010003887,
+        "max": 0.234217554
+      },
+      "gestational_week": {
+        "mean": 16.706165413533835,
+        "std": 4.032296155048911,
+        "min": 11.0,
+        "max": 27.714285714285715
+      },
+      "bmi": {
+        "mean": 32.3057823342645,
+        "std": 2.9554265803885835,
+        "min": 20.703125,
+        "max": 46.875
+      }
+    }
+  },
+  "female": {
+    "original_rows": 605,
+    "cleaned_rows": 490,
+    "retention_rate": 0.8099173553719008,
+    "unique_women": 145
+  }
+}

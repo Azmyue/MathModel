@@ -1,0 +1,83 @@
+{
+  "problem1": {
+    "what_changed": "改为人级、固定时点T前是否达标；特征不含检测孕周，避免标签泄漏",
+    "main_target_week": "20.0",
+    "main_metrics": {
+      "gbc": {
+        "auc": 0.7099428955324152,
+        "acc": 0.8745098039215686,
+        "brier": 0.10051881915182066,
+        "majority_acc": 0.8980392156862745,
+        "n": 255,
+        "pos_rate": 0.8980392156862745
+      },
+      "logit": {
+        "auc": 0.5564326503191132,
+        "acc": 0.6352941176470588,
+        "brier": 0.2310992800827169,
+        "majority_acc": 0.8980392156862745,
+        "n": 255,
+        "pos_rate": 0.8980392156862745
+      }
+    },
+    "honest_note": "若AUC仅略高于0.5或准确率不高于majority，不得宣称高精度"
+  },
+  "problem2": {
+    "k": 3,
+    "groups": [
+      {
+        "group": 1,
+        "n": 122,
+        "bmi": [
+          20.703125,
+          31.511524091641498
+        ],
+        "t95": 21.0,
+        "rate": 0.9672131147540983,
+        "recheck": null
+      },
+      {
+        "group": 2,
+        "n": 96,
+        "bmi": [
+          31.619831582914998,
+          35.33859303
+        ],
+        "t95": 19.5,
+        "rate": 0.9583333333333334,
+        "recheck": null
+      },
+      {
+        "group": 3,
+        "n": 31,
+        "bmi": [
+          35.66794980855845,
+          43.708714055
+        ],
+        "t95": 24.0,
+        "rate": 0.967741935483871,
+        "recheck": {
+          "first_t": 21.0,
+          "first_rate": 0.9032258064516129,
+          "recheck_t": 24.0,
+          "recheck_rate": 0.967741935483871
+        }
+      }
+    ]
+  },
+  "problem3": {
+    "point_r2": -0.11412172744200677,
+    "point_mae": 2.195337913836017,
+    "delivery": "empirical probability curves + quantile models + horizon logistics"
+  },
+  "problem4": {
+    "delta": 1.5,
+    "sensitivity_deltas": [
+      0.5,
+      1.0,
+      1.5,
+      2.0
+    ],
+    "removed_bad_coverage_metric": true
+  }
+}

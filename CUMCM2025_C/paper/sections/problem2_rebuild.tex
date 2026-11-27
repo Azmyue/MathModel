@@ -1,0 +1,34 @@
+\section{问题二（重做）：统一K-means分组与最早95\%时点}
+
+\subsection{统一口径}
+
+\begin{enumerate}
+    \item 样本：明确观测到$Y\ge 4\%$的孕妇$n=249$（人级首次达标时间）；
+    \item 分组：仅对BMI做K-means；轮廓系数在$K=2\sim6$中比较，最终采用$K=3$（可解释且轮廓接近最优）；
+    \item 最优时点：在$12\sim28$周网格上，取\textbf{最早}使组内达标率$\ge 95\%$的时点；
+    \item 高BMI组额外给出首检+复查备选，降低晚期一次检测失败风险。
+\end{enumerate}
+
+\subsection{分组与时点结果}
+
+\begin{table}[H]
+\centering
+\caption{统一K-means（$K=3$）与最早95\%达标时点}
+\begin{tabular}{cccccc}
+\hline
+组别 & $n$ & BMI区间 & 达标时间均值 & 最早$t_{95}$ & 达标率 \\
+\hline
+1 & 122 & $[20.7,31.5]$ & -- & 21.0周 & 96.7\% \\
+2 & 96 & $[31.6,35.3]$ & -- & 19.5周 & 95.8\% \\
+3 & 31 & $[35.7,43.7]$ & 偏晚 & 24.0周 & 96.8\% \\
+\hline
+\end{tabular}
+\end{table}
+
+\subsection{解读}
+
+\begin{itemize}
+    \item 三组均可在各自$t_{95}$达到$\ge 95\%$达标率，\textbf{高BMI组明显更晚}（24.0周）；
+    \item 组2的$t_{95}$略早于组1，属于\textbf{样本内现象}，论文中应报告为数据结果而非强行编造“BMI越高越晚”的单调故事；主结论是\textbf{高BMI组需要更晚窗口}；
+    \item 对组3建议：主推荐24.0周；若追求更稳，可采用首检24周 + 必要时27周复查（累计可达100\%，但$n=31$仍小，外推需谨慎）。
+\end{itemize}

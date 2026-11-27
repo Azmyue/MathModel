@@ -1,0 +1,88 @@
+\section{红外干涉测厚共享基座模型}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.95\textwidth]{fig_b1_spectra.png}
+\caption{四组实测反射光谱}\par\vspace{2pt}
+{\footnotesize 橙色区为碳化硅 Restrahlen 强反射带（反演时剔除），绿色区为透明反演区}
+\label{fig:spectra}
+\end{figure}
+
+图~\ref{fig:spectra} 给出四组实测光谱的全貌。碳化硅（附件1、附件2）在 $500\sim950\,\mathrm{cm^{-1}}$ 出现反射率接近 $95\%$ 的 Restrahlen 强反射带——这是晶格振动的声子共振区，光在该波段几乎无法透入外延层，干涉信息消失，必须从反演中剔除；$1000\,\mathrm{cm^{-1}}$ 以上为透明区，可见清晰的等间距干涉条纹叠加在慢变包络上。硅（附件3、附件4）全谱无 Restrahlen 带，条纹自 $1000\,\mathrm{cm^{-1}}$ 起即清晰可见，且条纹密度明显高于碳化硅——这与"硅折射率更大（$3.42$ 对 $2.6$）、同厚度下光程差更长"的物理图像一致，也预示其外延层更薄。
+
+两材料的条纹形态差异决定了建模分工：碳化硅必须在色散框架下处理（其折射率在测量波段从 $2.69$ 缓降至 $2.58$），硅可用常数折射率近似。本章建立的双光束干涉公式、Snell 折射关系与色散插值是各问共用的基座。
+
+\subsection{双光束干涉的物理图像}
+
+三层结构与两束反射光的几何关系如图~\ref{fig:geom} 所示。
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.9\textwidth]{fig_b0_geometry.png}
+\caption{三层干涉几何}\par\vspace{2pt}
+{\footnotesize 光束1 在外延层表面反射（系数 $r_{01}$）；光束2 透入外延层、在衬底界面反射后穿出（系数 $r_{12}$），两束光平行出射相干叠加}
+\label{fig:geom}
+\end{figure}
+
+红外光以入射角 $\theta_i$ 射向"空气--外延层（厚 $d$，折射率 $n$）--衬底"结构。按问题一的设定\cite{born}，只考虑两次关键反射：光在空气--外延层表面反射（振幅反射系数 $r_{01}$），以及透入外延层、在外延层--衬底界面反射后穿出表面（振幅反射系数 $r_{12}$）。两束反射光平行出射，其几何光程差推导如下：设透射点与表面反射点沿表面的间距为 $l$，第二束光在外延层内的单程几何路径为 $l/\cos\theta_t$，往返共 $2l/\cos\theta_t$；第一束光的对应路径为 $l\tan\theta_t$。折算到外延层内的光学路径，两束光的光程差为
+\begin{equation}
+\Delta L = n\cdot\frac{2l}{\cos\theta_t} - l\tan\theta_t
+= \frac{2 n d}{\cos\theta_t}\big(1-\sin^2\theta_t\big)
+= 2 n d \cos\theta_t,
+\label{eq:opd}
+\end{equation}
+其中第二步代入几何关系 $l\sin\theta_t = d\cos\theta_t$（由透射点处的直角三角形得到），末步用了 $\tan^2\theta_t = \sin^2\theta_t/\cos^2\theta_t$ 与 Snell 定律~\eqref{eq:snell}。式~\eqref{eq:opd} 表明：斜入射使有效光程按 $\cos\theta_t$ 缩短，入射角越大、条纹越疏——这是后文双角互证的理论基础。
+
+折射角 $\theta_t$ 由 Snell 定律唯一确定：
+\begin{equation}
+\sin\theta_i = n \sin\theta_t
+\quad\Longrightarrow\quad
+\cos\theta_t = \sqrt{1-\Big(\frac{\sin\theta_i}{n}\Big)^2} .
+\label{eq:snell}
+\end{equation}
+
+两个界面的振幅反射系数由 Fresnel 公式在垂直于入射面偏振近似下给出：
+\begin{equation}
+r_{01} = \frac{1-n}{1+n},
+\qquad
+r_{12} = \frac{n-n_s}{n+n_s},
+\label{eq:fresnel}
+\end{equation}
+其中 $n_s$ 为衬底折射率。以碳化硅透明区为例，$n\approx 2.6$ 给出 $r_{01}\approx-0.44$；重掺杂衬底 $n_s\approx0.985n\sim0.99n$ 给出 $|r_{12}|\approx0.005\sim0.008$。两界面反射系数相差近两个数量级，这一不对称性正是第九章多光束判定的物理前提。
+
+两束反射光相干叠加，合成场强为
+\begin{equation}
+I \propto \big|r_{01} + r_{12}\, e^{i\delta(\tilde\nu)}\big|^2
+= r_{01}^2 + r_{12}^2 + 2 r_{01} r_{12}\cos\delta(\tilde\nu),
+\label{eq:superpose}
+\end{equation}
+即实测反射率谱是慢变背景 $r_{01}^2+r_{12}^2$ 与条纹项 $2r_{01}r_{12}\cos\delta$ 的叠加。条纹项的振幅正比于 $|r_{01}r_{12}|$，这解释了图~\ref{fig:spectra} 中硅条纹对比度显著高于碳化硅的现象：硅的 $n=3.42$ 使 $|r_{01}|$ 达 $0.55$，远大于碳化硅的 $0.44$。
+
+两束光的相位差由光程差对应的传播相位与界面反射的相位突变共同构成。在所测波段内两界面反射相位差为 $\pi$（光从光疏到光密介质），对条纹位置的影响是整体平移半个条纹，不改变条纹周期，故厚度反演只依赖相位差的波数依赖部分：
+\begin{equation}
+\delta(\tilde{\nu}) = 4\pi\, n\, d \cos\theta_t\, \tilde{\nu} .
+\label{eq:phase}
+\end{equation}
+
+\subsection{色散关系的量化}
+
+碳化硅外延层折射率随波长缓变。红外透明区的色散可用 Cauchy 型展开描述：
+\begin{equation}
+n(\lambda) = A + \frac{B}{\lambda^2} + O(\lambda^{-4}),
+\label{eq:cauchy}
+\end{equation}
+即折射率随波长增大单调下降、且变化率随波长衰减。本文取红外波段实验数据点作线性插值（六方 SiC 寻常光，其 $2.5\sim25\,\mu\mathrm{m}$ 波段折射率水平与文献报道的红外测量结果一致\cite{spitzer}；12 个数据点 $n$ 从 $2.686$ 降至 $2.583$）：
+\begin{equation}
+n(\lambda) = \mathrm{interp}\big(\lambda;\,(\lambda_j,n_j)\big),\quad j=1,\dots,12 .
+\label{eq:disp}
+\end{equation}
+插值的截断误差由相邻节点间距控制：节点间 $n$ 的二阶变化量不超过 $\Delta n_{jj+1}-\Delta n_{j-1j}$ 的典型值（约 $10^{-3}$），线性插值误差为该量的四分之一以内，即 $|n_\text{err}|<3\times10^{-4}$，折算到厚度的系统偏差约 $0.01\%$——远小于条纹峰位量化误差（$\pm0.5\%$），不构成误差主导项。
+
+硅在本征态、测量波段内色散可忽略（Cauchy 系数 $B$ 极小），取常数 $n=3.42$；该近似的合理性在问题三中由双角反演一致性（偏差 $0.42\%$）反向验证。衬底因重掺杂载流子的等离子体效应折射率略低于外延层，界面反射系数按 Drude 模型的高频极限估算：
+\begin{equation}
+n_s^2 \approx n^2 - \frac{\omega_p^2}{\omega^2},
+\qquad
+\omega_p = \sqrt{\frac{N e^2}{\varepsilon_0 m^\ast}},
+\label{eq:drude}
+\end{equation}
+其中 $N$ 为掺杂载流子浓度、$m^\ast$ 为有效质量。在透明区 $\omega\gg\omega_p$，修正项占比不足 $1\%$，故取 $n_s \approx 0.985n\sim0.99n$。该取值只影响条纹幅度（经式~\eqref{eq:superpose}），不影响条纹位置（经式~\eqref{eq:phase}），故其不确定性不传播到厚度结果。

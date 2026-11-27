@@ -1,0 +1,52 @@
+\section{问题一（重做）：人级达标概率与影响因素}
+
+\subsection{任务重定义}
+
+不再预测单次检测的Y染色体浓度数值（点预测$R^2$极低且易过拟合），改为：
+
+\begin{quote}
+在仅使用孕妇基线特征（年龄、身高、体重、BMI及派生量）的前提下，预测该孕妇是否会在指定孕周$T$前实现Y浓度$\ge 4\%$。
+\end{quote}
+
+关键约束：
+\begin{itemize}
+    \item \textbf{人级样本}：每位孕妇一行，避免重复检测虚增样本量；
+    \item \textbf{特征不含本次检测孕周}：防止“用当前孕周预测当前是否已达标”的标签泄漏；
+    \item \textbf{删失处理}：从未观测到达标且最晚随访孕周$<T$的个体，对该$T$不纳入评估。
+\end{itemize}
+
+\subsection{模型与评价}
+
+采用标准化 + 梯度提升分类（GBC）与逻辑回归对照，5折分层交叉验证，报告AUC、准确率、Brier分数，并与多数类基线准确率比较。
+
+\subsection{主要结果}
+
+在可评估时点中，\textbf{$T=20$周}综合表现最好：
+
+\begin{table}[H]
+\centering
+\caption{人级模型（$T=20$周前是否达标）}
+\begin{tabular}{lcccc}
+\hline
+模型 & $n$ & 正例比例 & AUC & 准确率 / 多数类基线 \\
+\hline
+GBC & 255 & 0.898 & \textbf{0.710} & 0.875 / 0.898 \\
+Logit & 255 & 0.898 & 0.556 & 0.635 / 0.898 \\
+\hline
+\end{tabular}
+\end{table}
+
+其他时点（摘要）：
+\begin{itemize}
+    \item $T=19.5$：GBC AUC$=0.685$
+    \item $T=17\sim18$：AUC约$0.55\sim0.60$（区分弱）
+    \item $T\ge21$：正例比例$>0.94$，类别极度不平衡，不宜再吹高精度分类
+\end{itemize}
+
+\subsection{结论（可写进摘要）}
+
+\begin{enumerate}
+    \item BMI/体型相关因素对“较晚仍难达标”风险有\textbf{中等偏弱}的可分性（主时点AUC约0.71），\textbf{不是}高精度个体预言模型；
+    \item 该结果足以支持“按BMI分层管理”，但不足以支持“精确预测每位孕妇达标日”；
+    \item 因此问题二采用分组时点优化，而不是把问题一的回归$R^2$当核心KPI。
+\end{enumerate}

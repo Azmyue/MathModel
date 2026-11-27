@@ -1,0 +1,230 @@
+\section{问题三：多因素综合优化}
+
+\subsection{问题分析}
+
+问题三在问题二的基础上，综合考虑身高、体重、年龄等多因素以及Y染色体达标比例，对BMI分组和NIPT时点进行优化。这是一个特征工程与多目标优化问题，需要：
+\begin{enumerate}
+    \item 构建多因素达标时间预测模型
+    \item 建立多目标优化模型，平衡风险最小化与达标比例最大化
+    \item 通过Pareto前沿分析选择最优方案
+    \item 评估检测误差对优化结果的影响
+\end{enumerate}
+
+\subsection{特征工程}
+
+\subsubsection{特征归一化}
+
+为消除量纲影响，对所有数值特征进行Min-Max归一化：
+\begin{equation}
+x_i' = \frac{x_i - \min(x)}{\max(x) - \min(x)}
+\end{equation}
+
+\subsubsection{衍生特征}
+
+构建以下衍生特征以提高预测精度：
+\begin{itemize}
+    \item BMI交互项：$BMI \times 年龄$
+    \item 孕周平方项：$w^2$
+    \item 体质指数分类：将BMI离散化为低、中、高三档
+\end{itemize}
+
+\subsection{达标时间预测模型}
+
+\subsubsection{模型选择}
+
+采用随机森林（Random Forest）和XGBoost两种集成学习算法预测达标时间：
+
+\textbf{随机森林：}
+\begin{itemize}
+    \item 决策树数量：100-500
+    \item 最大深度：10-20
+    \item 特征抽样：$\sqrt{p}$（$p$为特征总数）
+\end{itemize}
+
+\textbf{XGBoost：}目标函数为
+\begin{equation}
+\mathcal{L} = \sum_{i=1}^{n} l(y_i, \hat{y}_i) + \sum_{k=1}^{K} \Omega(f_k)
+\end{equation}
+其中$l$为损失函数（MSE），$\Omega$为正则化项。
+
+\subsubsection{模型训练与评估}
+
+采用5折交叉验证，评估指标包括：
+\begin{itemize}
+    \item MAE（Mean Absolute Error）：平均绝对误差
+    \item RMSE（Root Mean Squared Error）：均方根误差
+    \item $R^2$：决定系数
+\end{itemize}
+
+表\ref{tab:p3_model_comparison}给出了模型对比结果。
+
+\begin{table}[H]
+\centering
+\caption{达标时间预测模型对比}
+\label{tab:p3_model_comparison}
+\begin{tabular}{lccc}
+\toprule
+\textbf{模型} & \textbf{MAE（周）} & \textbf{RMSE（周）} & \textbf{$R^2$} \\
+\midrule
+线性回归 & X.XX & X.XX & X.XXX \\
+随机森林 & X.XX & X.XX & X.XXX \\
+XGBoost & X.XX & X.XX & X.XXX \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+% 待填充实际数值
+
+XGBoost模型的预测误差最小（MAE=XXX周），选用其作为最终预测模型。
+
+\subsubsection{特征重要性}
+
+图\ref{fig:p3_feature_importance}展示了特征重要性排序。
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.75\textwidth]{../../figures/problem3/feature_importance.pdf}
+\caption{特征重要性排序}
+\label{fig:p3_feature_importance}
+\end{figure}
+
+孕周、BMI和BMI×年龄交互项是最重要的三个特征。
+
+\subsection{达标概率估计}
+
+\subsubsection{生存分析方法}
+
+使用逻辑回归估计孕妇$i$在时点$t$的达标概率：
+\begin{equation}
+P_i(t) = P(w_i^{达标} \leq t \mid \mathbf{x}_i) = \frac{1}{1 + e^{-(\beta_0 + \beta_1 t + \beta_2 BMI_i + \cdots)}}
+\end{equation}
+
+\subsubsection{模型校准}
+
+通过Brier Score评估概率预测的准确性：
+\begin{equation}
+BS = \frac{1}{n} \sum_{i=1}^{n} (P_i - y_i)^2
+\end{equation}
+其中$y_i \in \{0, 1\}$为实际是否达标。
+
+模型的Brier Score为XXX，校准曲线如图\ref{fig:p3_calibration}。
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.65\textwidth]{../../figures/problem3/calibration_curve.pdf}
+\caption{概率预测校准曲线}
+\label{fig:p3_calibration}
+\end{figure}
+
+\subsection{多目标优化模型}
+
+\subsubsection{目标函数}
+
+建立多目标优化模型：
+\begin{equation}
+\begin{aligned}
+\min_{t_1^*, \ldots, t_K^*} \quad & \lambda_1 \cdot R_{综合}(t_1^*, \ldots, t_K^*) - \lambda_2 \cdot P_{平均}(t_1^*, \ldots, t_K^*) \\
+\text{s.t.} \quad & P_k(t_k^*) \geq 0.90, \quad k = 1,2,\ldots,K \\
+& 10 \leq t_k^* \leq 25
+\end{aligned}
+\label{eq:p3_multiobjective}
+\end{equation}
+
+其中综合风险为：
+\begin{equation}
+R_{综合} = \sum_{k=1}^{K} \sum_{i \in G_k} r(t_k^*, \hat{w}_i^{达标}) \cdot (1 - P_i(t_k^*))
+\end{equation}
+
+平均达标比例为：
+\begin{equation}
+P_{平均} = \frac{1}{K} \sum_{k=1}^{K} P_k(t_k^*)
+\end{equation}
+
+\subsubsection{Pareto前沿分析}
+
+通过权重扫描（$\lambda_1, \lambda_2 \in [0, 1]$，$\lambda_1 + \lambda_2 = 1$）生成Pareto前沿。
+
+图\ref{fig:p3_pareto}展示了Pareto前沿曲线。
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.75\textwidth]{../../figures/problem3/pareto_frontier.pdf}
+\caption{Pareto前沿（风险 vs 达标比例）}
+\label{fig:p3_pareto}
+\end{figure}
+
+\subsubsection{最优方案选择}
+
+综合考虑临床需求，选择$(\lambda_1, \lambda_2) = (0.7, 0.3)$作为权重组合，对应的最优方案为：
+\begin{itemize}
+    \item 分组数：$K$ = XXX
+    \item 综合风险：XXX
+    \item 平均达标比例：XX.X\%
+\end{itemize}
+
+\subsection{优化结果}
+
+表\ref{tab:p3_optimal_solution}给出了多因素优化后的分组方案和最佳时点。
+
+\begin{table}[H]
+\centering
+\caption{多因素优化最佳方案}
+\label{tab:p3_optimal_solution}
+\begin{tabular}{ccccc}
+\toprule
+\textbf{组别} & \textbf{BMI区间} & \textbf{最佳时点} & \textbf{达标比例} & \textbf{综合风险} \\
+\midrule
+第1组 & [XX, XX) & XX周 & XX.X\% & XXX \\
+第2组 & [XX, XX) & XX周 & XX.X\% & XXX \\
+第3组 & [XX, XX) & XX周 & XX.X\% & XXX \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+% 待填充实际数值
+
+与问题二单因素方案相比：
+\begin{itemize}
+    \item 综合风险降低XX\%
+    \item 达标比例提高X.X\%
+    \item 高BMI组的最佳时点推迟X.X周（更安全）
+\end{itemize}
+
+\subsection{鲁棒性分析}
+
+\subsubsection{检测误差影响}
+
+使用蒙特卡洛模拟评估Y染色体浓度±5\%扰动的影响，重复1000次。
+
+表\ref{tab:p3_robustness}给出了鲁棒性分析结果。
+
+\begin{table}[H]
+\centering
+\caption{鲁棒性分析结果}
+\label{tab:p3_robustness}
+\begin{tabular}{ccccc}
+\toprule
+\textbf{组别} & \textbf{最佳时点} & \textbf{95\%置信区间} & \textbf{风险变化范围} & \textbf{达标比例变化} \\
+\midrule
+第1组 & XX周 & [XX.X, XX.X] & [XXX, XXX] & [XX.X\%, XX.X\%] \\
+第2组 & XX周 & [XX.X, XX.X] & [XXX, XXX] & [XX.X\%, XX.X\%] \\
+第3组 & XX周 & [XX.X, XX.X] & [XXX, XXX] & [XX.X\%, XX.X\%] \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+% 待填充实际数值
+
+结果表明，多因素优化方案对检测误差具有较强鲁棒性。
+
+\subsection{模型结果}
+
+问题三的主要结论：
+\begin{enumerate}
+    \item XGBoost预测模型的MAE为XXX周，优于单纯基于BMI的分组
+    \item 多目标优化平衡了风险和达标比例，综合效果优于问题二
+    \item Pareto前沿分析为决策者提供了多种权衡方案
+    \item 模型对检测误差具有鲁棒性，适用于临床实践
+\end{enumerate}
+
+% 待子代理返回结果后填充具体数值

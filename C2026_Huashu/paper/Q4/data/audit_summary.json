@@ -1,0 +1,14 @@
+{
+  "task": {
+    "passed": true,
+    "issue_count": 0,
+    "scheduled": 50000,
+    "expected": 50000,
+    "max_gpu_over": 0.0
+  },
+  "energy": {
+    "passed": true,
+    "issue_count": 0,
+    "max_balance_error": 5.6843418860808015e-12
+  }
+}

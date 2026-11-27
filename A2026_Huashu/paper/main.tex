@@ -1,0 +1,88 @@
+\documentclass[12pt,a4paper]{ctexart}
+
+\usepackage{amsmath,amssymb,amsfonts,bm}
+\usepackage{booktabs,multirow,array,tabularx}
+\usepackage{graphicx,float}
+\usepackage{geometry}
+\usepackage{caption}
+\usepackage{enumitem}
+\usepackage{fancyhdr}
+\usepackage{url}
+\usepackage{xcolor}
+
+% 页面边距与版面设置 (严格遵循华数杯/国赛规范: 2.5cm 边距)
+\geometry{left=2.5cm,right=2.5cm,top=2.5cm,bottom=2.5cm}
+
+% 参考文献标题设置 (居中黑体)
+\ctexset{bibname = {\zihao{3}\bfseries 参考文献}}
+
+% 字体与编号体系: 一级标题中文居中黑体，二级标题阿拉伯数字
+\ctexset{
+  section = {
+    format = \centering\zihao{3}\bfseries,
+    name = {,、},
+    number = \chinese{section},
+    beforeskip = 12pt,
+    afterskip = 8pt
+  },
+  subsection = {
+    format = \zihao{4}\bfseries,
+    name = {},
+    number = \thesection.\arabic{subsection},
+    beforeskip = 8pt,
+    afterskip = 4pt
+  },
+  subsubsection = {
+    format = \zihao{-4}\bfseries,
+    name = {},
+    number = \thesubsection.\arabic{subsubsection},
+    beforeskip = 6pt,
+    afterskip = 3pt
+  }
+}
+
+% 页眉页脚设定 (第一页起居中阿拉伯数字页码，无页眉)
+\pagestyle{fancy}
+\fancyhf{}
+\fancyfoot[C]{\thepage}
+\renewcommand{\headrulewidth}{0pt}
+\renewcommand{\footrulewidth}{0pt}
+
+% 图表 Caption 规范 (短标题, 无冒号, 水平居中)
+\captionsetup{
+  font={small,bf},
+  labelsep=quad,
+  justification=centering,
+  skip=4pt
+}
+
+% 紧凑列表宏包设定
+\setlist{nosep,leftmargin=2em}
+
+% 定义 tabularx 居中自适应列类型 Y
+\newcolumntype{Y}{>{\centering\arraybackslash}X}
+
+% 行距 1.35 倍 (正文紧凑典雅)
+\renewcommand{\baselinestretch}{1.35}
+
+\begin{document}
+
+% 00 摘要页 (首页独立)
+\input{sections/00_abstract}
+\newpage
+
+% 正文从第 2 页起步
+\input{sections/01_restatement}
+\input{sections/015_analysis}
+\input{sections/02_assumptions}
+\input{sections/03_notations}
+\input{sections/04_model}
+\input{sections/05_q1}
+\input{sections/06_q2}
+\input{sections/07_q3}
+\input{sections/08_q4}
+\input{sections/09_evaluation}
+\input{sections/095_references}
+\input{sections/10_appendix}
+
+\end{document}

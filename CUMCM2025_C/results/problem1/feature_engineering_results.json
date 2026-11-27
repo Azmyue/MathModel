@@ -1,0 +1,19 @@
+{
+  "baseline_r2": 0.058540235921121675,
+  "linear_new_features_cv_r2": -0.28176093746407566,
+  "ridge_new_features_cv_r2": -0.3383687683947829,
+  "lasso_new_features_cv_r2": -0.32975592376573254,
+  "best_model": "基线",
+  "best_r2": 0.058540235921121675,
+  "improvement": 0.0,
+  "features_used": [
+    "孕周",
+    "BMI",
+    "体重",
+    "log(孕周)",
+    "sqrt(孕周)",
+    "BMI×孕周",
+    "体表面积",
+    "1/体重"
+  ]
+}

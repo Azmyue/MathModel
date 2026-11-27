@@ -1,0 +1,260 @@
+% 国赛排版+图片检验样张（可编译）
+% 编译：PATH 含 TinyTeX 后执行
+%   latexmk -xelatex -outdir=build cumcm-layout.tex
+% 或：xelatex -output-directory=build cumcm-layout.tex  （需两次）
+\documentclass[12pt,a4paper,UTF8]{ctexart}
+
+% ---------- 版心（接近国赛常见设置，可按学校模板改）----------
+\usepackage[
+  a4paper,
+  left=2.5cm,
+  right=2.5cm,
+  top=2.5cm,
+  bottom=2.5cm,
+  headheight=15pt
+]{geometry}
+\usepackage{setspace}
+\setstretch{1.25}
+
+% ---------- 数学与表格 ----------
+\usepackage{amsmath,amssymb,bm}
+\usepackage{booktabs,array,multirow,makecell,tabularx}
+\usepackage{siunitx}
+\sisetup{detect-all}
+
+% ---------- 图片排版核心 ----------
+\usepackage{graphicx}
+\usepackage{float}          % [H] 慎用，样张仅演示
+\usepackage{placeins}       % \FloatBarrier
+\usepackage{caption}
+\captionsetup{
+  font=small,
+  labelfont=bf,
+  skip=6pt
+}
+% 图宽建议：单栏 0.72–0.88\textwidth；双栏子图各约 0.48\textwidth
+% 子图用 minipage（不依赖 subcaption，TinyTeX 更稳）
+\newcommand{\figwidth}{0.82\textwidth}
+\newcommand{\subfigwidth}{0.48\textwidth}
+
+% ---------- 装饰与代码 ----------
+\usepackage{xcolor}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,shapes.geometric,calc}
+\usepackage{fancyhdr}
+\usepackage{hyperref}
+\hypersetup{colorlinks=true,linkcolor=black,urlcolor=blue,citecolor=black}
+
+% ---------- 页眉页脚 ----------
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small 国赛论文排版样张（非参赛封面）}
+\fancyhead[R]{\small 图片与浮动体检验}
+\fancyfoot[C]{\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+
+\title{\bfseries 国赛\LaTeX 排版与图片规范检验样张}
+\author{队伍号：00000000 \quad math-modeling-wiki}
+\date{}
+
+\begin{document}
+\maketitle
+\thispagestyle{empty}
+
+% ========================= 摘要 =========================
+\begin{abstract}
+\noindent
+本样张用于检验国赛论文的\textbf{版心、图表浮动、双栏子图、三线表与正文引用}是否可编译通过。
+针对排版问题，建立「版心—浮动体—图题表题」规范；
+问题1：单图宽度取 $0.82$\texttt{\textbackslash textwidth}，通过编译；
+问题2：双栏子图各约 $0.47$\texttt{\textbackslash textwidth}，间距可调；
+问题3：灵敏度示意图与三线表联动，表题在上、图题在下。
+本页数字为排版占位，非正式赛题结果。
+
+\medskip
+\noindent\textbf{关键词：} 国赛排版；浮动体；图题表题；XeLaTeX；TikZ
+\end{abstract}
+
+\newpage
+\setcounter{page}{1}
+
+\section{问题重述}
+本文不讨论具体赛题模型，只固定一套\textbf{可复用的排版与插图规则}，并在下文用 TikZ 生成矢量图做编译检验。
+
+\section{问题分析}
+技术路线见图~\ref{fig:framework}：先定版心与浮动策略，再统一图宽与 caption，最后用样张编译验收。
+
+\begin{figure}[htbp]
+  \centering
+  \begin{tikzpicture}[
+    font=\small,
+    box/.style={draw, thick, align=center, minimum height=1.1cm, minimum width=2.4cm, rounded corners=2pt},
+    arr/.style={-Latex, thick}
+  ]
+    \node[box] (a) {版心与\\字体行距};
+    \node[box, right=0.55cm of a] (b) {图表规范\\宽度/题注};
+    \node[box, right=0.55cm of b] (c) {样张插图\\TikZ};
+    \node[box, right=0.55cm of c] (d) {编译检验\\PDF};
+    \draw[arr] (a) -- (b);
+    \draw[arr] (b) -- (c);
+    \draw[arr] (c) -- (d);
+  \end{tikzpicture}
+  \caption{技术路线：排版规则 $\to$ 插图 $\to$ 编译验收}
+  \label{fig:framework}
+\end{figure}
+
+\section{模型假设（排版侧）}
+\begin{enumerate}
+  \item 正文字号 12\,pt，行距约 1.25 倍；页边距四边 $2.5$\,cm。用于全文。
+  \item 单图目标宽度为 $0.72\sim 0.88$\texttt{\textbackslash textwidth}，避免「图过小漂在页中」。
+  \item 图题在下、表题在上；子图用 \texttt{subcaption}。用于第~\ref{sec:figs} 节。
+  \item 浮动优先 \texttt{[htbp]}，重要结果附近用 \texttt{\textbackslash FloatBarrier} 防止图跑到下节。用于第~\ref{sec:float} 节。
+\end{enumerate}
+
+\section{符号说明}
+\begin{table}[htbp]
+  \centering
+  \caption{排版相关符号}
+  \label{tab:symbols}
+  \begin{tabular}{llp{7.2cm}}
+    \toprule
+    符号 & 单位/对象 & 含义 \\
+    \midrule
+    $w$ & \texttt{\textbackslash textwidth} 的倍数 & 插图目标宽度 \\
+    $g$ & pt 或 cm & 子图间距 \\
+    --- & --- & 三线表中无数据占位 \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\section{图片与表格规范}
+\label{sec:figs}
+
+\subsection{单图（推荐默认）}
+图~\ref{fig:spiral} 为单栏几何示意。宽度取正文版心的约 $0.82$ 倍。
+
+\begin{figure}[htbp]
+  \centering
+  \begin{tikzpicture}[scale=0.55]
+    \draw[->] (-4.2,0) -- (4.5,0) node[right] {$x$/m};
+    \draw[->] (0,-4.2) -- (0,4.5) node[above] {$y$/m};
+    \draw[thick, domain=0.4:12, samples=400, smooth, variable=\t]
+      plot ({\t*cos(\t r)*0.28}, {\t*sin(\t r)*0.28});
+    \node[font=\small] at (2.8,3.2) {等距螺线示意};
+  \end{tikzpicture}
+  \caption{几何对象示意图（螺线）：坐标轴带单位，线宽适合打印}
+  \label{fig:spiral}
+\end{figure}
+
+\subsection{双栏子图（结果对比）}
+图~\ref{fig:twopanel} 展示并排子图：各约占版心宽度的 $0.48$，中间 \texttt{\textbackslash hfill}，总宽不超过版心。
+
+\begin{figure}[htbp]
+  \centering
+  \begin{minipage}[t]{0.46\textwidth}
+    \centering
+    \begin{tikzpicture}[scale=0.62]
+      \draw[->] (0,0) -- (3.6,0) node[right] {\small 时间/s};
+      \draw[->] (0,0) -- (0,2.7) node[above] {\small 遮蔽/s};
+      \draw[thick] (0.3,0.4) -- (1.0,1.4) -- (1.8,2.1) -- (2.7,2.3);
+      \foreach \x/\y in {0.3/0.4,1.0/1.4,1.8/2.1,2.7/2.3}
+        \fill (\x,\y) circle (1.4pt);
+    \end{tikzpicture}
+    \centerline{\small (a) 策略升级后的指标}
+  \end{minipage}
+  \hfill
+  \begin{minipage}[t]{0.46\textwidth}
+    \centering
+    \begin{tikzpicture}[scale=0.62]
+      \draw[->] (0,0) -- (3.6,0) node[right] {\small 方案};
+      \draw[->] (0,0) -- (0,2.7) node[above] {\small 收益/万元};
+      \fill[gray!55] (0.4,0) rectangle (0.95,1.6);
+      \fill[gray!35] (1.5,0) rectangle (2.05,2.1);
+      \fill[gray!20] (2.6,0) rectangle (3.15,2.3);
+      \node[font=\scriptsize] at (0.68,-0.32) {基线};
+      \node[font=\scriptsize] at (1.78,-0.32) {A};
+      \node[font=\scriptsize] at (2.88,-0.32) {B};
+    \end{tikzpicture}
+    \centerline{\small (b) 与 baseline 对照}
+  \end{minipage}
+  \caption{双栏子图排版检验：（a）趋势；（b）对照。子图用 minipage，总宽不超过版心}
+  \label{fig:twopanel}
+\end{figure}
+
+\subsection{灵敏度图 + 结果表}
+图~\ref{fig:sens} 与表~\ref{tab:sens} 必须在正文中同时被引用：
+由图~\ref{fig:sens} 可见方案 A 全程高于 B；
+由表~\ref{tab:sens} 可知 $\pm 20\%$ 时最优方案未翻转（样张设定）。
+
+\begin{figure}[htbp]
+  \centering
+  \begin{tikzpicture}[scale=0.95]
+    \draw[->] (0,0) -- (6.2,0) node[right] {\small 相对 baseline};
+    \draw[->] (0,0) -- (0,4.0) node[above] {\small 收益/万元};
+    \foreach \x in {1,2,3,4,5}
+      \draw (\x,0.05) -- (\x,-0.05);
+    \node[font=\scriptsize] at (1,-0.28) {0.8};
+    \node[font=\scriptsize] at (3,-0.28) {1.0};
+    \node[font=\scriptsize] at (5,-0.28) {1.2};
+    % A
+    \draw[thick] (1,2.0) -- (2,2.4) -- (3,2.8) -- (4,3.1) -- (5,3.4);
+    \foreach \x/\y in {1/2.0,2/2.4,3/2.8,4/3.1,5/3.4}
+      \draw[fill=white] (\x,\y) circle (2pt);
+    % B dashed
+    \draw[thick,dashed] (1,1.6) -- (2,2.0) -- (3,2.3) -- (4,2.6) -- (5,2.9);
+    \foreach \x/\y in {1/1.6,2/2.0,3/2.3,4/2.6,5/2.9}
+      \draw[fill=white] (\x,\y) circle (2pt);
+    \node[font=\small] at (5.3,3.4) {A};
+    \node[font=\small] at (5.3,2.9) {B};
+    \draw[dotted] (3,0) -- (3,3.6);
+  \end{tikzpicture}
+  \caption{关键参数灵敏度（样张曲线）：实线为方案 A，虚线为方案 B}
+  \label{fig:sens}
+\end{figure}
+
+\begin{table}[htbp]
+  \centering
+  \caption{灵敏度判定表（样张占位数据）}
+  \label{tab:sens}
+  \begin{tabular}{lccccc}
+    \toprule
+    参数 & baseline & $+10\%$ & $+20\%$ & $-20\%$ & 结论是否改变 \\
+    \midrule
+    价格因子 & 1.00 & A 优 & A 优 & A 优 & 否 \\
+    成本因子 & 1.00 & A 优 & A 优 & A 优 & 否 \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\section{浮动体控制}
+\label{sec:float}
+
+\subsection{推荐做法}
+\begin{itemize}
+  \item 默认 \texttt{[htbp]}，让 TeX 在「这里 / 顶 / 底 / 单独页」中选。
+  \item 一节结束前 \texttt{\textbackslash FloatBarrier}，避免图漂到下一问。
+  \item 少用 \texttt{[H]}（依赖 float 包）：能钉死位置，但易大片留白。
+  \item 图、表交叉引用用 \texttt{\textbackslash ref\{...\}}，编译\textbf{两次}。
+\end{itemize}
+
+\FloatBarrier
+
+\section{模型评价（排版检查清单摘要）}
+\begin{enumerate}
+  \item 图题在下、表题在上，且均被正文引用。
+  \item 轴或图内量有单位；线型可区分（实线/虚线），不单靠颜色。
+  \item 双栏子图总宽 $\le$ 版心；避免一侧被挤出页边。
+  \item 不把截图代码当结果图；矢量优先（TikZ/PDF）。
+  \item 摘要中的数能在表~\ref{tab:sens} 或对应结果表追溯（正式稿时）。
+\end{enumerate}
+
+\section{结论}
+本样张在 XeLaTeX + ctex 下检验了：版心、页眉、单图、双栏子图、灵敏度图、三线表与 FloatBarrier。
+正式参赛请替换学校/官方封面模板，并保留本节图表规范。
+
+\begin{thebibliography}{9}
+  \bibitem{cumcm-format} 全国大学生数学建模竞赛组委会. 论文格式规范（以当年通知为准）.
+  \bibitem{wiki} math-modeling-wiki 内部规范. paper-writing-templates.
+\end{thebibliography}
+
+\end{document}

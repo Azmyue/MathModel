@@ -1,0 +1,20 @@
+{
+  "strategy": "高BMI组首检+复查",
+  "group1": {
+    "bmi_range": "[20.7,31.4)",
+    "timepoint": 23.0,
+    "compliance": 0.955
+  },
+  "group2": {
+    "bmi_range": "[31.6,35.9)",
+    "timepoint": 24.5,
+    "compliance": 0.971
+  },
+  "group3": {
+    "bmi_range": "[36.3,45.7)",
+    "first_check": 24.0,
+    "first_compliance": 0.9473684210526315,
+    "recheck": 27.0,
+    "total_compliance": 1.0
+  }
+}

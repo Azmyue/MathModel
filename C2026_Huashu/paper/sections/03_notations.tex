@@ -1,0 +1,37 @@
+\section{符号说明}
+
+本文建立的模型体系所采用的主要数学符号及其物理意义如下表所示。
+
+\begin{table}[H]
+  \centering
+  \small
+  \caption{主要符号说明表}
+  \begin{tabularx}{\textwidth}{lXl}
+    \toprule
+    \textbf{符号} & \textbf{含义说明} & \textbf{物理单位} \\
+    \midrule
+    $r \in \mathcal{R}$ & 区域集合，$\mathcal{R}=\{\text{RegionA, B, C, D, E, F}\}$ & \\
+    $t \in \mathcal{T}$ & 时间步索引，$\mathcal{T}=\{0, 1, \dots, 2406\}$ & $\text{h}$ \\
+    $j \in \mathcal{J}$ & 计算任务索引集合，总数 $N=50,000$ & \\
+    $a_j, d_j, l_j$ & 任务 $j$ 的提交时间、截止时间与持续时长 & $\text{h}$ \\
+    $g_j, m_j$ & 任务 $j$ 的 GPU 需求量与单卡功率定额 & $\text{卡},\,\text{kW/卡}$ \\
+    $G_r^{\max}$ & 区域 $r$ 的可用 GPU 总容量上限 & $\text{卡}$ \\
+    $P_{r, \text{IT}}^{\max}, P_{r, \text{fac}}^{\max}$ & 区域 $r$ 的 IT 功率与设施总功率上限 & $\text{MW}$ \\
+    $x_{j, r}$ & 0-1 变量，任务 $j$ 是否分配至区域 $r$ 执行 & \\
+    $s_j$ & 任务 $j$ 的实际开始执行时点 & $\text{h}$ \\
+    $\omega_j(t, s_j)$ & 任务 $j$ 在时段 $t$ 内的时间占用重叠系数 & \\
+    $P_{r, t}^{\text{AI}}, P_{r, t}^{\text{nonAI}}$ & 区域 $r$ 在时段 $t$ 的 AI 与非 AI 基础 IT 功率负荷 & $\text{MW}$ \\
+    $P_{r, t}^{\text{total}}$ & 区域 $r$ 在时段 $t$ 的数据中心总设施功率负荷 & $\text{MW}$ \\
+    $\text{PUE}_{r, t}$ & 区域 $r$ 在时段 $t$ 的数据中心能源利用效率 & \\
+    $R_{r, t}^{\text{avail}}$ & 区域 $r$ 在时段 $t$ 的可用新能源（光伏/风电）出力 & $\text{MW}$ \\
+    $P_{r, t}^{\text{grid}}, P_{r, t}^{\text{sell}}$ & 区域 $r$ 在时段 $t$ 自电网净购电功率与绿电外送售电功率 & $\text{MW}$ \\
+    $P_{r, t}^{\text{ch}}, P_{r, t}^{\text{dis}}$ & 区域 $r$ 储能系统在时段 $t$ 的实际充、放电功率 & $\text{MW}$ \\
+    $S_{r, t}$ & 区域 $r$ 储能系统在时段 $t$ 末的荷电状态（SOC） & $\text{MWh}$ \\
+    $C_{r, \text{bat}}^{\max}$ & 区域 $r$ 储能系统的额定储能容量上限 & $\text{MWh}$ \\
+    $\eta_{\text{ch}}, \eta_{\text{dis}}$ & 储能系统的充电转换效率与放电效率 & \\
+    $c_{r, t}^{\text{buy}}, c_{r, t}^{\text{sell}}$ & 区域 $r$ 在时段 $t$ 的电网购电单价与绿电售电结算价 & $\text{元/MWh}$ \\
+    $\mu_{r, t}$ & 区域 $r$ 在时段 $t$ 的公用电网供电碳排放强度 & $\text{tCO}_2/\text{MWh}$ \\
+    $D_{r, r'}$ & 区域 $r$ 与区域 $r'$ 之间的网络通信时延 & $\text{ms}$ \\
+    \bottomrule
+  \end{tabularx}
+\end{table}

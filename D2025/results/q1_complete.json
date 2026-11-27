@@ -1,0 +1,812 @@
+{
+  "spec": {
+    "mine1_A": [
+      5349.03,
+      4931.9,
+      10.0
+    ],
+    "mine2_A": [
+      4143.12,
+      4376.28,
+      6.33
+    ],
+    "snaps": {
+      "mine1": {
+        "edge_id": "H0399",
+        "s_m": 198.06948718957108
+      },
+      "mine2": {
+        "edge_id": "H0399",
+        "s_m": 64.5777716450621
+      }
+    }
+  },
+  "manning_wave": {
+    "constants": {
+      "N_MANNING": 0.016666666666666666,
+      "N_MANNING_repr": "1/60",
+      "h0": 0.1,
+      "H": 3.0,
+      "B": 4.0,
+      "Q_m3_min": 30.0,
+      "Q_IN_m3_s": 0.5,
+      "v_Q": 1.25,
+      "coeff_1_over_n_times_h0_2_3": 12.926608140191304,
+      "i_star": 0.009350845008818937,
+      "formula_vM": "(1/n)*h0**(2/3)*sqrt(i)",
+      "formula_i_star": "(v_Q / coeff)**2"
+    },
+    "mine1": {
+      "n_edges": 977,
+      "n_horizontal": 977,
+      "n_sloped": 0,
+      "n_manning_limited_vM_lt_vQ": 0,
+      "n_supply_limited_vM_ge_vQ": 0,
+      "all_horizontal": true,
+      "all_v_eq_vQ": true,
+      "n_wave_eq_vQ": 977,
+      "n_wave_eq_vM": 0,
+      "median_slope_non_horizontal": null,
+      "median_vM_non_horizontal": null,
+      "coeff_1_over_n_h0_2_3": 12.926608140191304,
+      "i_star": 0.009350845008818937,
+      "v_Q": 1.25,
+      "n_manning": 0.016666666666666666
+    },
+    "mine2": {
+      "n_edges": 977,
+      "n_horizontal": 223,
+      "n_sloped": 754,
+      "n_manning_limited_vM_lt_vQ": 440,
+      "n_supply_limited_vM_ge_vQ": 314,
+      "all_horizontal": false,
+      "all_v_eq_vQ": false,
+      "n_wave_eq_vQ": 537,
+      "n_wave_eq_vM": 440,
+      "median_slope_non_horizontal": 0.0068519252907968415,
+      "median_vM_non_horizontal": 1.070016986274124,
+      "coeff_1_over_n_h0_2_3": 12.926608140191304,
+      "i_star": 0.009350845008818937,
+      "v_Q": 1.25,
+      "n_manning": 0.016666666666666666
+    }
+  },
+  "xlsx": {
+    "mine1": {
+      "path": "/mnt/data20g/math-modeling/D2025/results/result1-1.xlsx",
+      "nodes": {
+        "n_wet": 663,
+        "n_total": 663,
+        "t_min": 2.64,
+        "t_median": 23.21,
+        "t_max": 98.64
+      },
+      "edges": {
+        "n_wet": 977,
+        "n_total": 977,
+        "t_min": 16.79,
+        "t_median": 41307.21,
+        "t_max": 125690.51
+      },
+      "nodes_earliest8": [
+        {
+          "id": "P0351",
+          "t": 2.64
+        },
+        {
+          "id": "P0358",
+          "t": 2.64
+        },
+        {
+          "id": "P0357",
+          "t": 3.0
+        },
+        {
+          "id": "P0349",
+          "t": 3.05
+        },
+        {
+          "id": "P0352",
+          "t": 3.05
+        },
+        {
+          "id": "P0350",
+          "t": 3.44
+        },
+        {
+          "id": "P0348",
+          "t": 3.57
+        },
+        {
+          "id": "P0346",
+          "t": 3.84
+        }
+      ],
+      "nodes_latest8": [
+        {
+          "id": "P0084",
+          "t": 93.62
+        },
+        {
+          "id": "P0587",
+          "t": 94.02
+        },
+        {
+          "id": "P0588",
+          "t": 94.02
+        },
+        {
+          "id": "P0557",
+          "t": 94.45
+        },
+        {
+          "id": "P0560",
+          "t": 94.65
+        },
+        {
+          "id": "P0083",
+          "t": 96.06
+        },
+        {
+          "id": "P0405",
+          "t": 96.41
+        },
+        {
+          "id": "P0082",
+          "t": 98.64
+        }
+      ],
+      "edges_earliest6": [
+        {
+          "id": "H0386",
+          "t": 16.79
+        },
+        {
+          "id": "H0921",
+          "t": 23.11
+        },
+        {
+          "id": "H0732",
+          "t": 82.07
+        },
+        {
+          "id": "H0357",
+          "t": 93.06
+        },
+        {
+          "id": "H0900",
+          "t": 97.0
+        },
+        {
+          "id": "H0709",
+          "t": 112.78
+        }
+      ],
+      "edges_latest6": [
+        {
+          "id": "H0226",
+          "t": 44374.43
+        },
+        {
+          "id": "H0225",
+          "t": 44940.12
+        },
+        {
+          "id": "H0122",
+          "t": 45666.78
+        },
+        {
+          "id": "H0161",
+          "t": 61815.55
+        },
+        {
+          "id": "H0374",
+          "t": 77734.17
+        },
+        {
+          "id": "H0376",
+          "t": 125690.51
+        }
+      ],
+      "times_are_2_decimal": true
+    },
+    "mine2": {
+      "path": "/mnt/data20g/math-modeling/D2025/results/result1-2.xlsx",
+      "nodes": {
+        "n_wet": 28,
+        "n_total": 663,
+        "t_min": 2.98,
+        "t_median": 121.44,
+        "t_max": 150.37
+      },
+      "edges": {
+        "n_wet": 39,
+        "n_total": 977,
+        "t_min": 140.36,
+        "t_median": 2289.63,
+        "t_max": 3403.91
+      },
+      "wet_nodes": [
+        {
+          "id": "P0358",
+          "t": 2.98
+        },
+        {
+          "id": "P0357",
+          "t": 3.34
+        },
+        {
+          "id": "P0660",
+          "t": 41.83
+        },
+        {
+          "id": "P0659",
+          "t": 42.13
+        },
+        {
+          "id": "P0662",
+          "t": 42.79
+        },
+        {
+          "id": "P0661",
+          "t": 42.87
+        },
+        {
+          "id": "P0427",
+          "t": 43.53
+        },
+        {
+          "id": "P0425",
+          "t": 43.82
+        },
+        {
+          "id": "P0422",
+          "t": 109.09
+        },
+        {
+          "id": "P0424",
+          "t": 115.23
+        },
+        {
+          "id": "P0423",
+          "t": 115.58
+        },
+        {
+          "id": "P0426",
+          "t": 115.61
+        },
+        {
+          "id": "P0429",
+          "t": 118.7
+        },
+        {
+          "id": "P0432",
+          "t": 121.25
+        },
+        {
+          "id": "P0434",
+          "t": 121.64
+        },
+        {
+          "id": "P0428",
+          "t": 121.97
+        },
+        {
+          "id": "P0431",
+          "t": 123.27
+        },
+        {
+          "id": "P0433",
+          "t": 123.65
+        },
+        {
+          "id": "P0435",
+          "t": 125.78
+        },
+        {
+          "id": "P0436",
+          "t": 126.18
+        },
+        {
+          "id": "P0437",
+          "t": 129.65
+        },
+        {
+          "id": "P0438",
+          "t": 130.05
+        },
+        {
+          "id": "P0439",
+          "t": 136.48
+        },
+        {
+          "id": "P0444",
+          "t": 136.74
+        },
+        {
+          "id": "P0442",
+          "t": 136.82
+        },
+        {
+          "id": "P0443",
+          "t": 137.07
+        },
+        {
+          "id": "P0440",
+          "t": 137.23
+        },
+        {
+          "id": "P0441",
+          "t": 150.37
+        }
+      ],
+      "wet_edges": [
+        {
+          "id": "H0508",
+          "t": 140.36
+        },
+        {
+          "id": "H0500",
+          "t": 225.76
+        },
+        {
+          "id": "H0512",
+          "t": 335.09
+        },
+        {
+          "id": "H0521",
+          "t": 385.26
+        },
+        {
+          "id": "H0518",
+          "t": 620.27
+        },
+        {
+          "id": "H0516",
+          "t": 648.67
+        },
+        {
+          "id": "H0497",
+          "t": 1203.65
+        },
+        {
+          "id": "H0972",
+          "t": 1504.63
+        },
+        {
+          "id": "H0969",
+          "t": 1535.33
+        },
+        {
+          "id": "H0965",
+          "t": 1555.81
+        },
+        {
+          "id": "H0399",
+          "t": 2245.81
+        },
+        {
+          "id": "H0964",
+          "t": 2248.79
+        },
+        {
+          "id": "H0968",
+          "t": 2248.79
+        },
+        {
+          "id": "H0963",
+          "t": 2249.15
+        },
+        {
+          "id": "H0967",
+          "t": 2287.64
+        },
+        {
+          "id": "H0966",
+          "t": 2287.94
+        },
+        {
+          "id": "H0971",
+          "t": 2288.6
+        },
+        {
+          "id": "H0970",
+          "t": 2288.68
+        },
+        {
+          "id": "H0498",
+          "t": 2289.34
+        },
+        {
+          "id": "H0496",
+          "t": 2289.63
+        },
+        {
+          "id": "H0495",
+          "t": 2354.9
+        },
+        {
+          "id": "H0499",
+          "t": 2361.04
+        },
+        {
+          "id": "H0501",
+          "t": 2361.43
+        },
+        {
+          "id": "H0504",
+          "t": 2364.51
+        },
+        {
+          "id": "H0506",
+          "t": 2364.51
+        },
+        {
+          "id": "H0507",
+          "t": 2367.06
+        },
+        {
+          "id": "H0509",
+          "t": 2367.06
+        },
+        {
+          "id": "H0510",
+          "t": 2367.45
+        },
+        {
+          "id": "H0511",
+          "t": 2369.46
+        },
+        {
+          "id": "H0513",
+          "t": 2371.59
+        },
+        {
+          "id": "H0514",
+          "t": 2371.59
+        },
+        {
+          "id": "H0515",
+          "t": 2371.99
+        },
+        {
+          "id": "H0517",
+          "t": 2375.46
+        },
+        {
+          "id": "H0522",
+          "t": 2382.29
+        },
+        {
+          "id": "H0523",
+          "t": 2382.29
+        },
+        {
+          "id": "H0520",
+          "t": 2382.63
+        },
+        {
+          "id": "H0942",
+          "t": 2382.63
+        },
+        {
+          "id": "H0519",
+          "t": 2383.04
+        },
+        {
+          "id": "H0505",
+          "t": 3403.91
+        }
+      ],
+      "times_are_2_decimal": true
+    }
+  },
+  "baseline_resim": {
+    "mine1": {
+      "sim_stats": {
+        "n_wet_nodes": 663,
+        "n_total_nodes": 663,
+        "n_wet_edges": 977,
+        "n_total_edges": 977,
+        "n_fill_finite": 977,
+        "t_node_min": 2.6405441848406994,
+        "t_node_max": 98.63575988822383,
+        "t_node_median": 23.20943478226503,
+        "t_fill_min": 16.788796237071065,
+        "t_fill_max": 125690.50858124095,
+        "t_fill_median": 41307.21163379026,
+        "Q_m3_min": 30.0,
+        "Q_IN": 0.5,
+        "n": 0.016666666666666666,
+        "v_supply": 1.25
+      },
+      "xlsx_compare": {
+        "n_node_mismatches": 0,
+        "n_edge_mismatches": 0,
+        "max_abs_diff_nodes_2dp": 0.0,
+        "max_abs_diff_edges_2dp": 0.0,
+        "node_mismatches_head": [],
+        "edge_mismatches_head": [],
+        "match_ok": true
+      },
+      "expected_t_node_min": 2.64,
+      "expected_t_node_max": 98.64,
+      "t_node_min_match_0p02": true,
+      "t_node_max_match_0p02": true,
+      "t_node_min_abs_err": 0.0005441848406992911,
+      "t_node_max_abs_err": 0.004240111776169897,
+      "v_supply_check": 1.25
+    },
+    "mine2": {
+      "sim_stats": {
+        "n_wet_nodes": 28,
+        "n_total_nodes": 663,
+        "n_wet_edges": 39,
+        "n_total_edges": 977,
+        "n_fill_finite": 39,
+        "t_node_min": 2.9762318434251473,
+        "t_node_max": 150.36827754280256,
+        "t_node_median": 121.44669993306937,
+        "t_fill_min": 140.3645082211954,
+        "t_fill_max": 3403.905822104949,
+        "t_fill_median": 2289.626232761308,
+        "Q_m3_min": 30.0,
+        "Q_IN": 0.5,
+        "n": 0.016666666666666666,
+        "v_supply": 1.25
+      },
+      "xlsx_compare": {
+        "n_node_mismatches": 0,
+        "n_edge_mismatches": 0,
+        "max_abs_diff_nodes_2dp": 0.0,
+        "max_abs_diff_edges_2dp": 0.0,
+        "node_mismatches_head": [],
+        "edge_mismatches_head": [],
+        "match_ok": true
+      },
+      "expected_t_node_min": 2.98,
+      "expected_t_node_max": 150.37,
+      "t_node_min_match_0p02": true,
+      "t_node_max_match_0p02": true,
+      "t_node_min_abs_err": 0.0037681565748526324,
+      "t_node_max_abs_err": 0.0017224571974452374,
+      "v_supply_check": 1.25
+    }
+  },
+  "sensitivity": {
+    "Q_sweep": [
+      {
+        "n_wet_nodes": 663,
+        "n_total_nodes": 663,
+        "n_wet_edges": 977,
+        "n_total_edges": 977,
+        "n_fill_finite": 977,
+        "t_node_min": 3.3006802310508743,
+        "t_node_max": 123.29469986027979,
+        "t_node_median": 29.01179347783129,
+        "t_fill_min": 20.985995296338828,
+        "t_fill_max": 157113.13572655118,
+        "t_fill_median": 51634.01454223782,
+        "Q_m3_min": 24.0,
+        "Q_IN": 0.4,
+        "n": 0.016666666666666666,
+        "v_supply": 1.0,
+        "mine": 1
+      },
+      {
+        "n_wet_nodes": 663,
+        "n_total_nodes": 663,
+        "n_wet_edges": 977,
+        "n_total_edges": 977,
+        "n_fill_finite": 977,
+        "t_node_min": 2.6405441848406994,
+        "t_node_max": 98.63575988822383,
+        "t_node_median": 23.20943478226503,
+        "t_fill_min": 16.788796237071065,
+        "t_fill_max": 125690.50858124095,
+        "t_fill_median": 41307.21163379026,
+        "Q_m3_min": 30.0,
+        "Q_IN": 0.5,
+        "n": 0.016666666666666666,
+        "v_supply": 1.25,
+        "mine": 1
+      },
+      {
+        "n_wet_nodes": 663,
+        "n_total_nodes": 663,
+        "n_wet_edges": 977,
+        "n_total_edges": 977,
+        "n_fill_finite": 977,
+        "t_node_min": 2.2004534873672497,
+        "t_node_max": 82.19646657351987,
+        "t_node_median": 19.341195651887528,
+        "t_fill_min": 13.990663530892556,
+        "t_fill_max": 104742.09048436745,
+        "t_fill_median": 34422.67636149188,
+        "Q_m3_min": 36.0,
+        "Q_IN": 0.6,
+        "n": 0.016666666666666666,
+        "v_supply": 1.4999999999999998,
+        "mine": 1
+      },
+      {
+        "n_wet_nodes": 28,
+        "n_total_nodes": 663,
+        "n_wet_edges": 39,
+        "n_total_edges": 977,
+        "n_fill_finite": 39,
+        "t_node_min": 2.9762318434251473,
+        "t_node_max": 155.70573083641975,
+        "t_node_median": 124.8427515619631,
+        "t_fill_min": 148.19200981885987,
+        "t_fill_max": 4227.304674474102,
+        "t_fill_median": 2851.5921270593453,
+        "Q_m3_min": 24.0,
+        "Q_IN": 0.4,
+        "n": 0.016666666666666666,
+        "v_supply": 1.0,
+        "mine": 2
+      },
+      {
+        "n_wet_nodes": 28,
+        "n_total_nodes": 663,
+        "n_wet_edges": 39,
+        "n_total_edges": 977,
+        "n_fill_finite": 39,
+        "t_node_min": 2.9762318434251473,
+        "t_node_max": 150.36827754280256,
+        "t_node_median": 121.44669993306937,
+        "t_fill_min": 140.3645082211954,
+        "t_fill_max": 3403.905822104949,
+        "t_fill_median": 2289.626232761308,
+        "Q_m3_min": 30.0,
+        "Q_IN": 0.5,
+        "n": 0.016666666666666666,
+        "v_supply": 1.25,
+        "mine": 2
+      },
+      {
+        "n_wet_nodes": 28,
+        "n_total_nodes": 663,
+        "n_wet_edges": 38,
+        "n_total_edges": 977,
+        "n_fill_finite": 38,
+        "t_node_min": 2.9762318434251473,
+        "t_node_max": 146.8099753470578,
+        "t_node_median": 119.04579840388793,
+        "t_fill_min": 135.1461738227524,
+        "t_fill_max": 2854.9732538588473,
+        "t_fill_median": 1947.6216208236942,
+        "Q_m3_min": 36.0,
+        "Q_IN": 0.6,
+        "n": 0.016666666666666666,
+        "v_supply": 1.4999999999999998,
+        "mine": 2
+      }
+    ],
+    "n_sweep_mine2": [
+      {
+        "n_wet_nodes": 28,
+        "n_total_nodes": 663,
+        "n_wet_edges": 39,
+        "n_total_edges": 977,
+        "n_fill_finite": 39,
+        "t_node_min": 2.9762318434251473,
+        "t_node_max": 150.36827754280256,
+        "t_node_median": 121.44669993306937,
+        "t_fill_min": 140.3645082211954,
+        "t_fill_max": 3403.905822104949,
+        "t_fill_median": 2289.626232761308,
+        "Q_m3_min": 30.0,
+        "Q_IN": 0.5,
+        "n": 0.016666666666666666,
+        "v_supply": 1.25,
+        "mine": 2
+      },
+      {
+        "n_wet_nodes": 28,
+        "n_total_nodes": 663,
+        "n_wet_edges": 38,
+        "n_total_edges": 977,
+        "n_fill_finite": 38,
+        "t_node_min": 4.464347765137721,
+        "t_node_max": 214.87750972696946,
+        "t_node_median": 174.96734531205976,
+        "t_fill_min": 194.89175913646415,
+        "t_fill_max": 3459.0610284191175,
+        "t_fill_median": 2359.4665369375043,
+        "Q_m3_min": 30.0,
+        "Q_IN": 0.5,
+        "n": 0.025,
+        "v_supply": 1.25,
+        "mine": 2
+      },
+      {
+        "n_wet_nodes": 28,
+        "n_total_nodes": 663,
+        "n_wet_edges": 38,
+        "n_total_edges": 977,
+        "n_fill_finite": 38,
+        "t_node_min": 6.250086871192809,
+        "t_node_max": 292.28858834796966,
+        "t_node_median": 240.1202428225758,
+        "t_fill_min": 260.3244602347866,
+        "t_fill_max": 3525.165914737369,
+        "t_fill_median": 2404.1077208356455,
+        "Q_m3_min": 30.0,
+        "Q_IN": 0.5,
+        "n": 0.035,
+        "v_supply": 1.25,
+        "mine": 2
+      }
+    ],
+    "note": "Q in {24,30,36} m3/min with n=1/60 both mines; n in {1/60,0.025,0.035} with Q=30 mine2 only. Module globals fc.Q_IN and fc.N_MANNING patched before Mine.simulate."
+  },
+  "source_geometry": {
+    "mine1": {
+      "edge_id": "H0399",
+      "edge_index": 399,
+      "L_m": 396.1103010526235,
+      "s_m": 198.06948718957108,
+      "s_from_high_m": 198.04081386305245,
+      "i": 0.0,
+      "horizontal": true,
+      "v_wave_m_s": 1.25,
+      "v_supply_m_s": 1.25,
+      "v_manning_m_s": null,
+      "t_low_end_min": 2.6409264958609477,
+      "t_high_end_min": 2.6405441848406994,
+      "A": [
+        5349.03,
+        4931.9,
+        10.0
+      ]
+    },
+    "mine2": {
+      "edge_id": "H0399",
+      "edge_index": 399,
+      "L_m": 396.09628589523504,
+      "s_m": 64.5777716450621,
+      "s_from_high_m": 331.5185142501729,
+      "i": 0.0007826379873756066,
+      "horizontal": false,
+      "v_wave_m_s": 0.36163049476875786,
+      "v_supply_m_s": 1.25,
+      "v_manning_m_s": 0.36163049476875786,
+      "t_low_end_min": 2.9762318434251473,
+      "t_high_end_min": 15.278878996002081,
+      "A": [
+        4143.12,
+        4376.28,
+        6.33
+      ]
+    }
+  },
+  "gap_volume": {
+    "mine1": {
+      "B_H_minus_h0_m2": 11.6,
+      "sum_L_all_m": 125557.09696372156,
+      "sum_L_wet_m": 125557.09696372156,
+      "V_gap_all_m3": 1456462.32477917,
+      "V_gap_wet_m3": 1456462.32477917,
+      "Q_m3_s": 0.5,
+      "t_fill_all_days": 33.71440566618449,
+      "t_fill_wet_days": 33.71440566618449,
+      "n_edges_all": 977,
+      "n_edges_wet": 977
+    },
+    "mine2": {
+      "B_H_minus_h0_m2": 11.6,
+      "sum_L_all_m": 125624.7750281602,
+      "sum_L_wet_m": 7372.086861180104,
+      "V_gap_all_m3": 1457247.3903266583,
+      "V_gap_wet_m3": 85516.2075896892,
+      "Q_m3_s": 0.5,
+      "t_fill_all_days": 33.732578479783754,
+      "t_fill_wet_days": 1.9795418423539168,
+      "n_edges_all": 977,
+      "n_edges_wet": 39
+    },
+    "note": "B*(H-h0)=4*2.9=11.6 m2 per unit length; Q=0.5 m3/s"
+  }
+}

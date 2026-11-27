@@ -1,0 +1,70 @@
+\section{问题二模型建立及求解}
+
+问题二将优化范围拓展至 $0\sim 2406$ 全时域的全部 50,000 个任务。在不配备储能系统的条件下，综合考虑分时电价、碳排放强度、PUE 差异及可用新能源出力，构建多目标碳感知任务调度模型。
+
+\subsection{碳感知任务调度优化模型的建立}
+在无储能条件下，区域 $r$ 在时段 $t$ 的新能源消纳优先供给本地总负荷，多余新能源并网售电，不足部分由电网购电补齐：
+\begin{align}
+  P_{r, t}^{\text{grid}} &= \max\left(0, P_{r, t}^{\text{total}} - R_{r, t}^{\text{avail}}\right) \\
+  P_{r, t}^{\text{sell}} &= \min\left(P_{r, \text{sell}}^{\max}, \max\left(0, R_{r, t}^{\text{avail}} - P_{r, t}^{\text{total}}\right)\right) \\
+  P_{r, t}^{\text{curtail}} &= \max\left(0, R_{r, t}^{\text{avail}} - P_{r, t}^{\text{total}} - P_{r, t}^{\text{sell}}\right)
+\end{align}
+
+建立统筹经济成本、碳排放量、网络时延与负载均衡的多目标数学模型：
+\begin{align}
+  \min \quad & \bm{\Phi}_{\text{q2}} = \left( F_{\text{cost}}, \, F_{\text{carbon}}, \, F_{\text{latency}}, \, F_{\text{balance}} \right) \\
+  \text{s.t.} \quad & \sum_{r \in \mathcal{R}} x_{j, r} = 1, \quad \forall j \in \mathcal{J} \\
+  & s_j \ge a_j, \quad s_j + l_j \le \min(d_j, 2406), \quad \forall j \in \mathcal{J} \\
+  & s_j = a_j, \quad x_{j, r} \cdot D_{r_j^{\text{src}}, r} \le 20\,\text{ms}, \quad \forall j \in \mathcal{J}_{\text{realtime}} \\
+  & G_{r, t}^{\text{demand}} \le G_r^{\max}, \quad P_{r, t}^{\text{AI}} \le P_{r, \text{IT}}^{\max}, \quad P_{r, t}^{\text{total}} \le P_{r, \text{fac}}^{\max}, \quad \forall r \in \mathcal{R}, \, \forall t \in \mathcal{T}
+\end{align}
+
+式中负载均衡目标定义为各区域 GPU 利用率峰值平方和：
+\begin{equation}
+  F_{\text{balance}} = \sum_{t=0}^{2405} \sum_{r \in \mathcal{R}} \left( \frac{G_{r, t}^{\text{demand}}}{G_r^{\max}} \right)^2
+\end{equation}
+为了深入揭示不同目标之间的冲突与制约机理，构造四种不同侧重的标量化调度方案：
+\begin{enumerate}[itemsep=1.5pt]
+  \item \textbf{负载均衡策略（Balance）}：以算力安全与利用率极差最小为主目标；
+  \item \textbf{成本最优策略（Cost）}：以最大化绿电售电净收益为主目标；
+  \item \textbf{低碳优先策略（Carbon）}：严格限制高碳网电采购，最大化绿电消纳；
+  \item \textbf{综合协同策略（Comprehensive）}：通过权衡系数平衡时延惩罚与电费收益。
+\end{enumerate}
+
+\subsection{全时域调度求解与多目标权衡结果分析}
+针对全时域 50,000 个任务的大规模计算，四种优化调度策略与原地执行反事实基准的综合对比结果如表 5 与图 4 所示。
+
+\begin{table}[H]
+  \centering
+  \small
+  \caption{问题二全时域（0--2406h）多目标任务调度方案对比表}
+  \begin{tabularx}{\textwidth}{lYYYYY}
+    \toprule
+    \textbf{方案名称} & \textbf{原地执行} & \textbf{负载均衡} & \textbf{成本最优} & \textbf{低碳优先} & \textbf{综合协同} \\
+    \midrule
+    任务总数 (个) & 50,000 & 50,000 & 50,000 & 50,000 & 50,000 \\
+    任务与能源审计 & 未过 / 通过 & 通过 / 通过 & 通过 / 通过 & 通过 / 通过 & 通过 / 通过 \\
+    跨区迁移比例 & 0.00\% & 15.17\% & 31.48\% & 15.18\% & 31.71\% \\
+    平均网络时延 ($\text{ms}$) & 5.00 & 7.43 & 17.17 & 7.43 & 17.24 \\
+    平均排队时间 ($\text{h}$) & 0.0000 & 0.0000 & 0.0000 & 0.0000 & 0.00002 \\
+    系统净成本 (亿元) & -4.20 & -4.19 & -4.33 & -4.19 & -4.33 \\
+    购电碳排量 ($\text{tCO}_2$) & 8.85 & 42.51 & 579.07 & 42.51 & 558.13 \\
+    新能源利用率 & 67.92\% & 67.92\% & 68.46\% & 67.92\% & 68.46\% \\
+    全周期弃电 ($10^6\,\text{MWh}$) & 3.706 & 3.706 & 3.643 & 3.706 & 3.643 \\
+    峰值净购电 ($\text{MW}$) & 31.60 & 26.75 & 43.05 & 26.75 & 42.90 \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.88\textwidth]{../figures/fig4_q2_tradeoff_comparison.pdf}
+  \caption{问题二全时域任务调度方案多维指标权衡对比图}
+\end{figure}
+
+数值结果揭示了算电协同的关键权衡特征：
+\begin{enumerate}[itemsep=1.5pt]
+  \item \textbf{算力安全与合规底线}：原地立即执行导致全时域发生 44 个时段的 GPU 容量越限，任务审计不通过；而四种优化方案均实现零越限、零 SLA 违约的 100\% 可行交付。
+  \item \textbf{成本与时延的边际置换}：成本最优与综合调度策略将约 31.7\% 的弹性训练任务迁移至电价更低、绿电更充裕的西部及新能源区域，将全系统净收益由 4.19 亿元推升至 4.33 亿元（增收 1400 万元），同时平均网络时延仅温和上升至 17.24ms，完全处于弹性任务容忍区间。
+  \item \textbf{机会成本对碳排的影响}：在无储能条件下，西部夜间由于无光伏出力，大规模算力聚集会激发局部时段电网购电，导致成本最优方案的碳排上升至 558.13 $\text{tCO}_2$。这表明无储能时算力迁移存在“电费降低但局部碳排反弹”的次生效应，必须引入储能系统实现时空双维平抑。
+\end{enumerate}

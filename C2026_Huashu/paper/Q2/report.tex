@@ -1,0 +1,145 @@
+\documentclass[12pt,a4paper]{ctexart}
+
+\usepackage{amsmath,amssymb,amsfonts,bm}
+\usepackage{booktabs,multirow,array,tabularx}
+\usepackage{graphicx,float}
+\usepackage{geometry}
+\usepackage{caption}
+\usepackage{enumitem}
+\usepackage{fancyhdr}
+\usepackage{url}
+\usepackage{xcolor}
+
+\geometry{left=2.5cm,right=2.5cm,top=2.5cm,bottom=2.5cm}
+
+\ctexset{
+  section = {
+    format = \centering\zihao{3}\bfseries,
+    name = {,、},
+    number = \chinese{section},
+    beforeskip = 12pt,
+    afterskip = 8pt
+  },
+  subsection = {
+    format = \zihao{4}\bfseries,
+    name = {},
+    number = \thesection.\arabic{subsection},
+    beforeskip = 8pt,
+    afterskip = 4pt
+  }
+}
+
+\pagestyle{fancy}
+\fancyhf{}
+\fancyfoot[C]{\thepage}
+\renewcommand{\headrulewidth}{0pt}
+\renewcommand{\footrulewidth}{0pt}
+
+\captionsetup{
+  font={small,bf},
+  labelsep=quad,
+  justification=centering,
+  skip=4pt
+}
+
+\setlist{nosep,leftmargin=2em}
+\newcolumntype{Y}{>{\centering\arraybackslash}X}
+\renewcommand{\baselinestretch}{1.35}
+
+\begin{document}
+
+\begin{center}
+  {\zihao{2}\bfseries 问题二独立求解专项报告：全时域多目标碳感知任务调度模型与权衡分析}\\[8pt]
+  {\zihao{-4}\kaishu 2026年第七届“华数杯”数学建模竞赛 C题}
+\end{center}
+\vspace{10pt}
+
+\section{问题重述与分析}
+问题二将调度范围拓展至 $0\sim 2406$ 全时域的全部 50,000 个任务。在未配备电池储能系统的条件下，综合考虑六大区域逐时购售电价、电网碳排放强度、PUE 差异及可用绿电出力波动，以任务空间迁移和开工时点为核心决策，构建统筹运行成本、碳排放、通信时延与负载均衡的多目标调度优化模型。
+
+在分析层面，本问题的关键难点在于任务执行分钟级连续性与离散电力结算小时的耦合。新增算力负荷在新能源富集区消耗绿电虽然降低了本地购电成本，但也剥夺了潜在的上网售电收益，存在显著的非凸边际机会成本。因此需构建四种不同偏好策略（负载均衡、成本最优、低碳优先、综合协同），系统量化时延与经济效益的置换关系。
+
+\section{符号说明}
+\begin{table}[H]
+  \centering
+  \small
+  \caption{问题二专项符号说明表}
+  \begin{tabularx}{\textwidth}{lXl}
+    \toprule
+    \textbf{符号} & \textbf{物理含义} & \textbf{单位} \\
+    \midrule
+    $r \in \mathcal{R}, \, t \in \mathcal{T}$ & 区域与全时域时间步集合，$\mathcal{T}=\{0, 1, \dots, 2406\}$ & $\text{h}$ \\
+    $j \in \mathcal{J}$ & 全时域计算任务集合，总数 $N=50,000$ 个 & \\
+    $x_{j, r}, s_j$ & 任务 $j$ 的区域分配 0-1 变量与开工时间 & \\
+    $\omega_j(t, s_j)$ & 任务 $j$ 在时段 $t$ 内的分钟级时间重叠系数 & \\
+    $P_{r, t}^{\text{total}}$ & 区域 $r$ 在时段 $t$ 的数据中心总设施功率负荷 & $\text{MW}$ \\
+    $R_{r, t}^{\text{avail}}$ & 区域 $r$ 在时段 $t$ 的可用新能源（光伏/风电）出力 & $\text{MW}$ \\
+    $P_{r, t}^{\text{grid}}, P_{r, t}^{\text{sell}}$ & 区域 $r$ 在时段 $t$ 的电网购电与绿电上网售电功率 & $\text{MW}$ \\
+    $c_{r, t}^{\text{buy}}, c_{r, t}^{\text{sell}}$ & 区域 $r$ 在时段 $t$ 的电网购电单价与绿电售电结算单价 & $\text{元/MWh}$ \\
+    $\mu_{r, t}$ & 区域 $r$ 在时段 $t$ 的公用电网供电碳排放因子 & $\text{tCO}_2/\text{MWh}$ \\
+    $D_{r, r'}$ & 区域间的静态通信时延矩阵 & $\text{ms}$ \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.60\textwidth]{figures/fig10_network_latency_matrix.pdf}
+  \caption{六大区域间网络通信时延拓扑矩阵}
+\end{figure}
+
+\section{数学模型建立}
+在无储能条件下，区域电力平衡方程由本地消纳、购电与外送售电决定：
+\begin{align}
+  P_{r, t}^{\text{grid}} &= \max\left(0, P_{r, t}^{\text{total}} - R_{r, t}^{\text{avail}}\right) \\
+  P_{r, t}^{\text{sell}} &= \min\left(P_{r, \text{sell}}^{\max}, \max\left(0, R_{r, t}^{\text{avail}} - P_{r, t}^{\text{total}}\right)\right) \\
+  P_{r, t}^{\text{curtail}} &= \max\left(0, R_{r, t}^{\text{avail}} - P_{r, t}^{\text{total}} - P_{r, t}^{\text{sell}}\right)
+\end{align}
+
+建立多目标全时域任务调度模型：
+\begin{align}
+  \min \quad & \bm{\Phi}_{\text{q2}} = \left( F_{\text{cost}}, \, F_{\text{carbon}}, \, F_{\text{latency}}, \, F_{\text{balance}} \right) \\
+  \text{s.t.} \quad & \sum_{r \in \mathcal{R}} x_{j, r} = 1, \quad s_j \ge a_j, \quad s_j + l_j \le \min(d_j, 2406), \quad \forall j \in \mathcal{J} \\
+  & s_j = a_j, \quad x_{j, r} \cdot D_{r_j^{\text{src}}, r} \le 20\,\text{ms}, \quad \forall j \in \mathcal{J}_{\text{realtime}} \\
+  & G_{r, t}^{\text{demand}} \le G_r^{\max}, \quad P_{r, t}^{\text{AI}} \le P_{r, \text{IT}}^{\max}, \quad P_{r, t}^{\text{total}} \le P_{r, \text{fac}}^{\max}, \quad \forall r, t
+\end{align}
+式中负载均衡目标定义为各区域利用率平方和：
+\begin{equation}
+  F_{\text{balance}} = \sum_{t=0}^{2405} \sum_{r \in \mathcal{R}} \left( \frac{G_{r, t}^{\text{demand}}}{G_r^{\max}} \right)^2
+\end{equation}
+
+\section{求解结果与多目标权衡分析}
+针对全时域 50,000 个任务求解，四种优化调度方案与原地执行基准的综合对比见下表与图 2。
+
+\begin{table}[H]
+  \centering
+  \small
+  \caption{问题二全时域（0--2406h）多目标任务调度方案对比表}
+  \begin{tabularx}{\textwidth}{lYYYYY}
+    \toprule
+    \textbf{方案名称} & \textbf{原地执行} & \textbf{负载均衡} & \textbf{成本最优} & \textbf{低碳优先} & \textbf{综合协同} \\
+    \midrule
+    任务总数 (个) & 50,000 & 50,000 & 50,000 & 50,000 & 50,000 \\
+    任务与能源审计 & 未过 / 通过 & 通过 / 通过 & 通过 / 通过 & 通过 / 通过 & 通过 / 通过 \\
+    跨区迁移比例 & 0.00\% & 15.17\% & 31.48\% & 15.18\% & 31.71\% \\
+    平均网络时延 ($\text{ms}$) & 5.00 & 7.43 & 17.17 & 7.43 & 17.24 \\
+    平均排队时间 ($\text{h}$) & 0.0000 & 0.0000 & 0.0000 & 0.0000 & 0.00002 \\
+    系统净成本 (亿元) & -4.20 & -4.19 & -4.33 & -4.19 & -4.33 \\
+    购电碳排量 ($\text{tCO}_2$) & 8.85 & 42.51 & 579.07 & 42.51 & 558.13 \\
+    新能源利用率 & 67.92\% & 67.92\% & 68.46\% & 67.92\% & 68.46\% \\
+    全周期弃电 ($10^6\,\text{MWh}$) & 3.706 & 3.706 & 3.643 & 3.706 & 3.643 \\
+    峰值净购电 ($\text{MW}$) & 31.60 & 26.75 & 43.05 & 26.75 & 42.90 \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.88\textwidth]{figures/fig4_q2_tradeoff_comparison.pdf}
+  \caption{问题二全时域任务调度方案多维指标权衡对比图}
+\end{figure}
+
+\section{核心结论}
+优化调度将 31.71\% 的弹性算力迁移至西部与新能源富集区，将全系统净收益提升至 4.33 亿元（增收 1400 万元），同时通信时延控制在 17.24ms 以内，彻底消除了原地执行下的 44 个容量越限时段。
+
+\end{document}

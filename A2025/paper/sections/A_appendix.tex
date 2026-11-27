@@ -1,0 +1,26 @@
+\section*{附录A\quad 数据口径与数值设置}
+
+\subsection*{A.1\quad 真目标采样点}
+
+遮蔽判定取圆柱表面三层圆周（$z=0,5,10\,\mathrm{m}$）各 12 个等分点及轴线中点，共 37 个采样点。加密至 48 点时各问题遮蔽时长变化小于 $0.01\,\mathrm{s}$。
+
+\subsection*{A.2\quad 数值参数}
+
+\begin{table}[H]
+\centering
+\caption{仿真与优化数值设置}
+\begin{tabular}{ll}
+\toprule
+项目 & 取值 \\
+\midrule
+重力加速度 $g$ & $9.8\,\mathrm{m/s^2}$ \\
+判定时间步长（报告值） & $2\,\mathrm{ms}$（收敛性验证用 $0.5\,\mathrm{ms}$） \\
+DE 种群/迭代 & $30\times150$（全局搜索） \\
+Nelder--Mead 最大迭代 & $2500\sim6000$（按维数） \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection*{A.3\quad 交付文件}
+
+各问最优投放策略按官方模板整理成三张结果表（问题三、四、五各一张），字段含投放点、起爆点坐标与有效干扰时长；表中“有效干扰时长”为该弹单独作用的遮蔽时长，多弹叠加后的总时长见正文各表。

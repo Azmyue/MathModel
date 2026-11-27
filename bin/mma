@@ -1,0 +1,90 @@
+#!/usr/bin/env bash
+# Unified MathModelAgent helpers for every math-modeling skill.
+set -euo pipefail
+
+ROOT="${MATH_MODELING_ROOT:-/mnt/data20g/math-modeling}"
+MMA_ROOT="${MMA_ROOT:-$ROOT/vendor/MathModelAgent}"
+MMA_PY="${MMA_PY:-$ROOT/.venv/bin/python}"
+FIG="$MMA_ROOT/skills/mathmodel-figure-templates/scripts/render_template.py"
+CHECK="$MMA_ROOT/skills/6verity/scripts/writing_check.sh"
+
+usage() {
+  cat <<'EOF'
+Usage: mma <doctor|figure|writing-check|word> [...]
+
+  mma doctor
+  mma figure --list
+  mma figure <template-id> [--out DIR]
+  mma writing-check [writing_check.sh args...]
+  mma word paper.tex [-o paper.docx]
+EOF
+}
+
+cmd="${1:-}"
+shift || true
+
+case "$cmd" in
+  doctor)
+    echo "MMA_ROOT=$MMA_ROOT"
+    echo "MMA_PY=$MMA_PY"
+    miss=0
+    if [ -x "$MMA_PY" ]; then echo "OK  python $MMA_PY"; else echo "MISS python venv"; miss=1; fi
+    if command -v xelatex >/dev/null; then echo "OK  xelatex $(command -v xelatex)"; else echo "MISS xelatex"; miss=1; fi
+    command -v typst >/dev/null && echo "OK  typst (optional)" || echo "SKIP typst (国赛不用)"
+    command -v pdftoppm >/dev/null && echo "OK  pdftoppm" || echo "SKIP pdftoppm (6verity 视觉检查降级)"
+    command -v drawio >/dev/null || command -v draw.io >/dev/null && echo "OK  drawio" || echo "SKIP drawio (可只交 .drawio)"
+    if [ -x "$ROOT/opt/pandoc" ] || command -v pandoc >/dev/null; then echo "OK  pandoc (Word 导出)"; else echo "MISS pandoc (mma word)"; miss=1; fi
+    "$MMA_PY" - <<'PY'
+import importlib
+pkgs = ["numpy", "scipy", "pandas", "matplotlib", "sklearn", "openpyxl"]
+miss = 0
+for p in pkgs:
+    try:
+        importlib.import_module(p)
+        print("OK ", p)
+    except Exception:
+        print("MISS", p)
+        miss = 1
+raise SystemExit(miss)
+PY
+    echo "skills: 1start-mathmodel 2analysis-modeling 3coding-visual 4drawio 5writing 6verity mathmodel-figure-templates"
+    exit "$miss"
+    ;;
+  figure)
+    if [ ! -x "$MMA_PY" ]; then
+      echo "mma figure needs $MMA_PY" >&2
+      exit 2
+    fi
+    if [ "${1:-}" = "--list" ] || [ "${1:-}" = "-l" ]; then
+      exec "$MMA_PY" "$FIG" --list
+    fi
+    tid="${1:-}"
+    if [ -z "$tid" ]; then
+      echo "mma figure: missing template id (try --list)" >&2
+      exit 2
+    fi
+    shift || true
+    out="/tmp/mma-fig"
+    if [ "${1:-}" = "--out" ]; then
+      out="${2:-$out}"
+      shift 2 || true
+    fi
+    mkdir -p "$out"
+    exec "$MMA_PY" "$FIG" "$tid" --project "$out"
+    ;;
+  writing-check|check)
+    exec bash "$CHECK" "$@"
+    ;;
+  word|docx)
+    exec "$MMA_PY" "$ROOT/bin/tex_to_docx.py" "$@"
+    ;;
+  -h|--help|help|"")
+    usage
+    exit 0
+    ;;
+  *)
+    echo "unknown command: $cmd" >&2
+    usage
+    exit 2
+    ;;
+esac

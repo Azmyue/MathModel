@@ -1,0 +1,224 @@
+\section{问题一：Y染色体浓度相关性分析与回归建模}
+
+\subsection{问题分析}
+
+问题一要求分析胎儿Y染色体浓度与孕妇孕周数、BMI等指标的相关特性，建立关系模型并检验显著性。这是一个典型的相关性分析和回归建模问题，需要：
+\begin{enumerate}
+    \item 探索性数据分析（EDA），了解各变量的分布特征
+    \item 相关性分析，量化变量间的线性和非线性关系
+    \item 建立回归模型，定量描述Y染色体浓度与自变量的关系
+    \item 进行显著性检验，验证模型的统计可靠性
+\end{enumerate}
+
+\subsection{数据预处理}
+
+\subsubsection{孕周数值化}
+
+原始数据中孕周以"Xw+Y"格式表示（如"11w+6"表示11周6天），需转换为数值型：
+\begin{equation}
+w_{数值} = w_{周} + \frac{w_{天}}{7}
+\end{equation}
+
+\subsubsection{多次检测处理}
+
+部分孕妇有多次检测记录。在相关性分析中，保留所有检测记录以增加样本量；在后续达标时间分析中，按孕妇个体聚合。
+
+\subsubsection{异常值检测}
+
+通过箱线图和3$\sigma$准则检测异常值：
+\begin{itemize}
+    \item BMI范围：[28, 40]（数据集为高BMI人群）
+    \item Y染色体浓度：[0, 1]（比例数据）
+    \item GC含量：[0.4, 0.6]（正常测序质量）
+\end{itemize}
+
+剔除测序失败样本（Y染色体浓度为0或缺失）。最终得到有效样本XXX条。
+
+\subsection{探索性数据分析}
+
+\subsubsection{描述性统计}
+
+表\ref{tab:p1_descriptive}给出了关键变量的描述性统计结果。
+
+\begin{table}[H]
+\centering
+\caption{关键变量描述性统计}
+\label{tab:p1_descriptive}
+\begin{tabular}{lccccc}
+\toprule
+\textbf{变量} & \textbf{均值} & \textbf{标准差} & \textbf{最小值} & \textbf{中位数} & \textbf{最大值} \\
+\midrule
+孕周（周） & XX.XX & X.XX & XX.XX & XX.XX & XX.XX \\
+BMI & XX.XX & X.XX & XX.XX & XX.XX & XX.XX \\
+Y染色体浓度 & X.XXX & X.XXX & X.XXX & X.XXX & X.XXX \\
+年龄（岁） & XX.X & X.X & XX & XX & XX \\
+身高（cm） & XXX.X & X.X & XXX & XXX & XXX \\
+体重（kg） & XX.X & X.X & XX.X & XX.X & XX.X \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+% 待填充实际数值
+
+\subsubsection{分布可视化}
+
+图\ref{fig:p1_distributions}展示了关键变量的分布情况。
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.85\textwidth]{../../figures/problem1/distributions.pdf}
+\caption{关键变量分布图}
+\label{fig:p1_distributions}
+\end{figure}
+
+观察发现：
+\begin{itemize}
+    \item 孕周分布较为均匀，覆盖11-25周范围
+    \item BMI呈右偏分布，集中在30-36区间
+    \item Y染色体浓度呈右偏分布，随孕周增长逐渐增大
+\end{itemize}
+
+\subsection{相关性分析}
+
+\subsubsection{Pearson相关系数}
+
+Pearson相关系数衡量变量间的线性相关性，计算公式为：
+\begin{equation}
+\rho_{XY} = \frac{\sum_{i=1}^{n} (x_i - \bar{x})(y_i - \bar{y})}{\sqrt{\sum_{i=1}^{n} (x_i - \bar{x})^2} \sqrt{\sum_{i=1}^{n} (y_i - \bar{y})^2}}
+\end{equation}
+
+表\ref{tab:p1_pearson}给出了Y染色体浓度与各变量的Pearson相关系数及显著性水平。
+
+\begin{table}[H]
+\centering
+\caption{Pearson相关系数及显著性检验}
+\label{tab:p1_pearson}
+\begin{tabular}{lcc}
+\toprule
+\textbf{变量} & \textbf{相关系数} & \textbf{p值} \\
+\midrule
+孕周 & X.XXX & <0.001*** \\
+BMI & -X.XXX & <0.01** \\
+年龄 & X.XXX & X.XXX \\
+身高 & X.XXX & X.XXX \\
+体重 & -X.XXX & <0.05* \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+% 待填充实际数值
+% 注：***表示p<0.001，**表示p<0.01，*表示p<0.05
+
+\subsubsection{Spearman秩相关系数}
+
+Spearman秩相关系数衡量变量间的单调关系，适用于非线性关系：
+\begin{equation}
+\rho_s = 1 - \frac{6 \sum_{i=1}^{n} d_i^2}{n(n^2 - 1)}
+\end{equation}
+其中$d_i$为第$i$个样本在两个变量上的秩次差。
+
+图\ref{fig:p1_heatmap}展示了相关性热力图。
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.75\textwidth]{../../figures/problem1/correlation_heatmap.pdf}
+\caption{相关性热力图}
+\label{fig:p1_heatmap}
+\end{figure}
+
+分析表明：孕周与Y染色体浓度呈强正相关，BMI与Y染色体浓度呈负相关。
+
+\subsection{回归建模}
+
+\subsubsection{多元线性回归}
+
+建立多元线性回归模型：
+\begin{equation}
+Y = \beta_0 + \beta_1 w + \beta_2 B + \beta_3 \text{(年龄)} + \beta_4 \text{(身高)} + \beta_5 \text{(体重)} + \varepsilon
+\label{eq:p1_mlr}
+\end{equation}
+
+使用最小二乘法估计参数，结果如表\ref{tab:p1_mlr_coef}。
+
+\begin{table}[H]
+\centering
+\caption{多元线性回归系数}
+\label{tab:p1_mlr_coef}
+\begin{tabular}{lccc}
+\toprule
+\textbf{变量} & \textbf{系数} & \textbf{标准误} & \textbf{t值} \\
+\midrule
+截距 & X.XXXX & X.XXXX & X.XX \\
+孕周 & X.XXXX & X.XXXX & X.XX*** \\
+BMI & -X.XXXX & X.XXXX & -X.XX** \\
+年龄 & X.XXXX & X.XXXX & X.XX \\
+身高 & X.XXXX & X.XXXX & X.XX \\
+体重 & -X.XXXX & X.XXXX & -X.XX* \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+% 待填充实际数值
+
+模型拟合优度：$R^2 = X.XXX$，调整$R^2 = X.XXX$。
+
+\subsubsection{多项式回归}
+
+考虑到Y染色体浓度随孕周增长可能呈非线性趋势，建立二次多项式回归模型：
+\begin{equation}
+Y = \beta_0 + \beta_1 w + \beta_2 w^2 + \beta_3 B + \beta_4 B^2 + \beta_5 wB + \varepsilon
+\label{eq:p1_poly}
+\end{equation}
+
+模型拟合优度：$R^2 = X.XXX$，调整$R^2 = X.XXX$，优于线性模型。
+
+图\ref{fig:p1_regression}展示了回归拟合效果。
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.85\textwidth]{../../figures/problem1/regression_fit.pdf}
+\caption{回归拟合图（实际值 vs 预测值）}
+\label{fig:p1_regression}
+\end{figure}
+
+\subsection{显著性检验}
+
+\subsubsection{F检验（整体显著性）}
+
+原假设$H_0$：所有回归系数为0。
+
+F统计量：
+\begin{equation}
+F = \frac{SSR / p}{SSE / (n - p - 1)} = \frac{R^2 / p}{(1 - R^2) / (n - p - 1)}
+\end{equation}
+
+多项式回归模型的F统计量为XXX，对应p值<0.001，拒绝原假设，模型整体显著。
+
+\subsubsection{t检验（单个系数显著性）}
+
+孕周系数的t值为XXX（p<0.001），BMI系数的t值为YYY（p<0.01），均通过显著性检验。
+
+\subsubsection{残差分析}
+
+图\ref{fig:p1_residuals}展示了残差图和QQ图。
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.85\textwidth]{../../figures/problem1/residual_analysis.pdf}
+\caption{残差分析（左：残差图；右：QQ图）}
+\label{fig:p1_residuals}
+\end{figure}
+
+残差呈随机分布，无明显模式，满足同方差性假设。QQ图显示残差近似服从正态分布。
+
+\subsection{模型结果}
+
+综合线性和非线性回归模型，得出以下结论：
+\begin{enumerate}
+    \item 孕周是影响Y染色体浓度的最主要因素，相关系数为XXX，每增加1周，Y浓度平均增加YYY\%
+    \item BMI与Y染色体浓度呈负相关，相关系数为-ZZZ，BMI越高，达标时间越晚
+    \item 多项式回归模型拟合效果优于线性模型（$R^2$提高AAA），更适合描述非线性关系
+    \item 所有模型均通过显著性检验（$\alpha=0.05$），具有统计可靠性
+\end{enumerate}
+
+% 待子代理返回结果后填充具体数值

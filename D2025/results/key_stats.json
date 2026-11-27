@@ -1,0 +1,44 @@
+{
+ "p1_m1": {
+  "reached": 663,
+  "wet": 977,
+  "t_min": 2.64,
+  "t_med": 23.21,
+  "t_max": 98.64,
+  "fill_med_d": 33.72,
+  "fill_max_d": 33.74,
+  "fill_min_d": 33.71,
+  "cascade": true,
+  "sum_q0": 1.0
+ },
+ "p3_m1": {
+  "reached": 663,
+  "wet": 977,
+  "fill_min_d": 3.63,
+  "fill_med_d": 13.58,
+  "fill_max_d": 16.88,
+  "sum_q0": 1.9999999999999998,
+  "cascade": true
+ },
+ "p1_m2": {
+  "reached": 28,
+  "wet": 39,
+  "t_min": 2.98,
+  "t_med": 121.45,
+  "t_max": 150.37,
+  "fill_med_d": 2.02,
+  "fill_max_d": 2.04,
+  "fill_min_d": 1.98,
+  "cascade": true,
+  "sum_q0": 1.0
+ },
+ "p3_m2": {
+  "reached": 41,
+  "wet": 52,
+  "fill_min_d": 0.43,
+  "fill_med_d": 2.0,
+  "fill_max_d": 2.04,
+  "sum_q0": 2.0,
+  "cascade": true
+ }
+}

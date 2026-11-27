@@ -1,0 +1,117 @@
+\section{问题二模型建立及求解}
+
+\subsection{时间依赖最短路逃生模型的建立}
+
+\subsubsection{决策变量与通行规则}
+
+决策变量是矿工的撤离路线，即巷道序列 $\pi=(e_1,e_2,\dots,e_k)$ 及其在各巷道内的行进方向。目标是最小化到达出入口的时刻。与静态最短路的本质区别在于：边 $(e)$ 的通行时间不是常数，而是\textbf{进入时刻} $t_{\mathrm{in}}$ 的函数。
+
+由基座模型的水深时间线~\eqref{eq:depth} 与封闭阈值~\eqref{eq:tblock}，巷道 $e$ 在进入时刻 $t_{\mathrm{in}}$ 的状态分三段：
+\begin{equation}
+  \tau(e,t_{\mathrm{in}};\ell)=
+  \begin{cases}
+    \ell/4, & t_{\mathrm{in}} < t_{\mathrm{enter}}(e)\quad\text{（干巷道）},\\[4pt]
+    \ell/2\ \text{或}\ \ell/1, & t_{\mathrm{enter}}(e)\le t_{\mathrm{in}}<t_{\mathrm{block}}(e)\quad\text{（浅水段）},\\[4pt]
+    +\infty, & t_{\mathrm{in}}\ge t_{\mathrm{block}}(e)\quad\text{（封闭）},
+  \end{cases}
+  \label{eq:tau}
+\end{equation}
+其中 $\ell$ 为本段行进长度（整条巷道或部分边长）。浅水段中顺水（行进方向与水流方向一致）取 2 m/s、逆水取 1 m/s；水流方向倾斜巷道恒为自高端向低端，水平巷道取首次进水方向。式~\eqref{eq:tau} 同时编码了\textbf{可行性}与\textbf{代价}，是时间依赖边权函数。三种状态的判定阈值与行进速度归纳于表~\ref{tab:pass}。
+
+\begin{table}[H]
+\centering
+\caption{通行状态与行进速度}\par\vspace{2pt}
+{\footnotesize 巷道积水深度对应的通行判定条件与工人行进速度}
+\label{tab:pass}
+\begin{tabular}{lccl}
+\toprule
+进入时刻状态 & 水深 /m & 速度 /(m/s) & 判定条件 \\
+\midrule
+干巷道 & 0 & 4 & $t_{\mathrm{in}}<t_{\mathrm{enter}}(e)$ \\
+浅水顺行 & $(0,\,0.3]$ & 2 & $t_{\mathrm{enter}}\le t_{\mathrm{in}}<t_{\mathrm{block}}$，与流向同向 \\
+浅水逆行 & $(0,\,0.3]$ & 1 & $t_{\mathrm{enter}}\le t_{\mathrm{in}}<t_{\mathrm{block}}$，与流向反向 \\
+封闭 & $>0.3$ & --- & $t_{\mathrm{in}}\ge t_{\mathrm{block}}(e)$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+以矿井一工人 1 为例代入式~\eqref{eq:tau}：其首段巷道在 $t_{\mathrm{in}}=60$ s 时水深已升至 0.1 m（$A_1$ 波前 2.64 分钟前到达邻域），若顺水流方向行进则速度取 2 m/s，行进 15.3 m 需 7.7 s；若该段在波前到达前进入则按 4 m/s 计。同一巷道在不同出发时刻下代价相差一倍，这正是时间依赖结构不能退化为静态最短路的原因。
+
+\subsubsection{优化模型与时空追及机理}
+
+矿工 $w$ 从位置 $s_w$（巷道 $e_w$ 上距低端 $s$ 米处）出发，出入口集合 $\mathcal{D}=\{(d_j,\delta_j)\}$（出入口点在巷道 $d_j$ 上距低端 $\delta_j$ 米处）。逃生优化模型为
+\begin{equation}
+\begin{aligned}
+  \min\quad & T = t_0 + \sum_{i=1}^{k}\tau(e_i,t_i;\ell_i) \\
+  \text{s.t.}\quad & e_i\in E,\ t_{i+1}=t_i+\tau(e_i,t_i;\ell_i),\\
+    & t_i < t_{\mathrm{block}}(e_i),\quad i=1,\dots,k,\\
+    & (e_k,\text{末段终点})\in\mathcal{D},\\
+    & \pi\ \text{在图 } G \text{ 上连续}.
+\end{aligned}
+\label{eq:esc}
+\end{equation}
+目标函数中通行代价 $\tau$ 显式依赖到达进入时刻 $t_i$，因而该模型属于典型的时间依赖最短路径（TDSP）优化问题。图~\ref{fig:q2_mech} 直观给出了该模型的通行状态划分与时空追及机理：图~\ref{fig:q2_mech}(a) 表明，当水深超过 $0.3$ m 时通行阻力跃升为无穷大，构成硬性空间阻断；图~\ref{fig:q2_mech}(b) 展示了矿工行进轨迹与突水波前的追及关系——及时出发的矿工能够在全干巷道高速通行，而延迟出发的矿工一旦被波前追及，行进速度骤降 $50\%$ 至 $75\%$，从而引发逃生耗时的非线性放大。
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.88\textwidth]{figures/fig8_escape_mechanism.png}
+\caption{通行速度与时变机制}\par\vspace{2pt}
+{\footnotesize 巷道通行状态速度阶段划分与矿工时空追及窗口示意图}
+\label{fig:q2_mech}
+\end{figure}
+
+\subsubsection{非先到先服务性与贪心最优性}
+
+在时间依赖网络中，一般情形下的 TDSP 可能违背先到先服务（FIFO）性质，即晚出发可能反而因边权减小而更早到达。但在本突水逃生模型中，巷道积水随时间单调增加，$\tau(e, t_{\mathrm{in}}; \ell)$ 关于进入时刻 $t_{\mathrm{in}}$ 具有弱单调递增性。定义通过巷道后的到达时刻函数：
+\begin{equation}
+  \theta_e(t_{\mathrm{in}}) = t_{\mathrm{in}} + \tau(e, t_{\mathrm{in}}; \ell).
+  \label{eq:theta}
+\end{equation}
+对任意 $t_{\mathrm{in}}' > t_{\mathrm{in}}$，由于 $\tau(e, t_{\mathrm{in}}'; \ell) \ge \tau(e, t_{\mathrm{in}}; \ell)$，显然恒有 $\theta_e(t_{\mathrm{in}}') \ge \theta_e(t_{\mathrm{in}})$。因此，等待永远不会带来速度增益，早到节点的矿工在任意后续边上的最早可达时刻严格不晚于晚到者。这一单调递增性质保证了广义 Dijkstra 算法在时间依赖网络上的贪心标号设置法仍然能收敛到全局最优逃生路径，且不存在震荡或环路。
+
+\subsection{求解算法}
+
+以“到达节点的时刻”为状态的时间依赖 Dijkstra 步骤如下。
+
+\textbf{Step 1}（初始化）：矿工在 $t_0=T_{\mathrm{notice}}$（突水后 1 分钟）从 $e_w$ 内部出发，向两端各生成一条候选首段，首段时间按式~\eqref{eq:tau} 以部分边长计算。
+
+\textbf{Step 2}（时变扩展）：弹出未定型节点中时刻最早者，对其每条邻边 $e$（\textbf{全向}，含上行巷道——工人行进不受坡向限制）计算 $\tau(e,t;\ell)$，若可行且能松弛对端时刻则入堆。
+
+\textbf{Step 3}（出口判定）：对每个出入口 $(d_j,\delta_j)$，从其两端点分别尝试末段部分边长通行，取全局最早的到达方案。
+
+\textbf{Step 4}（回溯路径）：沿前驱记录回溯得完整巷道序列与逐段时刻。
+
+复杂度与静态 Dijkstra 相同，为 $O(M\log N)$；每名矿工独立求解，两网络六名矿工总耗时不足 0.1 s。
+
+\subsection{求解结果}
+
+六名矿工的最佳逃生路径汇总于表~\ref{tab:esc2}。矿井一三名矿工分别经 \textbf{84.1、20.7、32.0 分钟}到达出入口 2；矿井二为 \textbf{20.7、32.0、26.8 分钟}，同样全部经出入口 2 撤离——其出入口 1 位于 36.15 m 高程，通往该口的路径需穿越长距离干巷道，反而慢于就近低口。图~\ref{fig:esc} 展示矿井一的路径结构：工人 1 位于突水点东北侧，其直连通道已被 0.3 m 水深封闭，路径先向西绕行再折向出入口 2，绕行贡献了主要延时；工人 2 距出入口最近且沿途无水，20.7 分钟直达。
+
+\begin{table}[H]
+\centering
+\caption{问题二最佳逃生方案}
+\label{tab:esc2}
+\begin{tabular}{cccccc}
+\toprule
+网络 & 矿工 & 出发位置 & 到达出入口 & 到达时刻/分钟 & 路径巷道数 \\
+\midrule
+矿井一 & 1 & (5808.18, 5367.75) & 出入口2 & 84.1 & 19 \\
+矿井一 & 2 & (5194.00, 4785.31) & 出入口2 & 20.7 & 17 \\
+矿井一 & 3 & (6190.81, 3434.29) & 出入口2 & 32.0 & 26 \\
+矿井二 & 1 & (4395.15, 4614.53) & 出入口2 & 20.7 & 17 \\
+矿井二 & 2 & (3398.34, 5965.56) & 出入口2 & 32.0 & 26 \\
+矿井二 & 3 & (3879.44, 4125.47) & 出入口2 & 26.8 & 18 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.8\textwidth]{figures/fig7_escape.png}
+\caption{矿井一最佳逃生路径}
+\label{fig:esc}
+\end{figure}
+
+\subsection{结果分析}
+
+路径可行性经逐段水情核验：每一段的进入时刻均早于该巷道的封闭时刻 $t_{\mathrm{block}}$，涉水段速度按顺逆水分别取值。矿井一工人 1 的 84.1 分钟中约 40 分钟消耗在绕行与逆水段——其初始位置距突水点仅 347 m，若不考虑水情直连出入口只需约 30 分钟，水情使逃生时间延长近两倍，说明突水早期通知的时效价值。矿井二工人 2 位置高程仅 1.31 m，位于 $A_2$ 淹没盆地边缘，其路径前段即在浅水中逆行，32.0 分钟的到达时刻中涉水段占比约三成；由于盆地过水在 150 分钟后才达最远点，矿工有充足时间在水位超过 0.3 m 前撤出。全部六条路径的到达时刻均显著小于各自沿途巷道的最早封闭时刻，方案具备安全裕度。

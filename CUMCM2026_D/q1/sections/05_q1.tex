@@ -1,0 +1,135 @@
+\section{问题一的模型建立与求解}
+
+\subsection{模型建立}
+
+\subsubsection{时间语义与占用集合}
+
+附件给出150条用频计划，A、B、C三类装备分别为20、40、90台。记计划 $i$ 的起始频点、频宽、首次开始时刻、单次时长、空闲间隔与使用次数分别为 $f_i,w_i,t_i,d_i,p_i,n_i$。三类装备并非连续随机取值，而是各自固定模板。为在建模前先锁定三类在频宽、单次时长、空闲间隔与使用次数上的差异，图~\ref{fig:q1_param}~按同一口径并列四项参数：B类频宽最大（15），C类使用次数最多（12）且空闲间隔最短（8），A类介于二者之间但单次时长最长（5）。该结构意味着后续冲突更可能出现在“带宽较宽的B类”与“脉冲最密的C类”之间，而不是在同类内部均匀发生。
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.88\textwidth]{q1_fig1_parameter_bubbles.png}
+\caption{类别参数结构}
+\label{fig:q1_param}
+\end{figure}
+
+题面中的“间隔时长”为前一次结束至后一次开始的空闲时间。以题面示例 $[35,40)$、间隔60计，第二次应从 $40+60=100$ 开始，而非 $35+60=95$。故起始周期与第 $k$ 次使用区间为
+\begin{equation}
+s_i=d_i+p_i,
+\qquad
+I_{ik}^{t}=[t_i+ks_i,\,t_i+ks_i+d_i),
+\quad k=0,1,\ldots,n_i-1.
+\label{eq:q1_time}
+\end{equation}
+由附件得最晚结束时刻 $\max_i\bigl(t_i+(n_i-1)s_i+d_i\bigr)=643$，离散资源平面取
+\begin{equation}
+\Omega=\{0,1,\ldots,99\}\times\{0,1,\ldots,642\}.
+\label{eq:q1_domain}
+\end{equation}
+计划 $i$ 的频段集合与完整时频占用分别为
+\begin{equation}
+F_i=[f_i,f_i+w_i)\cap\mathbb Z,
+\qquad
+R_i=F_i\times\bigcup_{k=0}^{n_i-1}I_{ik}^{t}.
+\label{eq:q1_set}
+\end{equation}
+因 $p_i\ge0$，同一计划各次使用互不重叠，故 $|R_i|=w_i d_i n_i$。式~\eqref{eq:q1_set}~把频率与时间统一到同一二维集合，后文冲突判定与占用统计均基于 $R_i$。
+
+将150条计划按式~\eqref{eq:q1_time}~展开后见图~\ref{fig:q1_gantt}。A、B类次数少、周期长，条带稀疏；C类次数多、间隔短，形成密集重复短脉冲。仅比较首次时间窗会漏掉后续脉冲之间的交叠，故冲突判定须以完整周期展开为前提。
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.90\textwidth]{q1_fig2_gantt.png}
+\caption{周期计划甘特图}
+\label{fig:q1_gantt}
+\end{figure}
+
+\subsubsection{冲突判定模型}
+
+两条计划冲突当且仅当频段相交且存在某对时间窗相交。频域、时域指示量定义为
+\begin{align}
+a_{ij}&=\mathbb I\!\bigl[\max(f_i,f_j)<\min(f_i+w_i,f_j+w_j)\bigr],\label{eq:q1_aij}\\
+b_{ij}&=\mathbb I\!\bigl[
+\exists\,k,m:\ 
+\max(t_i+ks_i,t_j+ms_j)<\min(t_i+ks_i+d_i,t_j+ms_j+d_j)
+\bigr],\label{eq:q1_bij}
+\end{align}
+冲突变量为
+\begin{equation}
+c_{ij}=a_{ij}b_{ij}
+=\mathbb I(R_i\cap R_j\ne\varnothing),
+\qquad i<j.
+\label{eq:q1_conflict}
+\end{equation}
+严格不等号与左闭右开区间配合，端点相接不计冲突。
+
+式~\eqref{eq:q1_aij}--\eqref{eq:q1_conflict}~的判定结构见图~\ref{fig:q1_mech}：（a）频域指示 $a_{ij}$；（b）时域指示 $b_{ij}$（虚线为首次窗，实线为后续次数）；（c）时频矩形交叠 $R_i\cap R_j$；（d）$a_{ij}\wedge b_{ij}$ 得到 $c_{ij}$。缺任一分支不能判定冲突，时域分支须遍历全部 $k,m$。
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.92\textwidth]{fig_q1_mechanism.pdf}
+\caption{冲突判定机理}
+\label{fig:q1_mech}
+\end{figure}
+
+若把式~\eqref{eq:q1_bij}~截断为 $k=m=0$，则检测对象退化为首次窗集合 $R_i^{(0)}=F_i\times I_{i0}^{t}$。为说明该截断会漏检真实冲突，图~\ref{fig:q1_expand}~取装备对B001与C001：二者频段已经相交，但首次时间窗互不相交；按式~\eqref{eq:q1_time}~画出全部周期脉冲后，红色交叠区域才出现。因此，“首次窗无冲突”不能推出“计划无冲突”，问题一必须以完整集合 $R_i$ 为检测对象。
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.88\textwidth]{fig_q1_expand_pair.pdf}
+\caption{B001与C001的时频交叠}
+\label{fig:q1_expand}
+\end{figure}
+
+为描述占用强度并与冲突清单交叉核对，定义层数及统计量
+\begin{align}
+O(f,t)&=\sum_{i=1}^{150}\mathbb I[(f,t)\in R_i],\label{eq:q1_O}\\
+N_{\mathrm{occ}}&=\sum_{(f,t)\in\Omega}\mathbb I[O(f,t)\ge1],\quad
+N_{\mathrm{ov}}=\sum_{(f,t)\in\Omega}\mathbb I[O(f,t)\ge2],\quad
+\eta=\frac{N_{\mathrm{occ}}}{|\Omega|}.\label{eq:q1_eta}
+\end{align}
+对类别 $u,v\in\{A,B,C\}$，记
+\begin{equation}
+N_{uv}=\sum_{i<j}c_{ij}\,
+\mathbb I\bigl[(g_i,g_j)\in\{(u,v),(v,u)\}\bigr].
+\label{eq:q1_type}
+\end{equation}
+
+\subsection{模型求解}
+
+对全部 $N_{\mathrm{pair}}=\binom{150}{2}=11175$ 个计划对，先按式~\eqref{eq:q1_aij}~做频段预筛，再对剩余对枚举至多 $n_i n_j\le144$ 组时间窗。最坏比较次数不超过 $144\binom{150}{2}=1\,609\,200$，本题规模下精确枚举即可。
+
+按式~\eqref{eq:q1_conflict}~求解得冲突297对，涉及148台装备（A、B全部卷入，C类88台卷入，孤立2台）。类别构成见表~\ref{tab:q1_result}。B--C为181对，占60.94\%；A--C为66对；跨类合计247对，占83.16\%；A--A为0。该分布与图~\ref{fig:q1_param}~给出的模板差异一致：冲突主要落在异类模板之间。若误将间隔时长直接当作周期步长，A010与A015会被误判为A--A冲突；按式~\eqref{eq:q1_time}~展开后该对消失。仅用 $R_i^{(0)}$ 时仅得10对，相对完整结果漏检率为 $(297-10)/297\approx96.6\%$，与图~\ref{fig:q1_expand}~一致。
+
+\begin{table}[H]
+\centering
+\small
+\caption{冲突检测结果}
+\label{tab:q1_result}
+\begin{tabularx}{\textwidth}{Ycccccc}
+\toprule
+类别 & A--A & A--B & A--C & B--B & B--C & C--C\\
+\midrule
+冲突对数 & 0 & 21 & 66 & 10 & 181 & 19\\
+占比 & 0 & 7.07\% & 22.22\% & 3.37\% & 60.94\% & 6.40\%\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+资源平面 $|\Omega|=64300$，求得 $N_{\mathrm{occ}}=14698$，$\eta=22.86\%$，$N_{\mathrm{ov}}=1842$，
+\begin{equation}
+O_{\max}=\max_{(f,t)\in\Omega}O(f,t)=4.
+\label{eq:q1_omax}
+\end{equation}
+表~\ref{tab:q1_result}~给出冲突类型构成。图~\ref{fig:q1_heat}~给出全体占用层数：占用率22.86\%，平面未饱和，但局部已达4层重叠，冲突集中在局部热点。后续消解应优先处理高重叠区域与高冲突度装备。
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.90\textwidth]{fig_q1_occupancy_heat.pdf}
+\caption{时频占用层数}
+\label{fig:q1_heat}
+\end{figure}
+
+计划对枚举与占用矩阵两条路径均得到297对冲突且 $O_{\max}=4$，结果一致；题面示例A001的第二次窗口 $[100,105)$ 与式~\eqref{eq:q1_time}~相符，时间语义闭合。
+
+时频冲突共检出\textbf{297}对：A--A为0、A--B为21、A--C为66、B--B为10、B--C为181、C--C为19；跨类合计247对（83.16\%）。卷入装备148台（A20、B40、C88），孤立2台。资源平面占用14698格，占用率22.86\%，重叠格1842，最大层数$O_{\max}=4$。上述冲突清单与占用统计直接作为问题二消解的输入。

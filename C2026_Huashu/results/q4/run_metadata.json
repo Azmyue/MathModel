@@ -1,0 +1,11 @@
+{
+  "scope": "full",
+  "start_hour": 0,
+  "end_hour": 2406,
+  "arrival_end_hour": 2399,
+  "task_count": 50000,
+  "coordination_iterations_requested": 10,
+  "coordination_iterations_completed": 2,
+  "pareto_point_count": 15,
+  "scenario_count": 9
+}

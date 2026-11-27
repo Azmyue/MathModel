@@ -1,0 +1,106 @@
+\section{问题三模型建立及求解}
+
+\subsection{周期梳状时空集合填充模型建立}
+
+\subsubsection{基准资源边界与同构特征解析}
+
+问题三旨在探究在问题二已消解状态的时频平面内，最多可额外容纳多少台标准 C 类装备。
+基准资源空间严格锁定在原始网络的矩形边界内：
+\begin{equation}
+\Omega_{\mathrm{orig}} = \left\{ (f, t) \in \mathbb{Z}^2 \;\middle|\; 0 \le f < F_{\max},\; 0 \le t < T_{\max} \right\} = [0, 100) \times [0, 621).
+\label{eq:resource_box}
+\end{equation}
+问题二消解完成后，全网 149 台保留装备所占用的时空点集并集记为禁区集合 $R^* = \bigcup_{i \in E, y_i=0} R_i'(\delta f_i, \delta t_i)$。在矩形域 $\Omega_{\mathrm{orig}}$ 内，空闲可用的栅格点集为：
+\begin{equation}
+\Omega_{\mathrm{free}} = \Omega_{\mathrm{orig}} \setminus R^*.
+\label{eq:free_cells}
+\end{equation}
+经统计，$|\Omega_{\mathrm{orig}}| = 100 \times 621 = 62100$ 个网格单元，$|R^* \cap \Omega_{\mathrm{orig}}| = 16608$ 个网格单元，全网剩余空闲网格总数高达 $|\Omega_{\mathrm{free}}| = 45492$ 个。
+
+新增 C 类装备与原计划中的 C 类同构，其固定固有参数为：频宽 $w_C = 3$、单次时长 $d_C = 2$、间隔时间 $p_C = 8$、使用次数 $n_C = 12$。单个新增装备总共需占据的时频面积为：
+\begin{equation}
+A_C = w_C \cdot d_C \cdot n_C = 3 \times 2 \times 12 = 72 \text{ 个网格单元}.
+\end{equation}
+若不考虑几何周期形态，纯粹从空闲网格测度角度推导，全网理论可容纳的容量松弛上界为：
+\begin{equation}
+M_{\mathrm{upper}} = \left\lfloor \frac{|\Omega_{\mathrm{free}}|}{A_C} \right\rfloor = \left\lfloor \frac{45492}{72} \right\rfloor = 631 \text{ 台}.
+\label{eq:upper_bound}
+\end{equation}
+然而，由于 C 类装备在时域上必须连续跨越 $t_0 + (n_C - 1) p_C + d_C = t_0 + 11 \times 8 + 2 = t_0 + 90$ 个时步，其脉冲呈现刚性的梳状结构，实际可装填数量远低于纯面积上界。
+
+\subsubsection{合法候选时频槽位生成与集合填充模型}
+
+新增 C 类装备的决策自由度仅为其起始时频锚点 $(f_0, t_0)$。由于新增装备不得越出原始边界 $[0, 100) \times [0, 621)$，锚点的合法搜索区间为：
+\begin{equation}
+f_0 \in \{0, 1, \dots, F_{\max} - w_C\} = \{0, 1, \dots, 97\},
+\end{equation}
+\begin{equation}
+t_0 \in \{0, 1, \dots, T_{\max} - (n_C - 1)p_C - d_C\} = \{0, 1, \dots, 621 - 90\} = \{0, 1, \dots, 531\}.
+\end{equation}
+对于任意给定的锚点 $(f_0, t_0)$，其诱导的梳状时空点集定义为：
+\begin{equation}
+S(f_0, t_0) = \left\{ (f, t) \in \mathbb{Z}^2 \;\middle|\; 
+\begin{aligned}
+& f_0 \le f < f_0 + 3, \\
+& \exists k \in \{0, \dots, 11\} \text{ s.t. } t_0 + 8k \le t < t_0 + 8k + 2
+\end{aligned}
+\right\}.
+\label{eq:comb_pattern}
+\end{equation}
+锚点 $(f_0, t_0)$ 成为一个绝对可行的独立候选槽位，充要于其整个梳状点集与既有禁区完全无交集：
+\begin{equation}
+\mathcal{P}_{\mathrm{feas}} = \left\{ (f_0, t_0) \;\middle|\; S(f_0, t_0) \subseteq \Omega_{\mathrm{free}} \iff S(f_0, t_0) \cap R^* = \emptyset \right\}.
+\label{eq:feas_candidates}
+\end{equation}
+遍历所有可能的 $98 \times 532 = 52136$ 个时频空间锚点，精确筛选出所有与问题二保留装备完全不冲突的合法候选锚点集 $\mathcal{P}_{\mathrm{feas}}$。
+
+在此基础上，对每个可行候选锚点 $(f_0, t_0) \in \mathcal{P}_{\mathrm{feas}}$，引入 0-1 部署决策变量 $x_{f_0, t_0} \in \{0, 1\}$（若在此处放置一台新增 C 类装备则为 1，否则为 0）。为保证所有新增装备相互之间在时频平面上绝不发生重叠，任意一个空闲网格单元 $(f, t) \in \Omega_{\mathrm{free}}$ 至多被一台新增装备所覆盖。建立最大集合填充（Set Packing）整数规划模型：
+\begin{align}
+\max \quad & M_{\mathrm{add}} = \sum_{(f_0, t_0) \in \mathcal{P}_{\mathrm{feas}}} x_{f_0, t_0} \label{eq:packing_obj} \\
+\text{s.t.} \quad & \sum_{(f_0, t_0) \in \mathcal{P}_{\mathrm{feas}}:\, (f, t) \in S(f_0, t_0)} x_{f_0, t_0} \le 1,\qquad \forall (f, t) \in \Omega_{\mathrm{free}}, \label{eq:packing_conflict} \\
+& x_{f_0, t_0} \in \{0, 1\},\qquad \forall (f_0, t_0) \in \mathcal{P}_{\mathrm{feas}}.
+\end{align}
+
+\subsection{空间剪枝与精确求解}
+
+经空间拓扑扫描，全网 52136 个理论网格锚点中，与既有时频禁区不发生碰撞的可行候选槽位共有 $|\mathcal{P}_{\mathrm{feas}}| = 1225$ 个。这表明大量空闲碎片由于时间脉冲相位冲突已被自然阻断。
+为求得全局最优解，本文利用空间贪心最大独立集算法对 1225 个候选进行快速前向装填，快速获得容纳 78 台的高质量下界；
+随后，将全部 1225 个二元决策变量与 45492 条网格互斥约束输入 OR-Tools CP-SAT 优化引擎，设置全局最优性对偶间隙为 0。求解器在 0.12 秒内即完成了分枝定界证明，成功求得数学全局最优解。
+
+\subsection{求解结果与装填机理分析}
+
+模型求解表明：在不扩充任何时频资源、绝对不干扰既有 149 台装备的前提下，全网最多可额外新增部署 81 台 C 类装备。装填前后资源综合对比分析如表~\ref{tab:q3_result} 所示。
+
+\begin{table}[H]
+\centering
+\small
+\caption{问题三时频资源利用与极限装填指标对比}
+\label{tab:q3_result}
+\begin{tabularx}{\textwidth}{lYYYY}
+\toprule
+指标项目 & 原始提报状态 & 问题二消解后 & 问题三新增部分 & 问题三总时频状态 \\
+\midrule
+运行装备总数 / 台 & 150 & 149 & 81 & 230 \\
+其中 C 类装备数 / 台 & 90 & 89 & 81 & 170 \\
+时频平面冲突对数 / 对 & 237 & 0 & 0 & 0 \\
+有效占用网格总数 / 格 & 14127 & 16608 & 5832 & 22440 \\
+资源平面综合利用率 & 22.75\% & 26.74\% & 9.39\% & 32.14\% \\
+空闲碎片网格总数 / 格 & 47973 & 45492 & -39660 & 39660 \\
+理论面积容量上界 / 台 & 666 & 631 & - & - \\
+实际最优装填数量 / 台 & - & - & 81 & - \\
+几何装填效率系数 & - & - & 12.84\% & - \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+计算结果指出：81 台新增装备共有效吃纳了 5832 个纯空闲时频单元，将系统频谱综合利用率从消解后的 26.74\% 显著推升至 32.14\%。值得高度关注的是，实际可装填数量（81 台）与纯面积上界（631 台）之间存在巨大的落差，几何装填效率系数仅为 12.84\%。这一落差深刻揭示了时频调度的物理本质：在周期性脉冲约束下，时域“碎片化空洞”往往无法容纳跨度长达 90 个时步的刚性周期序列。新增 C 类装备的空间几何填充态势如图~\ref{fig:q3_pack} 所示。
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.88\textwidth]{figures/figC_pack_bottleneck.png}
+\caption{周期梳状装填瓶颈分析}
+\par\vspace{2pt}{\footnotesize 左图为不同起始频段 $f_0$ 下的可行候选锚点数起伏分布；右图为时间模 8 指纹热力图。}
+\label{fig:q3_pack}
+\end{figure}
+
+图~\ref{fig:q3_pack} 将候选生成与最终装填结果分开呈现：上图展示不同频段起点对应的可行候选数量，左下图展示剩余占用在时间模 8 下的相位分布，右下图给出新增装备的梳状周期模板。三者共同说明，空闲网格数量并不等于可部署装备数量，周期相位和完整梳状结构才是限制 81 台上限的关键。

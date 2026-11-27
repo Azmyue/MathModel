@@ -1,0 +1,107 @@
+\section{问题二的模型建立与求解}
+
+\subsection{模型建立}
+
+\subsubsection{决策变量与约束}
+
+问题一已得到冲突对集合 $\mathcal{C}=\{(i,j):c_{ij}=1\}$，共297对。问题二要求通过调整或撤销部分计划，使消解后集合中不再存在时频冲突。对计划 $i$，决策只能取下列互斥动作之一：保持原计划；频段平移 $\delta f_i\in\mathbb Z\setminus\{0\}$；时间平移 $\delta t_i\in\mathbb Z\setminus\{0\}$；撤销。题面规定
+\begin{equation}
+|\delta f_i|\le 10,\qquad |\delta t_i|\le 5,
+\label{eq:q2_bound}
+\end{equation}
+且频宽 $w_i$、单次时长 $d_i$、间隔 $p_i$ 与次数 $n_i$ 不改。频段平移后须仍落在 $[0,100)$ 内：
+\begin{equation}
+0\le f_i+\delta f_i<f_i+\delta f_i+w_i\le100.
+\label{eq:q2_ffeas}
+\end{equation}
+时间平移后首次起点非负：
+\begin{equation}
+t_i+\delta t_i\ge0.
+\label{eq:q2_tfeas}
+\end{equation}
+记动作后的占用为 $R_i'$（撤销则 $R_i'=\varnothing$）。可行性要求
+\begin{equation}
+R_i'\cap R_j'=\varnothing\qquad \forall\,i<j.
+\label{eq:q2_feas}
+\end{equation}
+式~\eqref{eq:q2_feas}~等价于消解后占用层数满足 $O'(f,t)\le1$。
+
+\subsubsection{字典序目标}
+
+题面给出的优先级可写为字典序最小化：
+\begin{equation}
+\min\;
+\bigl(N_{\mathrm{cancel}}^{\mathrm{A}},\,
+N_{\mathrm{cancel}}^{\mathrm{B}},\,
+N_{\mathrm{cancel}}^{\mathrm{C}},\,
+N_{\mathrm{adj}}^{\mathrm{A}},\,
+N_{\mathrm{adj}}^{\mathrm{B}},\,
+N_{\mathrm{adj}}^{\mathrm{C}},\,
+\sum_i(|\delta f_i|+|\delta t_i|)\bigr).
+\label{eq:q2_lex}
+\end{equation}
+其中 $N_{\mathrm{cancel}}^{\mathrm{X}}$、$N_{\mathrm{adj}}^{\mathrm{X}}$ 分别为X类撤销台数与调整台数。实现上采用加权和近似式~\eqref{eq:q2_lex}，权重满足撤销 $\gg$ 调整 $\gg$ 平移幅度，且 A $\gg$ B $\gg$ C；再用局部搜索把可恢复的调整改回保持。在 A、B 类撤销为0的前提下，C类最小撤销数已由 CP-SAT 证明为12；本文报告该撤销层最优下的可行消解方案。调整台数与平移幅度两层在时限内未证至最优，故不以完整字典序全局最优声称。
+
+\subsection{模型求解}
+
+\subsubsection{求解流程}
+
+第一，按 A$\to$B$\to$C 优先级做贪心放置，得到初始可行动作：同类内按原冲突度数从高到低取计划，再按代价升序试动作（保留、平移、撤销）；与已占栅格无冲突则钉入并更新占用，否则试下一候选，试尽则撤销。图~\ref{fig:q2_greedy}~给出该单步决策流程。第二，在占用格子上建立 CP-SAT 模型：每台装备对其候选动作取恰好一个；每个时频单元上至多一个未撤销计划覆盖，从而强制式~\eqref{eq:q2_feas}。第三，先最小化 C 类撤销台数（强制 A、B 类不撤销），得最优值12并获证明。第四，在撤销向量锁定为 $(0,0,12)$ 下，按 A、B、C 顺序依次压缩调整台数，再压缩平移幅度；两层均得到可行改进解，但在给定时限内未证明最优。最终仍有12台C类在约束~$\eqref{eq:q2_bound}$~内无法安放而撤销。
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.95\textwidth]{fig_q2_greedy_flow.pdf}
+\caption{贪心初解的单步决策流程}
+\label{fig:q2_greedy}
+\end{figure}
+
+\subsubsection{消解结果}
+
+消解后冲突对数为0，占用层数最大值 $O'_{\max}=1$。按表~\ref{tab:q2_stat}~统计：A类保留4台、调整16台、撤销0台；B类保留3台、调整37台、撤销0台；C类保留7台、调整71台、撤销12台。高优先级装备未被撤销，撤销全部落在C类，符合式~\eqref{eq:q2_lex}~的优先序。其中 C 类撤销12台已在 A、B 不撤销前提下证明为最少。
+
+\begin{table}[H]
+\centering
+\small
+\caption{时频冲突消解的统计结果}
+\label{tab:q2_stat}
+\begin{tabularx}{0.72\textwidth}{Yccc}
+\toprule
+类别 & 保留数量 & 调整数量 & 撤销数量\\
+\midrule
+A类 & 4 & 16 & 0\\
+B类 & 3 & 37 & 0\\
+C类 & 7 & 71 & 12\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+为核对动作分配是否与问题一冲突结构一致，图~\ref{fig:q2_deg}~以原冲突度数为横轴、类别为纵轴，标出每台装备的最终动作。撤销（叉号）全部落在C类，且多位于度数较高一侧；A、B类以调整与保留为主、无撤销。该分布与表~\ref{tab:q2_stat}~及字典序~\eqref{eq:q2_lex}~一致：优先保住A、B，被迫撤销的是冲突更集中的C类节点。
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.90\textwidth]{fig_q2_degree_action.pdf}
+\caption{原冲突度数与消解动作}
+\label{fig:q2_deg}
+\end{figure}
+
+图~\ref{fig:q2_mig}~给出调整装备在 $(f,t)$ 起点平面上的迁移：水平箭头为频段调整，竖直箭头为时间调整，二者不同时出现；叉号为撤销装备的原起点。A、B类平移较少，C类平移与撤销更密，与表~\ref{tab:q2_stat}~一致。
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.82\textwidth]{fig_q2_migration.pdf}
+\caption{单参数正交迁移}
+\label{fig:q2_mig}
+\end{figure}
+
+可行性还要求原重叠区域被拆开。问题一中 $O(f,t)\ge2$ 的热点共1842格。图~\ref{fig:q2_hot}~仅显示这些热点在消解后的去向：605格清空，1237格降为独占，仍保持 $O'\ge2$ 的格子为0。因此式~\eqref{eq:q2_feas}~在占用层数意义下成立，$O'_{\max}=1$。
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.92\textwidth]{fig_q2_hotspot_relief.pdf}
+\caption{原重叠热点的消解去向}
+\label{fig:q2_hot}
+\end{figure}
+
+占用矩阵路径与计划对路径交叉复核：消解后冲突对数为0，$O'_{\max}=1$，两条路径一致。频段调整84台、时间调整40台；约束~\eqref{eq:q2_bound}~下仍有12台C类无法安放而撤销。
+
+按表~\ref{tab:q2_stat}，消解后冲突对数为0、$O'_{\max}=1$：A类保留4、调整16、撤销0；B类保留3、调整37、撤销0；C类保留7、调整71、撤销12。频段调整84台、时间调整40台，平移幅度总和639。撤销向量$(0,0,12)$中C类12台已在A、B不撤销前提下证得最少；调整与平移两层未在时限内证至最优。该无冲突布局作为问题三继续装填C类装备的基准。

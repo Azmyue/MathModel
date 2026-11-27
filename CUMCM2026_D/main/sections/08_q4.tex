@@ -1,0 +1,106 @@
+\section{问题四模型建立及求解}
+
+\subsection{周期重构与多维尺度协同优化模型建立}
+
+\subsubsection{决策维度扩展与三选一互斥逻辑}
+
+问题四在问题二的基础上，赋予了 C 类装备调整相邻两次使用间隔 $p_i$ 的新权限。对于任意 C 类装备 $i \in C$，其允许的间隔调整量记为 $\delta p_i \in \mathbb{Z}$，满足：
+\begin{equation}
+|\delta p_i| \le 10,\qquad p_i' = p_i + \delta p_i \ge d_i,\qquad \delta p_i \in \mathbb{Z}.
+\label{eq:gap_bound}
+\end{equation}
+由于 C 类装备的固有单次时长为 $d_i = 2$，调整后的间隔必须满足 $p_i' \ge 2$，从而保证其内部脉冲不发生自相交叠。
+对于 A 类和 B 类装备，仍维持问题二的动作范围，不允许改动使用间隔，即强制 $\delta p_i = 0$（$\forall i \in A \cup B$）。
+
+引入 0-1 决策变量 $u_i^p \in \{0, 1\}$ 表示装备 $i$ 是否调整了使用间隔。在“至多调整一个参数”的严格法则下，每台装备的合法动作从问题二的“二选一”拓展为“三选一”（频段平移、时间平移、使用间隔平移三者互斥）：
+\begin{align}
+-10 \cdot u_i^f \le \delta f_i \le 10 \cdot u_i^f, &\qquad \delta f_i \in \mathbb{Z}, \\
+-5 \cdot u_i^t \le \delta t_i \le 5 \cdot u_i^t, &\qquad \delta t_i \in \mathbb{Z}, \\
+-10 \cdot u_i^p \le \delta p_i \le 10 \cdot u_i^p, &\qquad \delta p_i \in \mathbb{Z}\quad (\text{仅当 } i \in C), \\
+u_i^f + u_i^t + u_i^p \le 1 - y_i, &\qquad \forall i \in E. \label{eq:three_param_mutex}
+\end{align}
+式~\eqref{eq:three_param_mutex} 保证了：撤销装备（$y_i = 1$）三项平移量全为 0；保留装备（$y_i = 0$）至多只能选择频段平移、时间平移或间隔平移中的一项，动作空间严格投影于三维正交坐标轴上。
+
+\subsubsection{周期变形后的时空点集与非冲突规划}
+
+当 C 类装备 $i \in C$ 调整了间隔参数（即 $u_i^p = 1, \delta p_i \neq 0$）时，其频段与起始时间保持原状（$\delta f_i = 0, \delta t_i = 0$），但其脉冲序列在时间轴上产生等比拉伸或压缩。调整后的脉冲发射区间变为：
+\begin{equation}
+\mathcal{T}_{i,k}''(\delta p_i) = [t_i + k(p_i + \delta p_i),\, t_i + k(p_i + \delta p_i) + d_i) \cap \mathbb{Z},\qquad k = 0, 1, \dots, n_i - 1.
+\label{eq:gap_pulse}
+\end{equation}
+保留装备 $i$ 最终在时频二维平面上占据的点集统一表达为参数函数：
+\begin{equation}
+R_i''(\delta f_i, \delta t_i, \delta p_i) = [f_i + \delta f_i, f_i + \delta f_i + w_i) \times \bigcup_{k=0}^{n_i - 1} [t_i + \delta t_i + k(p_i + \delta p_i),\, t_i + \delta t_i + k(p_i + \delta p_i) + d_i).
+\label{eq:unified_grid}
+\end{equation}
+无冲突硬约束与问题二相同，即任意两台保留装备的点集交集必为空集：
+\begin{equation}
+(1 - y_i)(1 - y_j) \cdot \mathbb{I}\left( R_i''(\delta f_i, \delta t_i, \delta p_i) \cap R_j''(\delta f_j, \delta t_j, \delta p_j) \neq \emptyset \right) = 0,\qquad \forall i < j.
+\end{equation}
+
+目标函数同样遵循分层字典序：第一优先级保证最少撤销；第二优先级保证最少调整（包含频段、时间与间隔调整总台数）；第三优先级最小化综合平移幅度：
+\begin{equation}
+\min \quad \sum_{i \in E} \left( |\delta f_i| + |\delta t_i| + |\delta p_i| \right).
+\end{equation}
+
+\subsection{多阶段协同求解算法实现}
+
+引入周期维度后，每个 C 类装备的可选动作从原来的 32 种（频段 21 种 + 时间 11 种 - 原点重复 1 种）急剧扩增为 52 种（新增 20 种间隔调整）。
+针对这一庞大的状态空间，本文沿用两阶段精确约束规划：
+算法实现分步推进：建立冲突相交预判矩阵，对每台 C 类装备在各个可选 $\delta p_i$ 下生成的脉冲序列进行空间散列哈希；
+随后在 CP-SAT 优化器中引入三项指示变量，先求解以 $\Phi_1$（撤销数）为核心的松弛主问题，证实全网存在撤销数为 0 的理论可行域；继而将零撤销（$\sum y_i = 0$）设为硬等式约束，在第二阶段执行字典序调整量与位移精细优化。
+
+\subsection{求解结果与自由度边际增益分析}
+
+问题四在允许 C 类调整间隔条件下的最终优化求解指标如表~\ref{tab:q4_result} 所示，并与问题二结果进行同台对照。
+
+\begin{table}[H]
+\centering
+\small
+\caption{问题四消解结果及与问题二性能指标对比}
+\label{tab:q4_result}
+\begin{tabularx}{\textwidth}{lYYYYYY}
+\toprule
+指标项目 & \multicolumn{2}{c}{A 类装备} & \multicolumn{2}{c}{B 类装备} & \multicolumn{2}{c}{C 类装备} \\
+\cmidrule(lr){2-3} \cmidrule(lr){4-5} \cmidrule(lr){6-7}
+对比口径 & 问题二 & 问题四 & 问题二 & 问题四 & 问题二 & 问题四 \\
+\midrule
+提报总数 / 台 & 20 & 20 & 40 & 40 & 90 & 90 \\
+保留且未调数 / 台 & 2 & \textbf{7 (+5)} & 2 & \textbf{3 (+1)} & 12 & \textbf{14 (+2)} \\
+触发微调数 / 台 & 18 & \textbf{13 (-5)} & 38 & \textbf{37 (-1)} & 77 & \textbf{76 (-1)} \\
+撤销数量 / 台 & 0 & 0 & 0 & 0 & 1 & \textbf{0 (-1)} \\
+其中频段平移台数 & 14 & 8 & 10 & 12 & 45 & 28 \\
+其中时间平移台数 & 4 & 5 & 28 & 25 & 32 & 29 \\
+其中使用间隔平移 & - & - & - & - & - & \textbf{19} \\
+累积平移曼哈顿距离 & 107 & \textbf{77} & 173 & \textbf{172} & 370 & 381 \\
+\midrule
+全网总撤销数 / 台 & \multicolumn{3}{c}{问题二：1 台 (C047)} & \multicolumn{3}{c}{问题四：\textbf{0 台 (完美全保全)}} \\
+全网总保留未调数 & \multicolumn{3}{c}{问题二：16 台} & \multicolumn{3}{c}{问题四：\textbf{24 台 (提升 50\%)}} \\
+全网总调整台数 & \multicolumn{3}{c}{问题二：133 台} & \multicolumn{3}{c}{问题四：\textbf{126 台 (-7 台)}} \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+计算结果带来了令人极为振奋的实质性改进：
+第一，全网实现零撤销。在问题二中因频段与时域双重夹击而被迫撤销的 C047 装备，在问题四中通过将其使用间隔微调，成功找到了容纳时空缝隙，实现了全网 150 台装备 100\% 零撤销保全；
+第二，反哺高优先级装备，打扰率大幅降低。最高优先级的 A 类装备中，无需调整、原汁原味保留的装备数量从问题二的 2 台跃升至 7 台（增长 250\%）；A 类的累积平移曼哈顿距离从 107 锐降至 77（降幅达 28.04\%）；
+第三，间隔维度的强替代效应。在被调整的 76 台 C 类装备中，有 19 台装备主动采纳了“调整使用间隔”动作，从而大幅减少了对频段资源平移的索求（C 类频段平移从 45 台降至 28 台）。问题四调整自由度释放的机制演变如图~\ref{fig:q4_pareto} 与图~\ref{fig:q4_alluvial} 所示。
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.88\textwidth]{figures/figD_pareto_tightness.png}
+\caption{字典序对照与约束紧度}
+\par\vspace{2pt}{\footnotesize 左图为不同方法在撤销--调整平面上的字典序性能对比；右图为平移幅度顶格占比分析。}
+\label{fig:q4_pareto}
+\end{figure}
+
+图~\ref{fig:q4_pareto} 比较了问题二与问题四在撤销数量、调整数量和约束边界上的结果；图~\ref{fig:q4_alluvial} 进一步拆分了三类装备的动作构成。问题四将 19 台 C 类装备的动作改为间隔调整，并使撤销数由 1 降为 0，说明新增周期自由度改变了可行解的动作结构。
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.88\textwidth]{figures/figF_alluvial_actions.png}
+\caption{消解动作冲积迁移流向}
+\par\vspace{2pt}{\footnotesize 展示从问题二到问题四各类装备在保留、改频、改时、改间隔及撤销状态间的动态冲积演化。}
+\label{fig:q4_alluvial}
+\end{figure}
+
+图~\ref{fig:q4_alluvial} 展示了问题二到问题四的动作数量变化。问题四中撤销动作消失，新增间隔调整动作共 19 台；其余流向反映保留、频段调整和时间调整在三类装备之间的重新分配。

@@ -1,0 +1,72 @@
+{
+  "mine1": {
+    "n_wet_nodes": 663,
+    "n_wet_edges": 977,
+    "t_node_min_min": 2.6405441848406994,
+    "t_node_max_min": 98.63575988822383,
+    "t_node_unchanged_vs_expected": true,
+    "sum_q0": 1.0,
+    "t_fill_static": {
+      "min_min": 16.788796237071065,
+      "med_min": 41307.21163379026,
+      "max_min": 125690.50858124095,
+      "max_days": 87.28507540363955,
+      "n_finite": 977,
+      "n_inf": 0
+    },
+    "t_fill_cascade": {
+      "min_min": 48548.74415930566,
+      "med_min": 48563.70168378222,
+      "max_min": 48624.899196789855,
+      "max_days": 33.76729110888184,
+      "n_finite": 977,
+      "n_inf": 0
+    },
+    "V_gap_wet_m3": 1456462.324779169,
+    "gap_over_Q_days": 33.71440566618447,
+    "n_filled_cascade": 977,
+    "n_inf_cascade": 0,
+    "sane": true
+  },
+  "mine2": {
+    "n_wet_nodes": 28,
+    "n_wet_edges": 39,
+    "t_node_min_min": 2.9762318434251473,
+    "t_node_max_min": 150.36827754280256,
+    "t_node_unchanged_vs_expected": true,
+    "sum_q0": 0.9999999999999998,
+    "t_fill_static": {
+      "min_min": 140.3645082211954,
+      "med_min": 2289.626232761308,
+      "max_min": 3403.905822104949,
+      "max_days": 2.363823487572881,
+      "n_finite": 39,
+      "n_inf": 0
+    },
+    "t_fill_cascade": {
+      "min_min": 2850.54025298964,
+      "med_min": 2915.113238307594,
+      "max_min": 2967.7980595146387,
+      "max_days": 2.0609708746629436,
+      "n_finite": 39,
+      "n_inf": 0
+    },
+    "V_gap_wet_m3": 85516.20758968922,
+    "gap_over_Q_days": 1.979541842353917,
+    "n_filled_cascade": 39,
+    "n_inf_cascade": 0,
+    "sane": true
+  },
+  "mine2_overflow_sill": {
+    "sill_z_m": 4.85,
+    "sill_node_id": "P0445",
+    "n_dry_neighbor_candidates": 5,
+    "wet_node_z_min": 3.74,
+    "wet_node_z_max": 6.28,
+    "V_gap_wet_m3": 85516.20758968922,
+    "t_gap_over_Q_days": 1.979541842353917,
+    "V_to_sill_m3": 2599.897493950286,
+    "t_to_sill_days": 0.06018281235996032,
+    "note": "sill=min z of dry neighbors of wet nodes; overflow NOT simulated"
+  }
+}

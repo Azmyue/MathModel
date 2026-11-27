@@ -1,0 +1,117 @@
+\section{问题三模型建立及求解}
+
+\subsection{双突水点漫延模型的建立}
+
+\subsubsection{双源激发条件与参数设置}
+
+双突水点情形下，网络中存在两个带启动时延的独立突水源。设第一突水点 $A$ 在 0 时刻突水，第二突水点 $B$ 在时滞 $t_B$ 时刻启动突水。对于矿井一，题设 $t_B=4$ min；对于矿井二，题设 $t_B=5$ min。突水源集合形式化表示为
+\begin{equation}
+  \mathcal{S}=\bigl\{(e_A,s_A,0),\ (e_B,s_B,t_B)\bigr\},
+  \label{eq:sources}
+\end{equation}
+其中 $(e_s, s_s, t_s)$ 分别表示突水点所在的巷道索引、距巷道低端的沿线距离以及启动突水时刻。两矿井中各突水点的三维空间坐标、底坡以及首发分流规则汇总于表~\ref{tab:q3_params}。
+
+\begin{table}[H]
+\centering
+\caption{双突水点源项参数基准}\par\vspace{2pt}
+{\footnotesize 两个矿井网络中第一与第二突水点的空间位置、高程与启动时差}
+\label{tab:q3_params}
+\begin{tabular}{lcccccc}
+\toprule
+网络 & 突水点 & 三维坐标 $(x,y,z)$ / m & 启动时刻 / min & 所在巷道 & 巷道底坡 & 首发分流 \\
+\midrule
+矿井一 & $A_1$ & $(5349.03,\,4931.90,\,10.00)$ & 0.0 & H0399 & 0.0000 & 双向各半 ($q=0.5$) \\
+矿井一 & $B_1$ & $(3760.40,\,3808.33,\,10.00)$ & 4.0 & H0649 & 0.0000 & 双向各半 ($q=0.5$) \\
+矿井二 & $A_2$ & $(4143.12,\,4376.28,\,6.33)$ & 0.0 & H0399 & 0.0008 & 单向下行 ($q=1.0$) \\
+矿井二 & $B_2$ & $(5883.14,\,5643.35,\,40.37)$ & 5.0 & H0649 & 0.1524 & 单向下行 ($q=1.0$) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsubsection{双波前相向传播与竞争相遇机制}
+
+每个突水源按问题一的规则激发波前：倾斜巷道顺坡满额下行，水平巷道向两侧等额分流。网络中各点的最早到达时刻遵循竞争相遇准则：
+\begin{equation}
+  t_{\mathrm{arr}}(x) = \min\left(t_A(x),\, t_B(x)\right),\quad \forall x \in G,
+  \label{eq:compete}
+\end{equation}
+其中 $t_A(x)$ 与 $t_B(x)$ 分别为由源 $A$ 与源 $B$ 激发的波前抵达空间点 $x$ 的时刻。当两个相向推进的波前在巷道 $e$ 内部或节点处相遇时，形成水动力分水界面：
+\begin{equation}
+  \Gamma_{AB} = \left\{x \in G \;\middle|\; t_A(x) = t_B(x)\right\}.
+  \label{eq:watershed}
+\end{equation}
+由于巷道已被先到波前润湿，后到波前在接触到分水界面 $\Gamma_{AB}$ 即刻终止推进，水流不再向前扩散，其后续补给水量全额并入该区域的充填过程。图~\ref{fig:q3_mech}(a) 给出了两波前相向传播时的到达时间线与竞争相遇分水岭示意。
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.88\textwidth]{figures/fig9_two_source_mechanism.png}
+\caption{双源波前相遇机理}\par\vspace{2pt}
+{\footnotesize 双源相向传播相遇竞争与全网充满进程提速效应}
+\label{fig:q3_mech}
+\end{figure}
+
+\subsubsection{双源流量守恒与充水加速机理}
+
+全网流量分配在双源生成的“首湿森林”（即两棵不相交的首湿有向无环图）上展开。由于系统内存在两个独立水源，每个水源以满额流量 $Q = 0.5$ $\mathrm{m^3/s}$ 持续注水，全网总入流率由单源的 $0.5$ $\mathrm{m^3/s}$ 翻倍至 $1.0$ $\mathrm{m^3/s}$，全网归一化流量守恒条件更新为
+\begin{equation}
+  \sum_{e \in E_{\mathrm{wet}}} q_e^{\mathrm{net}} = 2.0\quad (\text{源 } A \text{ 与源 } B \text{ 各自贡献 } 1.0).
+  \label{eq:cons2}
+\end{equation}
+在双源汇流的下游交汇区域，巷道实际承载的净流量份额由双侧入流叠加决定，使得深层巷道的稀释效应显著减弱。图~\ref{fig:q3_mech}(b) 对比单源与双源充水进程：矿井一为同一连通器，双源总入流 $2Q$，充满最慢由 33.74 天降至 \textbf{16.88 天}，与 $V^{\mathrm{gap}}/(2Q)=16.86$ 天一致，提速约一倍。双源模型在 $t_B\to\infty$ 时精确退化为问题一。
+
+\subsubsection{拓扑分水岭与空间可达闭包}
+
+双源漫延的空间覆盖范围由两突水源在网络有向图上的下行可达闭包共同决定。定义单个突水源 $s \in \{A, B\}$ 在图 $G$ 上的下行可达闭包为
+\begin{equation}
+  \mathcal{R}(s) = \left\{n \in V \;\middle|\; \text{存在由 } s \text{ 至 } n \text{ 的下行或水平路径}\right\}.
+  \label{eq:reach}
+\end{equation}
+对于矿井一，由于全网巷道底坡均为零（$i_e = 0$），重力不构成单向阻水，全网端点连通，因而 $\mathcal{R}(A_1) = \mathcal{R}(B_1) = V$。两波前在全网范围内展开完全竞争，空间淹没范围等于全集，不因增设突水点而发生边界扩张；双源效应纯粹表现为到达时间的局部削减与充水流量的倍增。
+
+相反，对于矿井二，起伏地形使得上行巷道成为不可逾越的流动屏障，各源的可达闭包受到高程严格截断。第一突水点 $A_2$ 位于高程 $6.33$ m 的深洼地，其下行闭包 $\mathcal{R}(A_2)$ 仅包含高程不大于 $6.59$ m 的 28 个端点；而第二突水点 $B_2$ 处于高程 $40.37$ m 的高位阶地，其下行闭包 $\mathcal{R}(B_2)$ 沿着陡坡向下辐射，覆盖了 $A_2$ 无法波及的中部过渡阶梯带。双源作用下的全网淹没端点集合严格等于两源可达闭包的拓扑并集：
+\begin{equation}
+  V_{\mathrm{wet}} = \mathcal{R}(A_2) \cup \mathcal{R}(B_2),\qquad \big|V_{\mathrm{wet}}\big| = 28 + 13 = 41.
+  \label{eq:union}
+\end{equation}
+式~\eqref{eq:union} 在机理上深刻解释了矿井二新增 13 个受淹端点的来源：这 13 个端点全部属于 $\mathcal{R}(B_2) \setminus \mathcal{R}(A_2)$，即仅受第二突水点支配的独立浸没域。这一拓扑闭包分析将多源流动漫延与复杂地下空间几何严密统一起来。
+
+\subsection{求解算法}
+
+在问题一算法的 Step 1 中把初始化源改为式~\eqref{eq:sources} 的双源即可，其余步骤不变。事件堆自动按时刻全局排序，$B$ 点的波前在其启动时刻后自然介入传播；两波前相遇的判定由“已湿巷道不再接受新前缘”隐式完成，无需显式求交。复杂度仍为 $O(M\log N)$。
+
+\subsection{求解结果}
+
+双源漫延的关键指标与单源对比见表~\ref{tab:p3}。矿井一：$B_1$ 与 $A_1$ 同在 10 m 水平面，过水格局不变，双源使充满最慢由 33.74 天降至 \textbf{16.88 天}（中位数 13.58 天）。矿井二：$B_2$ 位于 40.37 m 高程，其下行闭包与 $A_2$ 淹没区不相交，受淹端点由 28 个增至 \textbf{41 个}（新增 13 个），过水巷道由 39 条增至 52 条；两洼地各自按单倍 $Q$ 充满，全网最慢仍由 $A_2$ 洼地决定（2.04 天），$B_2$ 洼地约 0.43 天即满。最远到达时刻仍为 150.4 分钟，由 $A_2$ 波前决定。
+
+\begin{table}[H]
+\centering
+\caption{双源漫延与单源对比}
+\label{tab:p3}
+\begin{tabular}{lcccc}
+\toprule
+ & \multicolumn{2}{c}{矿井一} & \multicolumn{2}{c}{矿井二} \\
+\cmidrule(lr){2-3}\cmidrule(lr){4-5}
+ & 问题一 & 问题三 & 问题一 & 问题三 \\
+\midrule
+过水端点数 & 663 & 663 & 28 & 41 \\
+过水巷道数 & 977 & 977 & 39 & 52 \\
+最远到达时刻/分钟 & 98.6 & 98.6 & 150.4 & 150.4 \\
+充满中位数 & 33.72 天 & 13.58 天 & 2.02 天 & 2.00 天 \\
+充满最慢 & 33.74 天 & 16.88 天 & 2.04 天 & 2.04 天 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.82\textwidth]{figures/fig4_hist.png}
+\caption{到达时刻单双源对比}\par\vspace{2pt}
+{\footnotesize 矿井一与矿井二端点到达时刻在单源与双源情景下的分布对比}
+\label{fig:hist}
+\end{figure}
+
+\subsection{结果分析}
+
+两网络的双源效应机理不同。矿井一全网等高、两源共一连通器，$B_1$ 与 $A_1$ 波前相遇后各自终止，淹没范围不扩张，双源价值全部是\textbf{充满提速}：总入流 $2Q$，最慢充满近似减半。矿井二两源洼地不相通，效应是\textbf{淹没扩张}而非充满加速：$B_2$ 高出 $A_2$ 约 34 m，新增 13 个端点构成独立浸没域，过水巷道 39$\to$52，但 $A_2$ 洼地仍按单倍 $Q$ 在 2.04 天充满。对安全生产而言，高地第二突水点的威胁是新走廊收窄逃生通道，而不是给原洼地加倍注水。
+
+模型验证：将 $t_B$ 置为 $10^9$ 分钟（等效禁用第二源），输出与问题一逐值一致，确认双源逻辑未破坏单源行为；矿井二新增淹没端点的下行闭包归属逐一核对，无跨分水岭误淹。

@@ -1,0 +1,25 @@
+{
+ "SiC": {
+  "d_10deg": 7.705,
+  "d_15deg": 7.947,
+  "d_final": 7.826,
+  "unit": "μm",
+  "angle_diff_pct": 3.09
+ },
+ "Si": {
+  "d_10deg": 3.379,
+  "d_15deg": 3.365,
+  "d_final": 3.372,
+  "unit": "μm",
+  "angle_diff_pct": 0.42
+ },
+ "multibeam": {
+  "transparent_r01r12": 0.0098,
+  "higher_order_pct": "<0.01%",
+  "conclusion": "双光束模型足够，无需修正"
+ },
+ "replay": {
+  "SiC_err": "+1.5~2.6%",
+  "Si_err": "-0.9~-0.7%"
+ }
+}

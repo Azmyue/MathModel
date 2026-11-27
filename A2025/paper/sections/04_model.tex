@@ -1,0 +1,74 @@
+\section{烟幕遮蔽仿真模型（共享基座）}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.9\textwidth]{fig1_scene.png}
+\caption{烟幕干扰对抗场景三维示意图}
+\label{fig:scene}
+\end{figure}
+
+图~\ref{fig:scene} 给出各导弹、无人机与真假目标的空间位置关系：三枚导弹分别从不同方向直扑假目标，五架无人机在导弹与假目标之间沿扇形带展开，其中 FY1 与 M1 来向近乎重合，天然构成第一道拦截位。
+
+五个问题的共同基础是同一套运动学模型与遮蔽判定准则，本节一次性建立，后文直接引用。
+
+\subsection{导弹运动模型}
+
+导弹 $j$ 自初始位置 $\mathbf{M}_j$ 沿单位方向
+\begin{equation}
+\mathbf{d}_j=\frac{-\mathbf{M}_j}{\lVert \mathbf{M}_j\rVert}
+\end{equation}
+做匀速直线运动，$t$ 时刻位置为
+\begin{equation}
+\mathbf{M}_j(t)=\mathbf{M}_j+300\,t\,\mathbf{d}_j .
+\label{eq:missile}
+\end{equation}
+三枚导弹到达假目标的时间分别为 $67.0\,\mathrm{s}$、$63.8\,\mathrm{s}$ 与 $60.4\,\mathrm{s}$，此即各对抗过程的时间上界。
+
+\subsection{无人机与烟幕弹运动模型}
+
+无人机 $i$ 受领任务后以速度 $v_u\in[70,140]\,\mathrm{m/s}$、水平航向 $\boldsymbol{\tau}_i=(\cos\theta,\sin\theta,0)$ 等高度直线飞行：
+\begin{equation}
+\mathbf{U}_i(t)=\mathbf{P}_i+v_u\,t\,\boldsymbol{\tau}_i .
+\end{equation}
+
+烟幕干扰弹于 $t_d$ 时刻脱离无人机，水平方向保留速度分量，竖直方向自由下落。起爆点位置由投放点与引信延时 $f$ 唯一确定：
+\begin{equation}
+\mathbf{E}=\mathbf{P}_i+v_u t_d\,\boldsymbol{\tau}_i+
+\Big(v_u f\,\tau_{ix},\ v_u f\,\tau_{iy},\ -\tfrac12 g f^2\Big),
+\qquad g=9.8\,\mathrm{m/s^2}.
+\label{eq:det}
+\end{equation}
+式\eqref{eq:det}表明：给定无人机初始状态，投放策略的全部自由度可等价地参数化为 $(\theta, v_u, t_d, f)$ 四元组。起爆后云团中心匀速下沉，
+\begin{equation}
+\mathbf{E}(t)=\mathbf{E}-(0,0,V_s(t-t_e)),\qquad V_s=3\,\mathrm{m/s},\quad t\in[t_e,\,t_e+20].
+\end{equation}
+
+\subsection{有效遮蔽判定准则}
+
+真目标为圆柱体，取其表面 $3\times n_\theta$ 圈采样点与轴线中点作为视线端点集。$t$ 时刻导弹到采样点 $\mathbf{q}$ 的视线段记为 $l(t)=[\mathbf{M}_j(t),\mathbf{q}]$。云团遮挡该视线的条件是球心到线段的距离小于云团半径：
+\begin{equation}
+d\big(\mathbf{E}(t);\,l(t)\big)<R .
+\label{eq:block}
+\end{equation}
+其中点到线段距离按投影参数截断计算。定义指示函数
+\begin{equation}
+B_j(t)=\mathbb{1}\left[\forall \mathbf{q}\in\mathcal{Q}:\ d\big(\mathbf{E}_k(t);l(t)\big)<R,\ \exists k\right],
+\end{equation}
+即全部采样点的视线同时被至少一枚在有效期内的云团遮挡时，$t$ 时刻实现有效遮蔽。总遮蔽时长为指示函数对时间的积分，数值计算中以步长 $\Delta t$ 离散求和：
+\begin{equation}
+T_{\text{cov}}=\int B_j(t)\,\mathrm{d}t\approx\sum_i B_j(t_i)\,\Delta t .
+\label{eq:int}
+\end{equation}
+
+判定准则的保守性说明：要求圆柱表面所有采样点同时被遮蔽，等价于云团完全切断导弹对目标的观察几何，不会高估遮蔽效果；采样密度 $n_\theta=12$ 时结果已收敛（加密到 16 无显著变化）。
+
+\subsection{优化问题的一般形式}
+
+综上，每个问题都归结为如下形式的优化问题：
+\begin{equation}
+\max_{\theta,\,v_u,\,\{(t_{d,k},f_k)\}} T_{\text{cov}}
+\quad\text{s.t.}\quad
+70\le v_u\le140,\ \ t_{d,k+1}-t_{d,k}\ge1,\ \ z_E>0,
+\label{eq:opt}
+\end{equation}
+其中 $z_E$ 为起爆高度（保证云团不落地）。不同问题的差别仅在决策维数与弹--导弹分配结构上。

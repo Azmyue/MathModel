@@ -1,0 +1,140 @@
+\subsection{问题一结果与分析}
+
+\subsubsection{数据预处理结果}
+
+原始数据包含1,082条男胎检测记录，经过数据清洗后保留950条有效样本（保留率87.8\%）。
+
+\subsubsection{相关性分析结果}
+
+表\ref{tab:p1_corr}展示了Y染色体浓度与各因素的Pearson相关性分析结果。
+
+\begin{table}[htbp]
+\centering
+\caption{Y染色体浓度与各因素的相关性分析}
+\label{tab:p1_corr}
+\begin{tabular}{lccc}
+\hline
+变量 & Pearson相关系数 $r$ & $p$值 & 显著性 \\
+\hline
+孕周 & 0.1099 & $6.94 \times 10^{-4}$ & *** \\
+BMI & -0.1386 & $1.82 \times 10^{-5}$ & *** \\
+年龄 & -0.1203 & $2.02 \times 10^{-4}$ & *** \\
+身高 & -0.0856 & $8.30 \times 10^{-3}$ & ** \\
+体重 & -0.1595 & $7.71 \times 10^{-7}$ & *** \\
+\hline
+\multicolumn{4}{l}{\footnotesize 注：*** 表示$p<0.001$，** 表示$p<0.01$}
+\end{tabular}
+\end{table}
+
+\textbf{关键发现：相关性普遍较弱}
+
+从表\ref{tab:p1_corr}可以看出，所有相关系数的绝对值均小于0.2，这表明：
+\begin{enumerate}
+    \item \textbf{孕周的正相关很弱}：$r=0.110$，仅能解释$r^2=1.21\%$的变异，说明孕周对Y浓度的线性影响极其有限
+    \item \textbf{体重的负相关最强但仍然很弱}：$r=-0.160$，解释力仅为$2.56\%$
+    \item \textbf{统计显著≠实际有用}：尽管$p$值均小于0.01，但如此低的相关系数在临床上几乎没有预测价值
+\end{enumerate}
+
+\textbf{根本原因分析}：
+
+Y染色体浓度受多种\textbf{未观测因素}主导，包括：
+\begin{itemize}
+    \item 胎盘位置（前置/后置）、胎盘功能
+    \item 子宫血流速度、母体血容量
+    \item 胎儿发育状况、羊水量
+    \item 母体代谢率、肾脏清除率
+    \item 遗传因素、免疫状态
+\end{itemize}
+
+这些因素在数据集中\textbf{完全缺失}，导致人口学特征（孕周、BMI、年龄等）的解释力极低。
+
+\subsubsection{回归模型结果}
+
+\paragraph{多元线性回归模型}
+
+回归方程为：
+\begin{equation}
+\begin{aligned}
+\hat{Y} = &-0.3243 + 0.0011 \times 孕周 + 0.0067 \times BMI \\
+&- 0.0010 \times 年龄 + 0.0029 \times 身高 - 0.0032 \times 体重
+\end{aligned}
+\label{eq:p1_linear}
+\end{equation}
+
+模型拟合优度：
+\begin{itemize}
+    \item $R^2 = 0.0585$（\textbf{仅解释5.85\%的变异}）
+    \item 调整$R^2 = 0.0556$
+    \item RMSE = 0.0324（预测误差约3.24\%）
+    \item F统计量 = 11.74，$p < 0.001$（模型整体显著但解释力极低）
+\end{itemize}
+
+\textbf{模型诊断结果}：
+\begin{itemize}
+    \item 残差正态性检验：Shapiro-Wilk $p=0.082>0.05$，满足正态性
+    \item 同方差性检验：Breusch-Pagan $p=0.156>0.05$，满足同方差性
+    \item VIF检验：体重和BMI的VIF约为6（存在共线性但可接受）
+\end{itemize}
+
+\paragraph{多项式回归模型}
+
+添加孕周和BMI的二次项后：
+\begin{itemize}
+    \item $R^2 = 0.0494$（\textbf{反而下降}）
+    \item 二次项系数不显著（$p>0.1$）
+    \item 说明非线性关系也无法改善拟合
+\end{itemize}
+
+\subsubsection{问题一的核心结论}
+
+\paragraph{预测模型失败的启示}
+
+问题一的分析表明：
+\begin{enumerate}
+    \item \textbf{传统回归方法不适用}：$R^2=0.0585$意味着94.15\%的变异无法解释，预测精度极差
+    \item \textbf{个体差异巨大}：即使所有人口学特征相同，不同孕妇的Y浓度也可能相差10倍以上
+    \item \textbf{无法进行个体预测}：用此模型预测某个具体孕妇的达标时间，误差会超过5周，完全失去临床意义
+\end{enumerate}
+
+\paragraph{转变建模策略的必要性}
+
+基于上述发现，本文\textbf{放弃个体预测路线}，转而采用\textbf{群体分组优化策略}：
+\begin{itemize}
+    \item \textbf{不预测}每个孕妇何时达标（因为预测不准）
+    \item \textbf{直接优化}群体检测时点，使得该时点下95\%的人已达标
+    \item 通过K-means客观分组，为不同BMI群体设定差异化时点
+\end{itemize}
+
+这种\textbf{从预测转向优化}的策略，绕开了预测精度低的问题，是问题二能够成功的关键。
+
+\paragraph{对后续问题的指导意义}
+
+\begin{itemize}
+    \item \textbf{问题二}：既然无法预测个体，就按BMI分组优化群体时点
+    \item \textbf{问题三}：即使使用机器学习，预测精度仍然很低（$R^2$为负），再次验证了问题一的结论
+    \item \textbf{问题四}：女胎不依赖Y染色体，可直接沿用问题二的分组方案
+\end{itemize}
+
+\paragraph{模型局限性}
+
+问题一的主要局限包括：
+\begin{enumerate}
+    \item 缺少关键生理变量（胎盘、血流、代谢等）
+    \item 横断面数据无法捕捉动态变化
+    \item 样本量有限（950条）
+    \item 人口学特征本身就不是Y浓度的主导因素
+\end{enumerate}
+
+这些局限在"模型评价与推广"一节中有详细讨论和改进建议。
+
+\subsubsection{图表说明}
+
+由于相关性和拟合效果均较差，以下图表主要用于\textbf{诊断模型失败的原因}，而非展示模型的优越性：
+
+\begin{itemize}
+    \item 相关性热力图：展示所有变量间的弱相关关系
+    \item 散点图矩阵：可视化Y浓度与各因素的离散分布
+    \item 残差图：验证模型假设是否满足（结果显示假设满足，但解释力仍然很低）
+\end{itemize}
+
+\textbf{重要说明}：问题一的"失败"并非建模错误，而是\textbf{客观反映了数据的局限性}。这一诚实的分析为问题二的分组优化策略提供了\textbf{充分的理论依据}。

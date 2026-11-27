@@ -1,0 +1,134 @@
+\documentclass[12pt,a4paper]{ctexart}
+
+\usepackage{amsmath,amssymb,amsfonts,bm}
+\usepackage{booktabs,multirow,array,tabularx}
+\usepackage{graphicx,float}
+\usepackage{geometry}
+\usepackage{caption}
+\usepackage{enumitem}
+\usepackage{fancyhdr}
+\usepackage{url}
+\usepackage{xcolor}
+
+\geometry{left=2.5cm,right=2.5cm,top=2.5cm,bottom=2.5cm}
+
+\ctexset{
+  section = {
+    format = \centering\zihao{3}\bfseries,
+    name = {,、},
+    number = \chinese{section},
+    beforeskip = 12pt,
+    afterskip = 8pt
+  },
+  subsection = {
+    format = \zihao{4}\bfseries,
+    name = {},
+    number = \thesection.\arabic{subsection},
+    beforeskip = 8pt,
+    afterskip = 4pt
+  }
+}
+
+\pagestyle{fancy}
+\fancyhf{}
+\fancyfoot[C]{\thepage}
+\renewcommand{\headrulewidth}{0pt}
+\renewcommand{\footrulewidth}{0pt}
+
+\captionsetup{
+  font={small,bf},
+  labelsep=quad,
+  justification=centering,
+  skip=4pt
+}
+
+\setlist{nosep,leftmargin=2em}
+\newcolumntype{Y}{>{\centering\arraybackslash}X}
+\renewcommand{\baselinestretch}{1.35}
+
+\begin{document}
+
+\begin{center}
+  {\zihao{2}\bfseries 问题三独立求解专项报告：固定负荷下电池储能系统充放电优化模型与消纳分析}\\[8pt]
+  {\zihao{-4}\kaishu 2026年第七届“华数杯”数学建模竞赛 C题}
+\end{center}
+\vspace{10pt}
+
+\section{问题重述与分析}
+问题三在固定基准算力负荷的前置条件下，针对六大区域中配备电池储能系统（BESS）的设施建立充放电运行优化模型。重点满足储能系统的荷电状态（SOC）动态平衡、充放电功率上下限、转换效率损失以及跨周期末端能量回溯约束（防止透支电池底仓电量），定量评估储能对削峰填谷、压减新能源弃电以及提升系统整体经济收益的赋能机理。
+
+在分析层面，电池储能系统具备“时间维度能量搬移”的核心属性。在新能源大发的白昼时段，储能大功率充电吸纳弃光弃风；在夜间用电高峰或无光时段，储能放电支撑数据中心运行并抑制峰值网电采购。该子问题构成标准的时间解耦混合整数线性规划（MILP），各时段在满足 SOC 连续性条件下可实现全局最优决策。
+
+\section{符号说明}
+\begin{table}[H]
+  \centering
+  \small
+  \caption{问题三专项符号说明表}
+  \begin{tabularx}{\textwidth}{lXl}
+    \toprule
+    \textbf{符号} & \textbf{物理含义} & \textbf{单位} \\
+    \midrule
+    $P_{r, t}^{\text{total}}$ & 固定的区域 $r$ 在时段 $t$ 数据中心总负荷 & $\text{MW}$ \\
+    $P_{r, t}^{\text{ch}}, P_{r, t}^{\text{dis}}$ & 区域 $r$ 储能系统在时段 $t$ 的充电与放电功率 & $\text{MW}$ \\
+    $u_{r, t}^{\text{ch}}, u_{r, t}^{\text{dis}}$ & 0-1 变量，充放电状态物理互斥标志 & \\
+    $S_{r, t}$ & 区域 $r$ 储能系统在时段 $t$ 末的荷电状态 (SOC) & $\text{MWh}$ \\
+    $C_{r, \text{bat}}^{\max}, S_r^{\min}$ & 储能系统的额定容量上限与运行安全下限 & $\text{MWh}$ \\
+    $P_{r, \text{ch}}^{\max}, P_{r, \text{dis}}^{\max}$ & 储能系统的最大允许充放电功率倍率 & $\text{MW}$ \\
+    $\eta_{\text{ch}}, \eta_{\text{dis}}$ & 储能系统的充电转换效率与放电效率 & \\
+    $\text{InitialSOC}_r$ & 区域 $r$ 储能系统的期初与期末回溯基准荷电量 & $\text{MWh}$ \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+\section{数学模型建立}
+建立 24 小时滚动求解的混合整数线性规划模型：
+\begin{align}
+  \min \quad & J_{\text{q3}} = \sum_{t=0}^{2406} \sum_{r \in \mathcal{R}} \left( c_{r, t}^{\text{buy}} P_{r, t}^{\text{grid}} - c_{r, t}^{\text{sell}} P_{r, t}^{\text{sell}} + \rho_{\text{peak}} \cdot P_{r, \text{peak}}^{\text{grid}} + \rho_{\text{carbon}} \cdot \mu_{r, t} P_{r, t}^{\text{grid}} \right) \\
+  \text{s.t.} \quad & P_{r, t}^{\text{grid}} + R_{r, t}^{\text{avail}} + P_{r, t}^{\text{dis}} = P_{r, t}^{\text{total}} + P_{r, t}^{\text{ch}} + P_{r, t}^{\text{sell}} + P_{r, t}^{\text{curtail}}, \quad \forall r, t \\
+  & S_{r, t} = S_{r, t-1} + \left( \eta_{\text{ch}} P_{r, t}^{\text{ch}} - \frac{1}{\eta_{\text{dis}}} P_{r, t}^{\text{dis}} \right) \Delta t, \quad \forall r, t \\
+  & 0 \le P_{r, t}^{\text{ch}} \le P_{r, \text{ch}}^{\max} \cdot u_{r, t}^{\text{ch}}, \quad 0 \le P_{r, t}^{\text{dis}} \le P_{r, \text{dis}}^{\max} \cdot u_{r, t}^{\text{dis}}, \quad \forall r, t \\
+  & u_{r, t}^{\text{ch}} + u_{r, t}^{\text{dis}} \le 1, \quad u_{r, t}^{\text{ch}}, u_{r, t}^{\text{dis}} \in \{0, 1\}, \quad \forall r, t \\
+  & S_r^{\min} \le S_{r, t} \le C_{r, \text{bat}}^{\max}, \quad \forall r, t \\
+  & S_{r, 2406} \ge S_{r, 0} = \text{InitialSOC}_r, \quad \forall r \in \mathcal{R}
+\end{align}
+
+\section{求解结果与时空轨迹分析}
+四种储能调度策略与无储能基准方案的性能指标对比见下表与图 1。
+
+\begin{table}[H]
+  \centering
+  \small
+  \caption{问题三全时域（0--2406h）储能运行优化策略性能对比表}
+  \begin{tabularx}{\textwidth}{lYYYYY}
+    \toprule
+    \textbf{评价指标} & \textbf{无储能基准} & \textbf{削峰优先} & \textbf{成本最优} & \textbf{碳排最优} & \textbf{综合储能} \\
+    \midrule
+    全系统净收益 (亿元) & 4.198 & 4.584 & 4.592 & 4.592 & 4.592 \\
+    购电碳排放量 ($\text{tCO}_2$) & 8.85 & 0.00 & 0.00 & 0.00 & 0.00 \\
+    新能源利用率 & 67.92\% & 70.30\% & 70.34\% & 70.33\% & 70.34\% \\
+    全周期弃电量 ($10^6\,\text{MWh}$) & 3.706 & 3.431 & 3.426 & 3.427 & 3.426 \\
+    区域峰值净购电 ($\text{MW}$) & 31.60 & 0.00 & 0.00 & 0.00 & 0.00 \\
+    净购电波动标准差 ($\text{MW}$) & 96.87 & 103.96 & 104.16 & 104.16 & 104.14 \\
+    全部物理硬约束审计 & 100\% 通过 & 100\% 通过 & 100\% 通过 & 100\% 通过 & 100\% 通过 \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.85\textwidth]{figures/fig5_q3_storage_performance.pdf}
+  \caption{问题三储能系统对经济收益提升与新能源弃电压减效果图}
+\end{figure}
+
+图 2 进一步展示了光伏富集区 Region E 在前 72 小时的功率动态平衡与储能 SOC 昼夜吞吐轨迹。
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.88\textwidth]{figures/fig6_q3_storage_72h_profile.pdf}
+  \caption{Region E 光伏出力、负荷平衡与储能 SOC 昼充夜放动态轨迹图 (前72小时)}
+\end{figure}
+
+\section{核心结论}
+储能系统的引入使全系统峰值购电彻底降至 0.00 MW，实现 100\% 绿电覆盖与零购电碳排；全周期压减弃电高达 $2.80\times 10^5\,\text{MWh}$，净收益提升至 4.592 亿元（净增收益 3940 万元）。
+
+\end{document}

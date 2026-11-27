@@ -1,0 +1,69 @@
+\section{总体技术路线与共享几何模型}
+
+\subsection{总体技术路线}
+本文针对导电微构体的渗流判别与填充优化问题，构建``几何基座—确定性判别—统计仿真—逆向搜索—联合优化''的递进式求解体系，总体技术路线如图~\ref{fig:pipeline} 所示。附件数据经几何重构后进入以三维线段最短距离与周期性边界截断为核心的共享几何模型；问题一在基座上建立确定性导通判别模型，问题二将判据扩展为统计仿真，问题三对临界填充量作逆向搜索，问题四进一步将介质纳入成本—渗流联合优化，最终统一执行多轮次置信区间收敛与约束核验的稳健性复核。
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.95\textwidth]{figures/fig0_pipeline_flowchart.png}
+  \caption{总体技术路线}
+  \label{fig:pipeline}
+\end{figure}
+
+\subsection{微构体空间与边界截断映射}
+微构体以坐标原点 $(0,0,0)$ 为几何中心，空间定义为三维有界紧集：
+\begin{equation}
+  \Omega = \left\{ (x, y, z) \in \mathbb{R}^3 \;\middle|\; -\frac{L}{2} \le x \le \frac{L}{2}, \; -\frac{L}{2} \le y \le \frac{L}{2}, \; -\frac{L}{2} \le z \le \frac{L}{2} \right\}
+\end{equation}
+其中边长 $L = 10000\,\text{nm}$。两个带电表面定义为左右两边界平面 $x = \mp L/2$。
+
+对于任意超出 $\Omega$ 区域的介质片段，定义空间平移投影映射算子 $\mathcal{P}_{\text{PBC}}: \mathbb{R}^3 \to \Omega$：
+\begin{equation}
+  \mathcal{P}_{\text{PBC}}(\mathbf{x}) = \mathbf{x} - L \cdot \left\lfloor \frac{\mathbf{x} + L/2}{L} \right\rfloor
+\end{equation}
+式中 $\lfloor \cdot \rfloor$ 表示逐分量向下取整算子。当介质轴线线段 $\mathcal{S} = [\mathbf{p}, \mathbf{q}]$ 穿透立方体边界时，通过计算线段与各边界平面的交点参数，将线段切分为若干连续子线段集，各分段经平移后均严格落入 $\Omega$ 内部，如图~\ref{fig:schematic} 所示。
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.82\textwidth]{figures/fig1_microstructure_schematic.png}
+  \caption{空间几何与截断映射}
+  \label{fig:schematic}
+\end{figure}
+
+\subsection{线段最短距离解析几何}
+设空间中两线段分别为 $\mathcal{S}_1(s) = \mathbf{p}_1 + s \mathbf{u}\; (s \in [0, 1])$ 与 $\mathcal{S}_2(t) = \mathbf{p}_2 + t \mathbf{v}\; (t \in [0, 1])$，其中方向向量 $\mathbf{u} = \mathbf{q}_1 - \mathbf{p}_1$，$\mathbf{v} = \mathbf{q}_2 - \mathbf{p}_2$，位移向量 $\mathbf{w} = \mathbf{p}_1 - \mathbf{p}_2$。两线段上任意两点之间的距离平方为：
+\begin{equation}
+  D(s, t) = \|\mathbf{w} + s\mathbf{u} - t\mathbf{v}\|^2 = a s^2 - 2b st + c t^2 + 2d s - 2e t + f
+\end{equation}
+式中系数定义为点积：$a = \mathbf{u} \cdot \mathbf{u}$，$b = \mathbf{u} \cdot \mathbf{v}$，$c = \mathbf{v} \cdot \mathbf{v}$，$d = \mathbf{u} \cdot \mathbf{w}$，$e = \mathbf{v} \cdot \mathbf{w}$。目标是在单位正方形约束区域 $[0, 1] \times [0, 1]$ 内求解极小值点 $(s^*, t^*)$。无约束驻点由偏导数为零给出：
+\begin{equation}
+  \begin{cases}
+    \displaystyle \frac{\partial D}{\partial s} = 2(a s - b t + d) = 0 \\[6pt]
+    \displaystyle \frac{\partial D}{\partial t} = 2(-b s + c t - e) = 0
+  \end{cases}
+  \implies
+  \begin{cases}
+    s_N = b e - c d \\[4pt]
+    t_N = a e - b d
+  \end{cases}, \quad \text{分母 } D_{\text{det}} = a c - b^2
+\end{equation}
+当判别式 $D_{\text{det}} < 10^{-12}$ 时两线段近乎平行，令 $s=0, t=e/c$；否则在可行域边界进行投影裁剪与二次修正，最终得到空间两线段的严格最短距离 $d_{\text{seg-seg}} = \|\mathcal{S}_1(s^*) - \mathcal{S}_2(t^*)\|$。同理，点到线段的最短距离由投影参数 $s^* = \text{clip}\big( (\mathbf{c}-\mathbf{p}) \cdot \mathbf{u} / (\mathbf{u} \cdot \mathbf{u}), 0, 1 \big)$ 给出。
+
+\subsection{导通判据与图论建模}
+微构体内部包含 $N_A$ 根介质与 $N_B$ 个球体介质。定义系统拓扑图 $G = (V, E)$，节点集合由介质节点与虚拟极板节点构成：
+\begin{equation}
+  V = \{\text{LEFT}, \text{RIGHT}\} \cup \{A_1, A_2, \dots, A_{N_A}\} \cup \{B_1, B_2, \dots, B_{N_B}\}
+\end{equation}
+边集合 $E$ 的连通准则由表面最小间距阈值 $\delta_{\text{gap}} = 1.8\,\text{nm}$ 判定：
+\begin{enumerate}[itemsep=1.5pt]
+  \item \textbf{介质与带电表面连接}：介质轴线端点（或球心）到带电表面的法向距离不超过自身半径加 $\delta_{\text{gap}}$；
+  \item \textbf{介质间邻接互联}：圆柱—圆柱取线段最短距离、圆柱—球取点到线段距离、球—球取球心距，分别与两者半径之和加 $\delta_{\text{gap}}$ 比较。
+\end{enumerate}
+
+微构体整体导通性定义为在拓扑图 $G$ 中是否存在一条连接源点 $\text{LEFT}$ 到汇点 $\text{RIGHT}$ 的无向通路：
+\begin{equation}
+  \text{Percolation}(G) = \begin{cases}
+    1, & \text{若存在路径 } \text{Path}(\text{LEFT}, \text{RIGHT}) \subseteq G \\
+    0, & \text{其他}
+  \end{cases}
+\end{equation}

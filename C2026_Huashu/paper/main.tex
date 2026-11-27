@@ -1,0 +1,90 @@
+\documentclass[12pt,a4paper]{ctexart}
+
+\usepackage{amsmath,amssymb,amsfonts,bm}
+\usepackage{booktabs,multirow,array,tabularx}
+\usepackage{graphicx,float}
+\usepackage{geometry}
+\usepackage{caption}
+\usepackage{enumitem}
+\usepackage{fancyhdr}
+\usepackage{url}
+\usepackage{xcolor}
+\usepackage{tikz}
+\usetikzlibrary{shapes,arrows,positioning,calc}
+
+% 页面边距与版面设置 (严格遵循华数杯/国赛规范: 2.5cm 边距)
+\geometry{left=2.5cm,right=2.5cm,top=2.5cm,bottom=2.5cm}
+
+% 参考文献标题设置 (居中黑体)
+\ctexset{bibname = {\zihao{3}\bfseries 参考文献}}
+
+% 字体与编号体系: 一级标题中文居中黑体，二级标题阿拉伯数字
+\ctexset{
+  section = {
+    format = \centering\zihao{3}\bfseries,
+    name = {,、},
+    number = \chinese{section},
+    beforeskip = 12pt,
+    afterskip = 8pt
+  },
+  subsection = {
+    format = \zihao{4}\bfseries,
+    name = {},
+    number = \thesection.\arabic{subsection},
+    beforeskip = 8pt,
+    afterskip = 4pt
+  },
+  subsubsection = {
+    format = \zihao{-4}\bfseries,
+    name = {},
+    number = \thesubsection.\arabic{subsubsection},
+    beforeskip = 6pt,
+    afterskip = 3pt
+  }
+}
+
+% 页眉页脚设置 (页脚居中阿拉伯数字页码，无页眉无横线)
+\pagestyle{fancy}
+\fancyhf{}
+\fancyfoot[C]{\thepage}
+\renewcommand{\headrulewidth}{0pt}
+\renewcommand{\footrulewidth}{0pt}
+
+% 图表 Caption 设置 (居中、短标题、小字加粗)
+\captionsetup{
+  font={small,bf},
+  labelsep=quad,
+  justification=centering,
+  skip=4pt
+}
+
+% 紧凑列表宏包设定
+\setlist{nosep,leftmargin=2em}
+
+% 定义 tabularx 居中自适应列类型 Y
+\newcolumntype{Y}{>{\centering\arraybackslash}X}
+
+% 行距 1.35 倍 (正文紧凑典雅)
+\renewcommand{\baselinestretch}{1.35}
+
+\begin{document}
+
+% 摘要专用页 (首页不显式编号，但内部计数自 1 开始)
+\input{sections/00_abstract.tex}
+
+\newpage
+% 正文自第二页开始连续编排
+\input{sections/01_restatement.tex}
+\input{sections/015_analysis.tex}
+\input{sections/02_assumptions.tex}
+\input{sections/03_notations.tex}
+\input{sections/04_model.tex}
+\input{sections/05_q1.tex}
+\input{sections/06_q2.tex}
+\input{sections/07_q3.tex}
+\input{sections/08_q4.tex}
+\input{sections/09_evaluation.tex}
+\input{sections/095_references.tex}
+\input{sections/10_appendix.tex}
+
+\end{document}

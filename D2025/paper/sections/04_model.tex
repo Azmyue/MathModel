@@ -1,0 +1,126 @@
+\section{共享基座模型}
+
+\subsection{巷道网络图结构}
+
+把矿井巷道系统抽象为带高程的图 $G=(V,E)$：端点集 $V=\{1,\dots,N\}$（$N=663$），巷道集 $E=\{e_1,\dots,e_M\}$（$M=977$）。每条巷道 $e$ 由其两端断面底边中点连线表示，记 $e=(u,v)$，$u$、$v$ 为低、高端点，其长度与底坡为
+\begin{equation}
+  L_e=\|\mathbf{p}_u-\mathbf{p}_v\|_2,\qquad
+  i_e=\frac{|z_v-z_u|}{L_e},
+  \label{eq:geom}
+\end{equation}
+其中 $\mathbf{p}_n=(x_n,y_n,z_n)$ 为端点坐标。两网络拓扑完全同构：度分布均为 19 个一度端点、70 个二度、501 个三度、73 个四度，全网连通；差异在高程——矿井一全部端点高程均为 10 m（纯水平网络），矿井二高程横跨 0--71.53 m，754 条巷道存在高差，最大单巷高差 60.93 m。两网络的关键几何与水力学量汇总于表~\ref{tab:geom}。
+
+\begin{table}[H]
+\centering
+\caption{网络几何与水力参数}\par\vspace{2pt}
+{\footnotesize 矿井一与矿井二巷道网络几何特征与水力学参数汇总}
+\label{tab:geom}
+\begin{tabular}{lcc}
+\toprule
+指标 & 矿井一 & 矿井二 \\
+\midrule
+端点数 / 巷道数 & 663 / 977 & 663 / 977 \\
+高程范围 /m & $[10.00,\,10.00]$ & $[0.00,\,71.53]$ \\
+有高差巷道数 & 0 & 754 \\
+巷道长度中位数 /m & 49.6 & 49.7 \\
+巷道总长 /km & 125.6 & 125.6 \\
+底坡中位数 & 0（全水平） & 0.0069 \\
+底坡最大值 & --- & 0.1524 \\
+三度及以上端点占比 & 86.4\% & 86.4\% \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+底坡分布直接决定波前速度机制的使用频率：矿井一全部巷道水平，波前速度恒为 $v_Q$；矿井二 754 条有坡巷道底坡中位数 $0.00685$，对应 Manning 流速约 $1.07$ m/s（小于 $v_Q$），缓坡受重力制约、陡坡与水平巷道受供给制约。两网络的三维结构见图~\ref{fig:net}。
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.52\textwidth]{figures/fig1_network.png}
+\caption{矿井巷道三维结构}\par\vspace{2pt}
+{\footnotesize 矿井一与矿井二巷道网络三维空间分布与突水点位置}
+\label{fig:net}
+\end{figure}
+
+对任一端点 $n$，定义其\textbf{下行水平邻边集}
+\begin{equation}
+  \mathcal{O}(n)=\bigl\{(e,o)\;:\;e\ni n,\ o\neq n,\ z_o\le z_n\bigr\},
+  \label{eq:outset}
+\end{equation}
+即从 $n$ 出发水力学上可行的出流方向。矿井二中 $\mathcal{O}(n)$ 的规模随高程递减，位于局部洼地边缘的端点出流集为空，水流在此汇集，这一性质直接决定淹没范围。
+
+\subsection{波前推进速度}
+
+漫延阶段的水体是铺在巷道底板上厚度 $h_0=0.1$ m 的薄水层。波前推进速度受两种机制约束。
+
+其一是\textbf{重力驱动}。薄层水流在底坡 $i_e$ 上受 Manning 公式控制，
+\begin{equation}
+  v_M(e)=\frac{1}{n_M}\,h_0^{2/3}\,i_e^{1/2},
+  \label{eq:manning}
+\end{equation}
+取糙率 $n_M=1/60$（混凝土支护巷道）。水平巷道 $i_e=0$ 时重力项失效，实现上令 $v_M=+\infty$，故式~\eqref{eq:v} 给出 $v=v_Q$。
+
+其二是\textbf{流量供给}。突水量 $Q=30$ m$^3$/min 全部用于在底宽 $B=4$ m 的巷道内铺设新水层，由体积守恒
+\begin{equation}
+  Q = B h_0\, v \quad\Longrightarrow\quad v_Q=\frac{Q}{B h_0}=\frac{0.5}{4\times 0.1}=1.25\ \mathrm{m/s}.
+  \label{eq:vq}
+\end{equation}
+该速度与坡度无关，是单点水源能支撑的最大推进速度。
+
+波前速度取二者较小值：
+\begin{equation}
+  v(e)=\min\bigl\{v_M(e),\,v_Q\bigr\}.
+  \label{eq:v}
+\end{equation}
+矿井二有坡巷道底坡中位数 $0.00685$，对应 Manning 流速约 $1.07$ m/s，小于 $v_Q$。754 条有坡巷道中 440 条 $v_M<v_Q$（Manning 制约），314 条 $i_e>i^*\approx 0.00935$（供给制约）；另 223 条水平巷道取 $v=v_Q$。两机制并存：水平与陡坡由供给约束，缓坡由重力约束（见图~\ref{fig:wave}）。这与“初始水位不变”的题设自洽——若波前快于供给速度，水位必然衰减。
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.52\textwidth]{figures/fig2_wavespeed.png}
+\caption{波前速度双限制机制}
+\label{fig:wave}
+\end{figure}
+
+\subsection{节点分流规则与首湿树}
+
+水流到达节点 $n$ 的时刻记为 $t_{\mathrm{node}}(n)$。按题设，来流在 $\mathcal{O}(n)$ 的各条巷道间平均分流，上行方向不进水。巷道只被首次到达的波前湿润：反向波前遇到已铺满 0.1 m 水层的巷道即终止。于是波前的传播构成网络上的一棵\textbf{首湿树} $T$——每个首次过水的端点在树上有唯一父边，树边集合就是“承担漫延任务”的巷道；未被树收录的巷道由两端波前夹击湿润，只蓄水不传波。
+
+波前传播按多源 Dijkstra 方式求解：事件堆按到达时刻弹出最早事件，端点首次弹出时其时刻即为 $t_{\mathrm{node}}(n)$，同时把其可行出边的到达事件压入堆。算法复杂度 $O(M\log N)$，单次全网仿真不足 0.1 s。
+
+\subsection{按需分水与充满时刻}
+
+漫延波前过后，各巷道进入蓄水阶段。巷道 $e$ 从 $h_0$ 充至 $H$ 的缺口体积为
+\begin{equation}
+  V_e^{\mathrm{gap}} = B\,(H-h_0)\,L_e = 11.6\,L_e \ \mathrm{m^3}.
+  \label{eq:gap}
+\end{equation}
+全网总缺口约 $1.46\times 10^6$ m$^3$，按 $Q=0.5$ m$^3$/s 计，即使全部流量都在网内也需 33.7 天才能充满全网，充满过程远慢于漫延过程，二者在时间尺度上天然分离。
+
+流量份额沿首湿树分配。同一节点下各支路按\textbf{子树待容体积}加权分水：节点 $n$ 的入流份额 $w(n)$ 分给子支路 $(c,e)$ 的份额为
+\begin{equation}
+  q_e = w(n)\,\frac{V_e^{\mathrm{gap}}+\mathcal{V}(c)}{\sum_{(c',e')\in\mathcal{O}_T(n)}\bigl(V_{e'}^{\mathrm{gap}}+\mathcal{V}(c')\bigr)},\qquad
+  \mathcal{V}(c)=\sum_{e'\in T_c} V_{e'}^{\mathrm{gap}},
+  \label{eq:share}
+\end{equation}
+其中 $T_c$ 为子树 $c$ 的边集。该规则的物理含义是水体优先充填更大的待容空间（压强驱动），并保证全网初始净流量守恒 $\sum_e q^{\mathrm{net}}_e=1$。若份额冻结，深链末端充满时刻会远超体积下限（矿井一静态份额下最慢 87.3 天，而 $V^{\mathrm{gap}}/Q$ 仅 33.7 天）。因此充满过程采用事件驱动级联：巷道 $e$ 先按
+\begin{equation}
+  t_{\mathrm{fill}}^{(0)}(e) = t_{\mathrm{enter}}(e) + \frac{V_e^{\mathrm{gap}}}{q^{\mathrm{net}}_e\,Q}
+  \label{eq:tfill}
+\end{equation}
+预估充满，一旦充满，将其 $q^{\mathrm{net}}_e$ 按剩余缺口转移给下游尚未充满的湿巷道并更新它们的充满时刻。夹击边嫁接到较早端点作为叶边，避免两端入流相加重复记账。级联后矿井一 977 条巷道充满时刻集中于 33.72 天（极差 76 分钟），与体积下限一致。
+
+$t$ 时刻巷道水深由进水与充满时刻线性插值：
+\begin{equation}
+  h(e,t)=
+  \begin{cases}
+    0, & t<t_{\mathrm{enter}}(e),\\[2pt]
+    h_0+(H-h_0)\dfrac{t-t_{\mathrm{enter}}(e)}{t_{\mathrm{fill}}(e)-t_{\mathrm{enter}}(e)}, & t_{\mathrm{enter}}(e)\le t< t_{\mathrm{fill}}(e),\\[6pt]
+    H, & t\ge t_{\mathrm{fill}}(e).
+  \end{cases}
+  \label{eq:depth}
+\end{equation}
+水深超过 $h_{\mathrm{crit}}=0.3$ m 的时刻
+\begin{equation}
+  t_{\mathrm{block}}(e)=t_{\mathrm{enter}}(e)+\frac{h_{\mathrm{crit}}-h_0}{H-h_0}\bigl(t_{\mathrm{fill}}(e)-t_{\mathrm{enter}}(e)\bigr)
+  \label{eq:tblock}
+\end{equation}
+是逃生模型中巷道封闭的时间阈值。式~\eqref{eq:geom}--\eqref{eq:tblock} 构成四问共用的水情基座。

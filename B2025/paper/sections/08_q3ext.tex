@@ -1,0 +1,25 @@
+\section{碳化硅多光束影响的评估与消除}
+
+\subsection{碳化硅多光束影响的评估与消除}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.98\textwidth]{fig_b4_multibeam.png}
+\caption{两模型条纹对比}\par\vspace{2pt}
+{\footnotesize 左：弱界面（透明区情形）两模型条纹重合；右：强界面（$|r_{12}|$ 增大两个数量级）多光束使条纹峰锐化、位置偏移}
+\label{fig:airy}
+\end{figure}
+
+图~\ref{fig:airy} 的数值实验给出直观结论：透明区界面强度下（左图）Airy 与双光束条纹完全重合，验证了表~\ref{tab:interface} 的量化判断——\textbf{碳化硅透明区测厚无需多光束修正}，问题二结果 $7.66\,\mu\mathrm{m}$ 即为最终结果；仅当界面反射系数增大两个数量级（右图，模拟 Restrahlen 带或金属高反界面）时，多光束才造成可见的条纹畸变。
+
+若测量场景确需在高反界面下测厚（如金属衬底上的外延层），消除路径为：以 Airy 公式~\eqref{eq:airy} 替换双光束公式构造理论谱，对厚度与界面系数做联合拟合。拟合目标函数取透明区内实测谱与理论谱的加权残差平方和：
+\begin{equation}
+(\hat d, \hat r_{12}) = \arg\min_{d,\,r_{12}} \sum_{i}\bigg[\frac{R_\mathrm{obs}(\tilde\nu_i) - R_{\mathrm{Airy}}(\tilde\nu_i;\,d,r_{12},n)}{\sigma_R}\bigg]^2,
+\label{eq:jointfit}
+\end{equation}
+其中 $\sigma_R$ 取透明区反射率的标准差作归一化权重。目标函数对 $(d,r_{12})$ 高度非线性且存在多局部极小，采用 Nelder--Mead 直接搜索求解，初值由峰值法厚度与式~\eqref{eq:vis} 的可见度反解给出。本文以合成数据验证该路径：在 $|r_{12}|=0.5$ 的强界面上，双光束反演厚度偏差达 $+6.8\%$，Airy 联合拟合将误差压回 $-0.3\%$。该推广不改变本文碳化硅、硅实测数据的任何结论。
+
+
+\subsection{评估结论}
+
+综合理论判据（表~\ref{tab:interface}）、谱形指纹（可见度统计）与数值对比（图~\ref{fig:airy}），碳化硅透明区的多光束影响得到三重排除：界面反射系数量级不足、实测谱形无双光束偏离特征、Airy 与双光束模型在该强度下数值重合。因此问题二所得碳化硅外延层厚度 $7.66\,\mu\mathrm{m}$ 无需任何多光束修正，即为最终结果；需要修正的场景（强反射界面）已给出 Airy 联合拟合路径及其回放精度（$+6.8\%\to-0.3\%$）。

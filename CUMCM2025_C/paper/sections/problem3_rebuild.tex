@@ -1,0 +1,29 @@
+\section{问题三（重做）：概率曲线与分位数，而非硬刷$R^2$}
+
+\subsection{为什么不再以点预测$R^2$为主指标}
+
+人级特征预测首次达标时间的随机森林交叉验证结果为：
+\[
+R^2\approx -0.11,\quad \mathrm{MAE}\approx 2.20\text{周}.
+\]
+说明“精确预测哪一周达标”在现有特征下\textbf{不可靠}。继续堆模型只会过拟合，不能变成真精度。
+
+\subsection{主交付}
+
+\begin{enumerate}
+    \item \textbf{经验达标概率曲线} $P(W\le t)$：总体与按问题二BMI组分层；
+    \item \textbf{分位数模型}（$q=0.5/0.9$）：给出中位达标周与保守上侧周；
+    \item \textbf{固定时点逻辑回归}：例如$T=16/20$周前是否达标的AUC（如实偏低则如实写）。
+\end{enumerate}
+
+\subsection{结果要点}
+
+\begin{itemize}
+    \item 点预测差：作为阴性对照，证明任务难点；
+    \item 概率曲线：可直接回答“若在$t$周检测，预计多少人已达标”；
+    \item 与问题二衔接：组3曲线右移，支持更晚$t_{95}$。
+\end{itemize}
+
+\subsection{结论}
+
+问题三的“最优”不是最高$R^2$，而是\textbf{可决策的概率与分位数输出}；该输出与问题二时点优化一致、可解释、可复核。

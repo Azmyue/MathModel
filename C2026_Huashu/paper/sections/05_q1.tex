@@ -1,0 +1,97 @@
+\section{问题一模型建立及求解}
+
+问题一要求对 50,000 个任务历史到达序列的 GPU 需求进行统计分析与短期预测，并建立基础算力调度模型对测试日（第 2376--2399 小时）实际到达任务进行时空调度。
+
+\subsection{工作负载统计特征分析与需求预测模型的建立}
+针对前 2400 小时的历史到达数据，以“区域 $\times$ 任务类型 $\times$ 小时”为微观单元，聚合计算任务数量序列 $N(t)$、瞬时 GPU 需求卡数 $G(t)$ 以及累积 GPU 卡时 $GH(t)$。
+
+为了科学评估时间序列的可预测性，计算各序列的变异系数（$CV$）与不同时间滞后下的自相关系数（Autocorrelation Function, ACF）：
+\begin{equation}
+  \text{ACF}(k) = \frac{\sum_{t=1}^{T-k} (Y_t - \bar{Y})(Y_{t+k} - \bar{Y})}{\sum_{t=1}^T (Y_t - \bar{Y})^2}
+\end{equation}
+可预测性诊断分析结果如表 2 所示。
+
+\begin{table}[H]
+  \centering
+  \small
+  \caption{工作负载主要指标的时间自相关与离散特征诊断}
+  \begin{tabular}{lcccccc}
+    \toprule
+    \textbf{统计目标} & \textbf{均值} & \textbf{标准差} & \textbf{变异系数} & \textbf{滞后1h} & \textbf{滞后24h} & \textbf{滞后168h} \\
+    \midrule
+    任务到达数 (个/h) & 20.82 & 4.50 & 0.216 & -0.0059 & -0.0385 & 0.0336 \\
+    GPU 需求 (卡/h) & 613.11 & 208.58 & 0.340 & -0.0008 & 0.0026 & -0.0029 \\
+    GPU 卡时 (卡时/h) & 2089.23 & 821.65 & 0.393 & -0.0112 & 0.0251 & -0.0138 \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+数据诊断表明：各序列的 1 小时、24 小时（日周期）及 168 小时（周周期）自相关系数均紧密围绕 0 波动（绝对值均小于 0.04），说明计算任务到达不具备传统用电负荷的平稳昼夜周期规律，而是服从无记忆性的泊松随机过程。
+
+在严格遵守“一次性 24 小时滚动预测且杜绝未来特征泄漏”的原则下，构建分层条件历史均值基准预测模型，并结合非参数经验分位数构建 80\% 置信预测区间 $[L_{r, \tau}^{80\%}, U_{r, \tau}^{80\%}]$。测试集（第 2376--2399 小时）的预测评估指标如表 3 所示。
+
+\begin{table}[H]
+  \centering
+  \small
+  \caption{问题一测试集 GPU 需求预测精度汇总表}
+  \begin{tabular}{llccccc}
+    \toprule
+    \textbf{维度} & \textbf{预测范围} & \textbf{MAE (卡)} & \textbf{RMSE (卡)} & \textbf{WAPE} & \textbf{80\%覆盖率} & \textbf{实际总量} \\
+    \midrule
+    单元级 & 全部区域-类型 & 26.52 & 53.79 & 0.6565 & 76.39\% & 17,449.0 \\
+    系统级 & 全系统逐时总量 & 176.68 & 221.05 & 0.2430 & 100.00\% & 17,449.0 \\
+    类型级 & AI 训练任务 & 166.84 & 208.87 & 0.2813 & 100.00\% & 14,236.0 \\
+    类型级 & 批量推理任务 & 25.77 & 36.29 & 0.2395 & 100.00\% & 2,583.0 \\
+    类型级 & 实时推理任务 & 8.67 & 10.55 & 0.3303 & 100.00\% & 630.0 \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.88\textwidth]{../figures/fig2_q1_workload_risk_distribution.pdf}
+  \caption{测试日任务到达分布与历史极端高负荷风险诊断图}
+\end{figure}
+
+如图 3 所示，测试日实际到达 GPU 需求总量达到 17,449 卡时，不仅显著高于训练期日均值（14,714.6 卡时），更突破了前 99 天的历史最高记录（17,265.0 卡时，经验分位点达到 100\%）。特别是 Region E 与 Region F 均创下历史最大负荷。这证实了测试日属于极端高负荷冲击场景，必须依靠精细化的跨区调度实现容量削峰。
+
+\subsection{基础算力调度优化模型的建立与求解}
+针对测试日实际到达的 538 个任务（$\mathcal{J}_{\text{test}}$），在无储能协调条件下建立基础算力时空调度混合整数优化模型：
+\begin{align}
+  \min \quad & J_{\text{q1}} = \alpha_1 \sum_{t=2376}^{2405} \sum_{r \in \mathcal{R}} \left( \frac{G_{r, t}^{\text{demand}}}{G_r^{\max}} \right)^2 + \alpha_2 \sum_{j \in \mathcal{J}_{\text{test}}} \sum_{r \in \mathcal{R}} x_{j, r} D_{r_j^{\text{src}}, r} \\
+  \text{s.t.} \quad & \sum_{r \in \mathcal{R}} x_{j, r} = 1, \quad \forall j \in \mathcal{J}_{\text{test}} \\
+  & s_j \ge a_j, \quad s_j + l_j \le d_j, \quad \forall j \in \mathcal{J}_{\text{test}} \\
+  & s_j = a_j, \quad x_{j, r} \cdot D_{r_j^{\text{src}}, r} \le 20\,\text{ms}, \quad \forall j \in \mathcal{J}_{\text{realtime}} \\
+  & G_{r, t}^{\text{demand}} \le G_r^{\max}, \quad \forall r \in \mathcal{R}, \, \forall t \in [2376, 2405] \\
+  & P_{r, t}^{\text{AI}} \le P_{r, \text{IT}}^{\max}, \quad P_{r, t}^{\text{total}} \le P_{r, \text{fac}}^{\max}, \quad \forall r \in \mathcal{R}, \, \forall t \in [2376, 2405] \\
+  & x_{j, r} \in \{0, 1\}, \quad s_j \ge 0
+\end{align}
+
+式 (13) 目标函数综合最小化各区域 GPU 利用率方差（削峰均衡）与跨区网络时延惩罚；式 (15) 确保任务在提交后开工并在截止时间前完成；式 (16) 为实时推理任务的即时开工与 20ms 网络容忍硬约束；式 (17)–(18) 严格保证各区域 GPU 卡数、IT 功率与数据中心设施总功率在全时段内不越限。
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.68\textwidth]{../figures/fig3_q1_scheduling_metrics.pdf}
+  \caption{问题一基础调度优化前后核心指标对比图}
+\end{figure}
+
+\begin{table}[H]
+  \centering
+  \small
+  \caption{测试日基础算力调度优化结果对比表}
+  \begin{tabularx}{\textwidth}{Xcccc}
+    \toprule
+    \textbf{评价指标} & \textbf{原地立即执行} & \textbf{基础协同优化} & \textbf{改善幅度} & \textbf{单位} \\
+    \midrule
+    GPU 容量违规时段数 & 3.00 & 0.00 & 彻底消除 & 区域-小时 \\
+    全系统最大 GPU 利用率 & 108.50\% & 59.18\% & 降低 45.45\% & \\
+    P95 统计 GPU 利用率 & 83.69\% & 56.43\% & 降低 27.26\% & \\
+    任务完成率 & 100.00\% & 100.00\% & 持平 (零失败) & \\
+    实时任务 SLA 违约率 & 0.00\% & 0.00\% & 严格为零 & \\
+    跨区任务迁移比例 & 0.00\% & 26.21\% & 适度协同 & \\
+    平均网络通信时延 & 5.00 & 12.54 & 增加 7.54 & $\text{ms}$ \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+计算结果表明：若采取就地立即执行策略，在测试日高负荷冲击下将导致 3 个区域-小时时段发生 GPU 容量超限（峰值利用率达 108.50\%）；而通过本模型实施 26.21\% 的弹性算力跨区迁移，将最大利用率压降至 59.18\%，P95 利用率控制在 56.43\%，以极小的网络通信代价（平均时延仅 12.54ms）实现了 100\% 任务安全交付与算力资源的平稳削峰。

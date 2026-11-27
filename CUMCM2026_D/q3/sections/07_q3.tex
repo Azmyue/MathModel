@@ -1,0 +1,73 @@
+\section{问题三的模型建立与求解}
+
+\subsection{模型建立}
+
+\subsubsection{候选计划生成}
+
+问题二得到无冲突布局后，保留的138台装备形成占用集合 $R^*$，空闲资源为 $\Omega\setminus R^*$，其中 $\Omega=\{0,\ldots,99\}\times\{0,\ldots,T-1\}$、$T=643$。问题三要求在不增加时频资源、且不对新增计划限制频段/时间平移幅度的前提下，尽量多地插入 C 类模板计划。模板参数取自附件1：频宽 $w=3$、单次时长 $d=2$、间隔 $p=8$、次数 $n=12$。相邻起始之差为 $s=d+p=10$，单台占用为
+\begin{equation}
+S(f_0,t_0)=[f_0,f_0+3)\times
+\bigcup_{k=0}^{11}[t_0+10k,\,t_0+10k+2).
+\label{eq:q3_shape}
+\end{equation}
+完整跨度 $(n-1)s+d=112$，故锚点满足 $f_0\in\{0,\ldots,97\}$、$t_0\in\{0,\ldots,531\}$，理论锚点数为 $98\times532=52136$。对每个锚点依次检查12个 $3\times2$ 脉冲块是否与 $R^*$ 相交；一旦相交即丢弃。筛选后得到1443个可单独放置的可行候选。问题二后空闲单元48484格，按单台72格计得面积上界约673台；该上界忽略周期形状与候选交叠，仅说明单元总量远大于可装填数，实际瓶颈来自碎片化。
+
+\subsubsection{最大集合填充模型}
+
+记可行候选集为 $\mathcal{P}$，候选 $q$ 的选择变量为 $z_q\in\{0,1\}$。目标是最大化新增台数，并使任一空闲单元至多被一个新增计划占用：
+\begin{align}
+\max\quad & M=\sum_{q\in\mathcal{P}}z_q,\label{eq:q3_obj}\\
+\text{s.t.}\quad & \sum_{q:(f,t)\in S(q)}z_q\le1,
+&&\forall(f,t)\in\Omega\setminus R^*,\label{eq:q3_cell}\\
+&z_q\in\{0,1\},&&\forall q\in\mathcal{P}.
+\end{align}
+这是固定背景占用 $R^*$ 上的最大集合填充问题。候选已保证 $S(q)\cap R^*=\varnothing$，故约束~\eqref{eq:q3_cell}~只需在候选之间消除相互重叠。
+
+\subsection{模型求解}
+
+先用多种扫描顺序做贪心装填，得到可行下界105台。再将全部1443个候选纳入0--1 CP-SAT 模型，以贪心解作热启动。求解器在约0.15\,s内返回状态 OPTIMAL，目标值与对偶界均为106，故在当前候选集上证得最优。该结论表示：在问题二当前基准布局及其1443个可行锚点下，不能再增加第107台；它不表示对问题二动作与新增计划作联合再优化后的容量上界。
+
+\subsection{结果与验证}
+
+最终选中106个锚点，形成新增计划明细。图~\ref{fig:q3_cand}~给出全部可行候选与最优选中位置：候选在中部若干频段明显稀疏，说明 $R^*$ 的周期占用把空闲区切割成不适于完整12脉冲模板的碎片；最优解在碎片缝隙中尽量铺开，仍远少于面积上界。
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.88\textwidth]{fig_q3_candidates_selected.pdf}
+\caption{可行候选与最优装填锚点}
+\label{fig:q3_cand}
+\end{figure}
+
+图~\ref{fig:q3_heat}~把 $R^*$ 与新增占用叠到同一时频平面：新增脉冲呈宽度3、时长2、步长10的周期条带，全部落在原空闲区，彼此及与 $R^*$ 均无交叠。图~\ref{fig:q3_free}~按频点给出装填前后的时间空闲率：装填后空闲率整体下降，下降幅度在候选较密的频段更大，与图~\ref{fig:q3_cand}~一致。
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.92\textwidth]{fig_q3_pack_heatmap.pdf}
+\caption{问题二占用与新增 C 类的时频叠加}
+\label{fig:q3_heat}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.86\textwidth]{fig_q3_free_rate_by_freq.pdf}
+\caption{各频点装填前后的时间空闲率}
+\label{fig:q3_free}
+\end{figure}
+
+\begin{table}[H]
+\centering
+\small
+\caption{问题三装填结果}
+\label{tab:q3}
+\begin{tabularx}{\textwidth}{Ycccccc}
+\toprule
+理论锚点 & 可行候选 & 贪心下界 & 最优数量 & 新增占用 & 合并占用率 & 证明\\
+\midrule
+52136 & 1443 & 105 & 106 & 7632格 & 36.47\% & OPTIMAL\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+表~\ref{tab:q3}~汇总主要数字。106台新增占用 $106\times72=7632$ 格，与问题二的15816格合计23448格，总占用率 $23448/64300=36.47\%$，较问题二提高约11.87个百分点。逐条检查新增计划：频宽、时长、间隔、次数均与 C 类模板一致，且完整落在 $\Omega$ 内。把新增计划叠加到问题二占用矩阵后，任一单元占用层数仍不超过1；新增计划两两之间冲突对数为0。因此106台方案同时满足与既有计划不冲突、新增计划彼此不冲突两项要求。
+
+综上，求解结果为：在问题二无冲突布局 $R^*$ 固定、时频资源仍为 $\Omega$、新增计划取 C 类模板且不限制其频段/时间平移幅度的条件下，最大可再装填 \textbf{106} 台；理论锚点52136个，可行候选1443个，贪心下界105，CP-SAT 证得最优 $M=106$（界=106）。面积上界约673台远高于实际装填数，说明周期模板与碎片化是主要瓶颈。该最优是相对于当前问题二布局与模板锚点候选而言，并非问题二与问题三的联合全局再优化上界。

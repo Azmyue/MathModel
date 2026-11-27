@@ -1,0 +1,16 @@
+﻿Alpha,CarbonCap_tCO2,CarbonCapApplied,CarbonCapMet,FallbackUsed,CarbonWeight,LatencyPreference,LatencyWeight,Cost_CNY,Carbon_tCO2,MeanLatency_ms,MeanWaiting_h,RenewableUtilization
+1.0,0.0,True,True,False,0.0,strict,0.08,-458291200.0,0.0,5.68828,0.00084,0.70277
+0.75,0.0,True,True,False,500.0,strict,0.08,-456700900.0,0.0,6.68072,0.00072,0.701914
+1.0,0.0,True,True,False,0.0,balanced,0.02,-455677000.0,0.0,14.28864,0.00012,0.700783
+1.0,0.0,True,True,False,0.0,relaxed,0.005,-455261900.0,0.0,24.63416,0.0,0.700613
+0.5,0.0,True,True,False,1000.0,strict,0.08,-453394400.0,0.0,8.63772,0.00044,0.700239
+0.75,0.0,True,True,False,500.0,balanced,0.02,-452938400.0,0.0,18.50568,0.0,0.699383
+0.75,0.0,True,True,False,500.0,relaxed,0.005,-452600600.0,0.0,25.86108,0.0,0.699191
+0.25,0.0,True,True,False,1500.0,strict,0.08,-450455400.0,0.0,11.13536,0.00034,0.698749
+0.5,0.0,True,True,False,1000.0,balanced,0.02,-450389000.0,0.0,20.81794,0.0,0.698137
+0.5,0.0,True,True,False,1000.0,relaxed,0.005,-450236000.0,0.0,26.16096,0.0,0.698029
+0.25,0.0,True,True,False,1500.0,balanced,0.02,-448160600.0,0.0,22.20986,0.0,0.697133
+0.0,0.0,True,True,False,2000.0,strict,0.08,-448090900.0,0.0,13.27428,0.00018,0.697541
+0.25,0.0,True,True,False,1500.0,relaxed,0.005,-447976900.0,0.0,26.3904,0.0,0.697042
+0.0,0.0,True,True,False,2000.0,balanced,0.02,-446228300.0,0.0,23.14558,2e-05,0.696239
+0.0,0.0,True,True,False,2000.0,relaxed,0.005,-446093100.0,0.0,26.5727,0.0,0.696147

@@ -1,0 +1,14 @@
+{
+  "scope": "full",
+  "start_hour": 0,
+  "end_hour": 2406,
+  "region_hour_rows": 14442,
+  "fixed_attachment_load": true,
+  "generated_strategies": [
+    "no_storage",
+    "peak",
+    "cost",
+    "carbon",
+    "comprehensive"
+  ]
+}

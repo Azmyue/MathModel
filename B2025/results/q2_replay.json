@@ -1,0 +1,26 @@
+{
+ "SiC_10": {
+  "d_true": 7.83,
+  "d_est": 7.946,
+  "err_pct": 1.48,
+  "n_peaks": 12
+ },
+ "SiC_15": {
+  "d_true": 7.83,
+  "d_est": 8.031,
+  "err_pct": 2.57,
+  "n_peaks": 12
+ },
+ "Si_10": {
+  "d_true": 3.37,
+  "d_est": 3.346,
+  "err_pct": -0.73,
+  "n_peaks": 7
+ },
+ "Si_15": {
+  "d_true": 3.37,
+  "d_est": 3.341,
+  "err_pct": -0.85,
+  "n_peaks": 7
+ }
+}

@@ -1,0 +1,90 @@
+\section{问题二模型建立及求解}
+
+\subsection{单机单弹优化模型的建立}
+
+\subsubsection{决策变量定义}
+
+本问需要决策无人机 FY1 往哪个方向飞、以多大速度飞、何时投放烟幕弹、引信延时多久起爆这四个问题。据此定义四维决策向量
+\begin{equation}
+\mathbf{x}=(\theta,\,v_u,\,t_d,\,f)\in\mathbb{R}^4,
+\label{eq:q2var}
+\end{equation}
+各分量的物理含义与取值范围如下：航向角 $\theta$ 决定无人机飞行方向，直接影响投放点与起爆点位置；飞行速度 $v_u$ 影响到达投放点的时刻；投放时刻 $t_d$ 与引信延时 $f$ 共同决定起爆点三维坐标与起爆时刻。
+
+\subsubsection{目标函数设置}
+
+投放策略优化的目的在于延长有效遮蔽时间，故以最大化有效遮蔽时长为目标：
+\begin{equation}
+\max_{\mathbf{x}}\ f(\mathbf{x})=T_{\text{cov}}(\theta,v_u,t_d,f),
+\label{eq:q2obj}
+\end{equation}
+其中 $T_{\text{cov}}$ 由第五章仿真模型给出，是关于 $\mathbf{x}$ 的分段常值复合函数——遮蔽区间的开闭边界随参数连续移动，但指示函数本身不连续，梯度信息不可用，这决定了求解必须采用无梯度方法。
+
+\subsubsection{约束条件分析}
+
+速度约束：无人机等高度匀速飞行，速度受性能限制
+\begin{equation}
+70\le v_u\le 140;
+\label{eq:q2c1}
+\end{equation}
+时序约束：投放须发生在受领任务之后、引信延时为正且投放先于起爆
+\begin{equation}
+t_d\ge 0,\quad f>0,\quad t_e=t_d+f\ge t_d;
+\label{eq:q2c2}
+\end{equation}
+高度约束：起爆高度 $z_E=z_{P_1}-\tfrac12 g f^2>0$，保证云团在整个有效期内不触地。
+
+\subsubsection{模型汇总}
+
+综合以上三部分，问题二归结为
+\begin{equation}
+\max_{\theta,\,v_u,\,t_d,\,f}\ T_{\text{cov}}(\theta,v_u,t_d,f)
+\quad\text{s.t.}\quad
+70\le v_u\le 140,\ \ t_d\ge 0,\ \ f>0,\ \ z_E>0.
+\label{eq:q2opt}
+\end{equation}
+
+可行域结构上有两个可利用的性质：其一，对任意候选起爆点 $(x_E,y_E)$ 与引信 $f$，航向与速度可由几何关系反解（起爆时刻 $t_e=\lVert(x_E,y_E)-\mathbf P_1^{xy}\rVert/v_u$ 需满足 $t_e\ge f$），据此可将搜索空间从参数空间切换到"驻留带上的起爆点空间"，每个带内点都对应一组可行参数；其二，由问题一的机理，最优解应位于驻留带附近，带外区域可安全剪枝。
+
+\subsection{求解算法}
+
+采用"几何构造 + 数值精化"两阶段策略：
+
+\textbf{阶段一（构造可行解）：}沿视线驻留带扫描候选起爆点。对每个候选起爆时刻 $t_e$ 与带内位置，由式\eqref{eq:det}反解引信延时 $f=\sqrt{2(z_U-z_E)/g}$ 并检验可达性约束 $70\le v_u\le140$，生成大量可行起点。
+
+\textbf{阶段二（Nelder--Mead 精化）：}以全部可行起点出发做多起点无梯度搜索，直接最大化仿真模型给出的 $T_{\mathrm{cov}}$（判定步长 $1\,\mathrm{ms}$）。该方法避免了罚函数梯度断裂导致的搜索失效，且每个起点都落在可行域内部。
+
+\subsection{求解结果}
+
+多起点收敛至同一最优解：
+\begin{table}[H]
+\centering
+\caption{问题二最优投放策略}
+\begin{tabular}{ccc}
+\toprule
+参数 & 数值 & 说明 \\
+\midrule
+航向角 $\theta$ & $179.18^\circ$ & 几乎正对假目标 \\
+飞行速度 $v_u$ & $126.4\,\mathrm{m/s}$ & 接近上限 \\
+投放时刻 $t_d$ & $0.66\,\mathrm{s}$ & 尽早投放 \\
+引信延时 $f$ & $3.72\,\mathrm{s}$ & 短引信 \\
+起爆点 & $(17247,\,8,\,1732)$ & 视线驻留带上方 \\
+起爆时刻 $t_e$ & $4.38\,\mathrm{s}$ & \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\textbf{最优有效遮蔽时长 $T_{\text{cov}}=4.48\,\mathrm{s}$}，遮蔽区间 $[4.60,\,9.08]\,\mathrm{s}$，较问题一固定策略提升 $222\%$。
+
+\subsection{结果分析}
+
+增益来源有三：其一，起爆点直接压在视线驻留带上（图~\ref{fig:q2mech}），云团从起爆到沉出带底的整个过程持续阻断视线；其二，短引信（$3.72\,\mathrm{s}$）使弹体下落仅 $68\,\mathrm{m}$，起爆高度仍达 $1732\,\mathrm{m}$，与 $t\approx7\,\mathrm{s}$ 时的视线高度精确匹配；其三，高速度（$126.4\,\mathrm{m/s}$）让无人机快速前出，把起爆平面推近导弹来向，延长了视线在云团内的穿越路径。
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.92\textwidth]{fig2_q2_mech.png}
+\caption{问题二最优策略下云团下沉与视线交汇机理}
+\label{fig:q2mech}
+\end{figure}
+
+图~\ref{fig:q2mech}显示：绿区起点对应视线进入云团几何截面的时刻，终点对应云团沉出驻留带。整个窗口内云心高度始终与视线高度差保持在半径 $10\,\mathrm{m}$ 之内，验证了"贴带起爆"策略的正确性。

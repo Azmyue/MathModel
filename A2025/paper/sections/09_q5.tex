@@ -1,0 +1,60 @@
+\section{问题五模型建立及求解}
+
+\subsection{多机多弹优化模型的建立}
+
+问题五的决策变量包含离散与连续两部分：离散层为分配矩阵 $X\in\{0,1\}^{5\times3}$，$x_{ij}=1$ 表示无人机 $i$ 的全部弹用于干扰导弹 $j$；连续层为各机投放参数。优化模型为
+\begin{equation}
+\max_{X,\,\{(\theta_i,v_i,t_{d,k},f_k)\}}\
+\sum_{j=1}^{3}\int \mathbb{1}\Big[\bigcup_{i:\,x_{ij}=1}\mathcal{S}_{ij}(t)\neq\emptyset\Big]\mathrm{d}t
+\quad\text{s.t.}\quad
+\textstyle\sum_j x_{ij}\le 1,\ \ n_i^{\text{bomb}}\le 3,
+\label{eq:q5opt}
+\end{equation}
+即每机只能服务于至多一枚导弹（航向唯一性的数学表达），每机至多三枚弹，目标为三枚导弹各自遮蔽时长之和。
+
+该模型的求解复杂性在于：若对每个 $X$ 都做完整的连续精化，组合数达 $4^5=1024$ 量级、不可承受。本文利用两个性质降维：其一，\textbf{窗口可加性}——不同导弹的遮蔽窗口互不耦合，总时长可按导弹分解求和；其二，\textbf{贡献矩阵的次序一致性}——单弹最优窗口宽度的排序在联合方案中基本保持（同机航向约束使跨带方案天然劣于同带接力），据此只需对贡献矩阵中每枚导弹取前若干优的机组合做候选评估，将搜索空间压缩到十余个候选结构，再逐一联合精化取最优。
+
+\subsection{求解算法}
+
+\begin{enumerate}
+\item \textbf{贡献矩阵构建}：对 15 对（机、导弹）组合逐一求解单弹最优解与对应遮蔽时间窗；
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.82\textwidth]{fig5_q5_matrix.png}
+\caption{问题五单弹贡献矩阵与最优指派结构}
+\label{fig:q5matrix}
+\end{figure}
+
+图~\ref{fig:q5matrix} 给出 $15$ 对（机、导弹）的单弹最优窗口宽度：FY1 仅对 M1 有效（可达性约束），FY2/FY4 对 M2、FY3 对 M3 各自占据同带最优窗口，★ 标注的最优指派结构正是"每枚导弹取贡献最大的机组合再做同带接力"的直接结果。
+\item \textbf{贪心指派}：以窗口不重叠可叠加为准则，比较候选分配方案的总时长。最优结构为
+      $\mathrm{M1}\leftarrow\{\mathrm{FY1},\mathrm{FY5}\}$，
+      $\mathrm{M2}\leftarrow\{\mathrm{FY2},\mathrm{FY4}\}$，
+      $\mathrm{M3}\leftarrow\{\mathrm{FY3}\}$，总时长 $18.6\,\mathrm{s}$，
+      显著优于次优方案（$18.35\,\mathrm{s}$）；
+\item \textbf{联合精化}：固定分配下对全部连续参数（航向、速度、起爆时刻、引信）做 Nelder--Mead 联合搜索；随后逐机尝试追加第 2、3 枚弹——由于同机航向限制，新增弹的窗口均被已有云团覆盖，无增益，故每机投 1 枚即为该结构下的最优。
+\end{enumerate}
+
+\subsection{求解结果}
+
+\begin{table}[H]
+\centering
+\caption{问题五最优投放策略}
+\begin{tabular}{cccccc}
+\toprule
+无人机 & 目标 & 航向角 & 速度 (m/s) & 起爆时刻 (s) & 遮蔽区间 (s) \\
+\midrule
+FY1 & M1 & $179.4^\circ$ & $134$ & $6.29$ & $4.60\sim9.08$ \\
+FY5 & M1 & $95.7^\circ$ & $133$ & $15.34$ & $16.28\sim20.17$ \\
+FY2 & M2 & $297.6^\circ$ & $133$ & $8.14$ & $8.23\sim12.18$ \\
+FY4 & M2 & $303.3^\circ$ & $135$ & $14.07$ & $14.35\sim18.13$ \\
+FY3 & M3 & $83.7^\circ$ & $138$ & $20.98$ & $21.50\sim24.51$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\textbf{总有效遮蔽时长 $T_{\text{cov}}=18.56\,\mathrm{s}$}，其中 M1 获得 $7.80\,\mathrm{s}$、M2 获得 $7.74\,\mathrm{s}$、M3 获得 $3.02\,\mathrm{s}$。
+
+\subsection{结果分析}
+
+三枚导弹获得的遮蔽时长与其威胁时间窗长度成正比：M1 最后命中（$67\,\mathrm{s}$），可防御窗口最长，获得最多资源；M3 最先命中（$60.4\,\mathrm{s}$），且其视线带偏南侧仅 FY3 可达，只能接受单机掩护。M1 与 M2 各获两机接力，窗口衔接自然（M1 在 $10.2\sim16.3\,\mathrm{s}$ 有间隙，系 FY1 云团失效与 FY5 云团生效之间的物理间隔）。追加弹无增益的验证说明该方案已用尽“同机同航向”结构下的全部自由度；若放开航向唯一性约束（允许无人机边飞边转向），总时长仍有上升空间。

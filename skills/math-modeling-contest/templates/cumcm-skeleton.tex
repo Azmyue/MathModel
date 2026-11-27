@@ -1,0 +1,81 @@
+% 国赛骨架。正式稿用 EmpyreanHYR/CUMCM-Latex-template 覆盖本文件的 preamble。
+% 编译：xelatex
+\documentclass[12pt,a4paper]{article}
+\usepackage{amsmath,amssymb,booktabs,graphicx,geometry,bm}
+\geometry{left=2.5cm,right=2.5cm,top=2.5cm,bottom=2.5cm}
+\usepackage[UTF8]{ctex}
+\title{论文题目（事实，不要「基于某某的研究」）}
+\author{队伍号}
+\date{}
+
+\begin{document}
+\maketitle
+\thispagestyle{empty}
+
+\section*{摘\quad 要}
+% 问题 → 方法 → 每问一个带单位的数 → 结论。禁止「较好」。
+针对……，建立……。
+问题1：……，得到 \textbf{XX 单位}。
+问题2：……，得到 \textbf{XX 单位}，相对规则策略改进 \textbf{XX\%}。
+问题3：……，灵敏度 $\pm 20\%$ 时结论不变。
+建议：……。
+
+\noindent\textbf{关键词：} ……
+
+\newpage
+\section{问题重述}
+\subsection{问题背景}
+\subsection{已知条件}
+\subsection{求解目标}
+% 分问列出要交的数/图/建议
+
+\section{问题分析}
+% 插一张总流程图，正文引用「由图1可知各问依赖」
+
+\section{模型假设}
+% 每条：陈述 / 依据 / 用于哪一节。删「数据真实可靠」
+
+\section{符号说明}
+% 见表 templates/symbol-table.md
+
+\section{问题1的模型与求解}
+\subsection{建模思路}
+\subsection{模型建立}
+% 每个方程前写1–2句为什么成立
+\subsection{求解}
+\subsection{结果}
+\subsection{灵敏度分析}
+% ±10%/±20%，结论变没变
+
+\section{问题2的模型与求解}
+\subsection{建模思路}
+\subsection{模型建立}
+\subsection{求解与对照}
+% B类必须有策略对比表
+\subsection{结果}
+\subsection{灵敏度分析}
+
+\section{问题3的模型与求解}
+\subsection{建模思路}
+\subsection{模型建立}
+\subsection{求解}
+\subsection{结果}
+\subsection{灵敏度分析}
+
+\section{模型评价}
+\subsection{优点}
+\subsection{缺点}
+% 对着假设写，不要「首次将深度学习」
+
+\begin{thebibliography}{99}
+\bibitem{1} 题面与官方数据说明.
+\end{thebibliography}
+
+\appendix
+\section{程序说明与源码}
+% 必须能跑。写入口文件、依赖、随机种子。
+
+\section{AI 使用说明}
+% 用了什么工具、用在哪一段、如何核验。
+
+\end{document}

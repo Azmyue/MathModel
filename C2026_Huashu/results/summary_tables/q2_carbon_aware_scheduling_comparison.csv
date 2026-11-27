@@ -1,0 +1,6 @@
+﻿Case,FeasibleOptimized,task_count,migration_ratio,mean_waiting_h,mean_latency_ms,max_finish,cost_cny,carbon_tco2,renewable_utilization,curtailment_mwh,peak_net_import_mw,net_import_std_mw,task_audit_passed,energy_audit_passed
+local_immediate,False,50000,0.0,0.0,5.0,2405.6,-419820300.0,8.850562,0.67915,3706065.0,31.597867,96.868599,False,True
+balance,True,50000,0.15172,0.0,7.42786,2405.6,-419293200.0,42.514045,0.679197,3705524.0,26.75375,97.331004,True,True
+cost,True,50000,0.31484,0.0,17.17158,2405.6,-432948500.0,579.067521,0.684627,3642800.0,43.0505,98.892805,True,True
+carbon,True,50000,0.15176,0.0,7.42838,2405.6,-419293000.0,42.514045,0.679197,3705524.0,26.75375,97.331044,True,True
+comprehensive,True,50000,0.3171,2e-05,17.24404,2405.6,-432953400.0,558.126858,0.684618,3642905.0,42.8957,98.882566,True,True

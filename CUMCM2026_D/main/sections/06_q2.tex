@@ -1,0 +1,103 @@
+\section{问题二模型建立及求解}
+
+\subsection{单参数微调分层字典序消解优化模型}
+
+\subsubsection{决策变量与单参数正交轴线约束}
+
+针对每台装备 $i \in E$，消解决策需要确定其是否被撤销，以及若保留时所采取的平移量。引入 0-1 变量 $y_i \in \{0, 1\}$ 表示是否撤销（$y_i = 1$ 表示撤销，时频占用清空；$y_i = 0$ 表示保留执行）。
+若保留执行，允许进行频段平移 $\delta f_i \in \mathbb{Z}$ 或时间平移 $\delta t_i \in \mathbb{Z}$。由于频段边界为 $[0, 100)$，平移后频段必须处于合法范围内：
+\begin{equation}
+0 \le f_i + \delta f_i \le F_{\max} - w_i,\qquad \delta f_i \in [-10, 10] \cap \mathbb{Z}.
+\label{eq:freq_bound}
+\end{equation}
+时间轴平移后同样需保证首次使用时间非负：
+\begin{equation}
+t_i + \delta t_i \ge 0,\qquad \delta t_i \in [-5, 5] \cap \mathbb{Z}.
+\label{eq:time_bound}
+\end{equation}
+“至多调整一个参数”是本题的核心物理约束。引入 0-1 辅助指示变量：$u_i^f \in \{0, 1\}$ 表示是否调整频段，$u_i^t \in \{0, 1\}$ 表示是否调整时间。则单参数约束可写为：
+\begin{align}
+-10 \cdot u_i^f \le \delta f_i \le 10 \cdot u_i^f,\qquad \delta f_i \in \mathbb{Z}, \label{eq:axis_f} \\
+-5 \cdot u_i^t \le \delta t_i \le 5 \cdot u_i^t,\qquad \delta t_i \in \mathbb{Z}, \label{eq:axis_t} \\
+u_i^f + u_i^t \le 1 - y_i. \label{eq:single_param}
+\end{align}
+式~\eqref{eq:single_param} 具有双重控制作用：当装备被撤销（$y_i = 1$）时，强制 $u_i^f = u_i^t = 0$，平移量归零；当装备保留（$y_i = 0$）时，强制 $u_i^f + u_i^t \le 1$，平移量严格落在二维平面的正交轴线上（要么 $\delta f_i \neq 0, \delta t_i = 0$，要么 $\delta f_i = 0, \delta t_i \neq 0$，要么两平移量均为 0 即完全不调整）。
+
+\subsubsection{消解后的时频无冲突硬约束}
+
+调整后，保留装备 $i$（$y_i = 0$）的时频占用点集由式~\eqref{eq:grid_occupancy} 变换为：
+\begin{equation}
+R_i'(\delta f_i, \delta t_i) = \left\{ (f + \delta f_i,\, t + \delta t_i) \;\middle|\; (f, t) \in R_i \right\}.
+\label{eq:shifted_grid}
+\end{equation}
+对于全网任意两台不同的装备 $i, j \in E$（$i < j$），只要两装备均保留（即 $(1 - y_i)(1 - y_j) = 1$），调整后的时频占用点集绝不允许发生任何重叠：
+\begin{equation}
+(1 - y_i)(1 - y_j) \cdot \mathbb{I}\left( R_i'(\delta f_i, \delta t_i) \cap R_j'(\delta f_j, \delta t_j) \neq \emptyset \right) = 0,\qquad \forall i < j.
+\label{eq:no_conflict_constraint}
+\end{equation}
+该约束保证消解后时频平面的最大重叠厚度严格满足 $O'(f, t) \le 1$。
+
+\subsubsection{优先级字典序目标函数设计}
+
+根据题目“尽量少撤销、尽量少调整、调整幅度尽量小”以及“$A > B > C$”的要求，优化准则形成严格的层级优先级。设装备集合按优先级划分为 $A, B, C$ 三个子集。建立四级字典序优化目标：
+\begin{equation}
+\mathrm{lex}\min \left( \Phi_1,\, \Phi_2,\, \Phi_3,\, \Phi_4 \right),
+\label{eq:lex_obj}
+\end{equation}
+其中各层级目标依次为：
+\begin{enumerate}[itemsep=1pt]
+\item \textbf{第一级（撤销惩罚最高阶）}：绝对优先保护高优先级装备，最小化加权撤销总数：
+\begin{equation}
+\Phi_1 = W_A \sum_{i \in A} y_i + W_B \sum_{i \in B} y_i + W_C \sum_{i \in C} y_i,
+\end{equation}
+权重满足 $W_A \gg W_B \gg W_C$（数值实现中取 $W_A = 10^8, W_B = 10^6, W_C = 10^4$），确保 A 类和 B 类撤销代价无限大。
+\item \textbf{第二级（调整计划数最少）}：在撤销数最少的前提下，尽量少调整各装备参数：
+\begin{equation}
+\Phi_2 = w_A \sum_{i \in A} (u_i^f + u_i^t) + w_B \sum_{i \in B} (u_i^f + u_i^t) + w_C \sum_{i \in C} (u_i^f + u_i^t),
+\end{equation}
+同样按优先级配置加权系数 $w_A > w_B > w_C$。
+\item \textbf{第三级（总平移幅度最小）}：在调整装备数确定的前提下，最小化频段与时间平移的曼哈顿距离：
+\begin{equation}
+\Phi_3 = \sum_{i \in E} \left( |\delta f_i| + |\delta t_i| \right).
+\end{equation}
+\end{enumerate}
+
+\subsection{求解算法与两阶段约束规划框架}
+
+式~\eqref{eq:freq_bound}--\eqref{eq:lex_obj} 构成高维非线性离散组合优化模型。若将时频网格布尔变量直接送入常规求解器，变量规模将突破数十万，容易面临组合爆炸。本文设计了“贪心拓扑排序热启动 + CP-SAT 字典序分阶段约束规划”的集成求解算法：
+在第一阶段（撤销与调整最小化），采用图着色启发式贪心算法按 A、B、C 优先级顺次尝试平移避让，若无合法轴线位置则标记撤销，获得高质量可行基准解；
+继而，将可行解注入 Google OR-Tools CP-SAT 求解器，构建分层求解流程：先固定极高惩罚项求得理论最小撤销数，将最优撤销数冻结为等式约束；再在等式约束下最小化调整数量与曼哈顿位移。
+
+\subsection{求解结果与消解特性分析}
+
+经两阶段精确规划求解，问题二在严格满足单参数平移约束下的消解结果如表~\ref{tab:q2_result} 所示。
+
+\begin{table}[H]
+\centering
+\small
+\caption{问题二各类别装备保留、调整与撤销结果汇总}
+\label{tab:q2_result}
+\begin{tabularx}{\textwidth}{lYYYYYY}
+\toprule
+装备类别 & 提报总数 & 保留数量 & 调整数量 & 撤销数量 & 频段平移台数 & 时间平移台数 \\
+\midrule
+A 类装备 & 20 & 2 & 18 & 0 & 14 & 4 \\
+B 类装备 & 40 & 2 & 38 & 0 & 10 & 28 \\
+C 类装备 & 90 & 12 & 77 & 1 & 45 & 32 \\
+\midrule
+全网合计 & 150 & 16 & 133 & 1 & 69 & 64 \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+计算结果证明：模型极其出色地贯彻了战术优先级原则，全部 20 台 A 类装备与全部 40 台 B 类装备实现 100\% 保全（撤销数为 0）；全网 150 台装备中，仅撤销了 1 台 C 类装备（经精确溯源，撤销装备为 C047）。在保留的 149 台装备中，完全不调整的装备有 16 台，发生微调的装备为 133 台（其中频段调整 69 台，时间调整 64 台）。消解方案的时空物理机理如图~\ref{fig:q2_res} 所示。
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.88\textwidth]{figures/figB_delta_migration.png}
+\caption{占用差分与正交迁移轨迹}
+\par\vspace{2pt}{\footnotesize 左图为时频占用差分（绿色为腾出空间，紫色为新占空间）；右图为各装备正交平移矢量箭头与 C047 撤销标记。}
+\label{fig:q2_res}
+\end{figure}
+
+图~\ref{fig:q2_res} 直观展示了消解后的时频占用变化：左侧差分图区分原占用被移除的区域与新产生的占用区域；右侧迁移图显示各计划的频段或时间单参数调整方向，箭头均沿水平或垂直方向，体现了模型中的互斥平移约束。

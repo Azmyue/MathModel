@@ -1,0 +1,52 @@
+\section{问题一模型建立及求解}
+
+\subsection{模型建立}
+
+本问无决策自由度，计算流程为确定性的三步映射：
+
+\textbf{第一步（投放点）}：无人机受领任务后朝假目标匀速飞行，投放时刻 $t_d$ 的机体位置即投放点
+\begin{equation}
+\mathbf{P}_{d}=\mathbf{P}_1+v_u t_d\,\boldsymbol{\tau}_1,
+\end{equation}
+其中 $\mathbf{P}_1=(17800,0,1800)$，$\boldsymbol{\tau}_1=(-1,0,0)$ 为指向假目标的水平单位向量。
+
+\textbf{第二步（起爆点）}：弹体脱离机体后水平方向保留速度分量、竖直方向自由下落，引信延时 $f$ 后起爆
+\begin{equation}
+\mathbf{E}=\mathbf{P}_{d}+\Big(v_u f\,\tau_{1x},\ v_u f\,\tau_{1y},\ -\tfrac12 g f^2\Big).
+\end{equation}
+
+\textbf{第三步（遮蔽时长）}：以 $\Delta t=0.5\,\mathrm{ms}$ 步长在云团有效期 $[t_e,\,t_e+20]$ 与导弹命中前的时间交集内离散求和
+\begin{equation}
+T_{\text{cov}}=\sum_i B(t_i)\,\Delta t,
+\end{equation}
+其中指示函数 $B(t)$ 按式~\eqref{eq:block} 的全采样点准则判定。三步均为确定性代入，无迭代收敛问题，数值误差仅来自时间离散，可通过步长减半检验控制。
+
+\subsection{模型求解}
+
+由式\eqref{eq:det}，投放点为
+\[
+(17800,0,1800)+120\times1.5\times(-1,0,0)=(17620,\,0,\,1800),
+\]
+起爆点为
+\[
+(17620,0,1800)+120\times3.6\times(-1,0,0)-\Big(0,0,\tfrac12\times9.8\times3.6^2\Big)
+=(17188,\ 0,\ 1736.5),
+\]
+起爆时刻 $t_e=5.1\,\mathrm{s}$。
+
+以步长 $\Delta t=0.5\,\mathrm{ms}$ 对式\eqref{eq:int}数值积分，得到遮蔽区间为 $[8.06,\,9.45]\,\mathrm{s}$。
+
+\subsection{结果分析}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.95\textwidth]{fig_q1_interval.png}
+\caption{问题一固定策略下的遮蔽区间与云团--导弹高度曲线}
+\label{fig:q1interval}
+\end{figure}
+
+图~\ref{fig:q1interval} 直观展示了遮蔽窗口的形成机理：云团起爆后持续下沉，仅在 $[8.06,9.45]\,\mathrm{s}$ 内其高度恰好同时阻断全部采样视线；窗口两侧的关闭分别对应"云团尚未沉至视线层"与"导弹已越过云团投影区"。固定策略下云团高度与视线层的失配是窗口仅 $1.39\,\mathrm{s}$ 的根源，也预示了问题二"贴带匹配高度"的优化方向。
+
+\textbf{有效遮蔽时长 $T_{\text{cov}}=1.39\,\mathrm{s}$}，区间 $8.06\sim9.45\,\mathrm{s}$。
+
+该结果揭示了烟幕对抗的基本机理：起爆时刻导弹位于 $(17595,0,1760)$，尚在云团后方约 $400\,\mathrm{m}$ 处；随着导弹逼近，视线在云团高度层扫掠，仅当视线被云团球体完全切断时才形成遮蔽——这一几何窗口在 $t\approx8\,\mathrm{s}$ 打开、$t\approx9.4\,\mathrm{s}$ 因云团下沉脱离视线带而关闭。单枚固定策略弹的遮蔽窗口不足 $1.5\,\mathrm{s}$ 的根源是：云团下沉速度 ($3\,\mathrm{m/s}$) 与视线扫掠速度不匹配，云团穿越有效遮蔽带的驻留时间天然受限。这一机理直接指向问题二的优化方向——让起爆点尽量贴近视线驻留带，并使云团下沉过程"骑"在带上。

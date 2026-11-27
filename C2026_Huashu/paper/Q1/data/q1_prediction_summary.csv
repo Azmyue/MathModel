@@ -1,0 +1,6 @@
+﻿Target,Scope,Model,MAE,RMSE,WAPE,R2,BiasPct,Interval80Coverage,ActualTotal,PredictionTotal
+GPU_Demand,全部区域-类型单元,historical_mean,26.518604,53.786772,0.656544,0.525041,-0.157044,0.763889,17449.0,14708.737374
+GPU_Demand,全系统逐小时总量,historical_mean,176.681643,221.053877,0.243014,-0.363861,-0.157044,1.0,17449.0,14708.737374
+GPU_Demand,任务类型:AITraining,historical_mean,166.838735,208.872914,0.281268,-0.316222,-0.172598,1.0,14236.0,11778.888889
+GPU_Demand,任务类型:BatchInference,historical_mean,25.772727,36.285855,0.239468,-0.162547,-0.126069,1.0,2583.0,2257.363636
+GPU_Demand,任务类型:RealTimeInference,historical_mean,8.670034,10.550882,0.330287,-0.028965,0.067436,1.0,630.0,672.484848
