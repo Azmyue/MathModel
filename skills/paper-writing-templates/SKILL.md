@@ -60,7 +60,7 @@ mma word papers/<题>/paper.tex
 
 体例：A4、页边 ≥2.5cm、宋体正文 / 黑体标题、1.5 倍行距、首行缩进 2 字、一级「一、」、二级「1.1」。公式可编辑。**三线表**（顶线、表头下线、底线，无竖线无底纹，拉满版心）。图灰度黑框，题注「图n」「表n」居中并在正文交叉引用。
 
-样张：`/mnt/data20g/math-modeling/papers/2024-cumcm-c/paper.docx`
+样张：`papers/2024-cumcm-c/paper.docx`
 
 ## 正文话术
 
@@ -68,5 +68,5 @@ mma word papers/<题>/paper.tex
 
 ## 样张
 
-- Word（主）：`/mnt/data20g/math-modeling/papers/2024-cumcm-c/paper.docx`
-- PDF（对照）：`/mnt/data20g/math-modeling/papers/2024-cumcm-c/paper.pdf`
+- Word（主）：`papers/2024-cumcm-c/paper.docx`
+- PDF（对照）：`papers/2024-cumcm-c/paper.pdf`

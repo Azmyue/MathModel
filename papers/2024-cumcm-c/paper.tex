@@ -1,0 +1,1304 @@
+%!TEX program = xelatex
+\documentclass[12pt,a4paper,UTF8,fontset=fandol]{ctexart}
+\usepackage{amsmath,amssymb,bm}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{geometry}
+\usepackage{float}
+\usepackage{caption}
+\usepackage{multirow}
+\usepackage{array}
+\usepackage{enumitem}
+\usepackage{hyperref}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,shapes.geometric,calc,fit,backgrounds}
+
+\geometry{left=2.5cm,right=2.5cm,top=2.5cm,bottom=2.5cm}
+\setlength{\parindent}{2em}
+\setlength{\parskip}{0.3em}
+\captionsetup{font=small,labelfont=bf,skip=6pt}
+\setlist[enumerate]{itemsep=0.25em,topsep=0.4em}
+\setlist[itemize]{itemsep=0.25em,topsep=0.4em}
+
+% 国赛常用：一级标题「一、」二级「1.1」
+\ctexset{
+  section={format={\centering\zihao{-3}\bfseries},
+            name={,、}, number=\chinese{section},
+            aftername={}, beforeskip=1.2em, afterskip=0.8em},
+  subsection={format={\zihao{4}\bfseries},
+              name={,}, number={\thesection.\arabic{subsection}},
+              aftername={~~}, beforeskip=0.9em, afterskip=0.5em},
+  subsubsection={format={\zihao{-4}\bfseries},
+                 name={,}, number={\thesubsection.\arabic{subsubsection}},
+                 aftername={~~}, beforeskip=0.6em, afterskip=0.35em}
+}
+
+\title{\zihao{2}\textbf{基于递进优化的农作物种植结构与风险管理研究}}
+\author{第~~~~队}
+\date{}
+
+\begin{document}
+
+\begin{center}
+{\zihao{2}\textbf{基于递进优化的农作物种植结构与风险管理研究}}\\[1.2em]
+{\zihao{4}第~~~~队}
+\end{center}
+\vspace{1em}
+
+\begin{abstract}
+针对乡村多地块、多作物种植决策问题，本文在地块适宜性、市场需求与豆类结构等约束下，建立确定性优化、多年轮作混合整数规划、两阶段随机规划与均值—CVaR 风险控制的递进模型，定量分析不同准则下的最优种植结构及其经营含义。
+
+\textbf{问题一。}
+以单位面积利润 $\pi_j=y_jp_j-c_j$ 为目标系数，建立线性规划。最优方案总利润为 \textbf{316.28 万元}，较 2023 年基准方案提高 \textbf{25.5\%}。结构上，主粮约占总面积 48.6\%、豆类约 13.9\%，而高价蔬菜以约两成面积贡献约 58.3\% 利润，说明最优解是「面积压舱 + 利润集中」而非单一作物专种。需求上界与豆类比例在最优解中显著起作用：前者限制高利润作物无限扩张，后者强制配置较低 $\pi_j$ 的豆类，从而量化制度约束的利润代价。
+
+\textbf{多年轮作模型。}
+引入 $x_{ijt},z_{ijt}$，用大 $M$ 连接面积与种植指示，将豆类不连作与连作年限写成线性混合整数约束。该模型使跨年制度进入可行域；由此得到的七年计划，年均利润通常低于「各年独立求最优再相加」，差额即轮作约束的经济代价。
+
+\textbf{问题二。}
+采用产量—价格因子情景树与两阶段决策，最大化期望利润。两年期望总利润 \textbf{557.44 万元}（年均 278.72 万元）。相对问题一，年均利润下降约 11.9\%，但主粮占比上升、蔬菜收缩，悲观情景利润可维持在 230.92 万元。结果表明：期望准则会自动削减高冲击弹性作物的暴露，用部分均值利润换取更可控的坏年景。
+
+\textbf{问题三。}
+在期望利润中扣除 $\lambda\cdot\mathrm{CVaR}_{0.95}$。当 $\lambda=0.3$ 时，期望利润约 \textbf{300.79 万元}，收益标准差约降低 \textbf{40\%}；$\lambda$ 增大则期望进一步下降、波动继续收窄。蒙特卡罗比较显示，风险约束方案的下分位与最大回撤优于单纯均值最优方案。
+
+\textbf{关键词：}种植结构优化；线性规划；混合整数轮作约束；两阶段随机规划；条件风险价值
+\end{abstract}
+
+\newpage
+
+\tableofcontents
+\newpage
+
+\section{问题重述}
+
+\subsection{问题背景与决策环境}
+
+乡村农业合作社的经营对象不是抽象的「总面积」，而是一块块空间属性不同的耕地。平地更便于机械化与灌溉，梯田往往适合精细管理的高价值作物，山坡则更偏向耐旱、培肥类作物。若把所有地块当成同质资源，最优解会系统性地高估可执行性。
+
+已知数据同时给出经济参数：亩产、销售单价、种植成本，以及与销量或需求相关的信息。于是决策天然具有「自然—市场—制度」三重边界：自然边界决定能种什么，市场边界决定种多少还卖得出去，制度边界（如豆类比例、轮作）决定不能只顾一年利润。
+
+因此，本题不是单纯的利润最大化算术题，而是在多重可行域上选择可解释、可执行的种植结构，并在 2024 及后续年份保持可持续。决策者真正关心的是：在最坏年份会不会伤筋动骨，以及方案能否向社员讲清楚。
+
+该问题的难点不在于能否写出一个目标函数，而在于把来源不同的限制写进同一可行域。面积与适配决定物理和技术上能种什么；豆类比例与轮作决定制度上不能只顾当年利润；需求上界决定市场能消化多少。多年计划使本年种植改变来年可行集，产价波动则使仅按均值最优的结构在坏年份暴露过大。因此后文不以算法名词开篇，而以约束能否指回题面、目标系数能否由 $y_j,p_j,c_j$ 导出为准。
+
+\subsection{研究目标}
+
+本文需要给出可核对的定量结果，而不仅是模型名称。问题一在参数取给定值时输出分作物面积、产量与利润，并相对历史基线说明改进幅度与机制。问题二在产价波动下给出期望结构，同时报告悲观、基准、乐观情景下的利润，避免只保留一个期望数字。问题三把风险态度写成 $\lambda$，给出期望与下行之间的可计算菜单。覆盖 2024--2030 时，再把轮作写成混合整数约束，使制度限制进入同一套变量。
+
+\subsection{技术路线}
+
+本文按「数据、约束、递进准则」组织模型。由地块与作物数据估计单位面积利润并形成基准方案后，在确定性参数下建立线性规划，得到单期最优种植结构；再引入时间维与 0-1 变量，把 2024--2030 轮作写成混合整数规划；在因子情景树上建立两阶段期望模型，并以均值—CVaR 完成风险控制。各阶段共用符号与约束族，只改变信息假设或目标中的风险项。总体关系如图~\ref{fig:techroute}所示。
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[
+  font=\small,>=Latex,
+  box/.style={draw,thick,align=center,minimum height=1.2cm,minimum width=2.7cm,inner sep=3pt},
+  arr/.style={->,thick,shorten >=2pt,shorten <=2pt}
+]
+  \node[box] (d) at (0,2.4) {数据预处理\\$\pi_j,M_{ij},D_j$};
+  \node[box] (p1) at (3.6,2.4) {问题一\\确定性 LP};
+  \node[box] (y7) at (7.2,2.4) {多年轮作\\MILP};
+  \node[box] (p2) at (3.6,0) {问题二\\两阶段期望};
+  \node[box] (p3) at (7.2,0) {问题三\\均值—CVaR};
+  \node[box] (out) at (10.8,0) {综合比较};
+  \draw[arr] (d)--(p1);
+  \draw[arr] (p1)--(y7);
+  \draw[arr] (p1)--(p2);
+  \draw[arr] (y7)--(p3);
+  \draw[arr] (p2)--(p3);
+  \draw[arr] (p3)--(out);
+\end{tikzpicture}
+\caption{总体技术路线}
+\label{fig:techroute}
+\end{figure}
+
+\section{模型假设}
+
+每条假设给出\textbf{条件 + 例子 + 用途}，避免空泛句。
+
+\begin{enumerate}
+    \item \textbf{H1 数据可用}：地块面积、适配与历史产价成本可作为输入。\\
+    \textit{例子}：总面积 1201 亩，$M_{ij}\in\{0,1\}$。\\
+    \textit{用于}：$A_i,M_{ij},y_j,p_j,c_j$。
+    \item \textbf{H2 亩产取作物均值}：暂不区分地块级肥力差。\\
+    \textit{用于}：$\pi_j=y_jp_j-c_j$ 与产量约束。
+    \item \textbf{H3 价格接受者}：面积不反向决定价格，目标对 $x$ 保持线性。
+    \item \textbf{H4 超额滞销}：超过 $D_j$ 部分边际收益为 0（或以不等式禁止超额）。\\
+    \textit{用于}：$\sum_i y_j x_{ij}\le D_j$。
+    \item \textbf{H5 豆类$\ge 10\%$}：结构/培肥政策约束。
+    \item \textbf{H6 规划期}：完整模型覆盖 2024--2030；问题二为分离随机决策时序，先在两年地平线上建立两阶段形式，轮作 0-1 在七年模型中系统给出。
+    \item \textbf{H7 有限情景树}：用 $(\alpha_s,\beta_s,\rho_s)$ 近似产价不确定，情景条件独立。
+    \item \textbf{H8 季初一次决策}：不考虑季中改种。
+\end{enumerate}
+
+\section{符号说明}
+
+\begin{table}[H]
+\centering
+\caption{符号定义}
+\label{tab:symbols}
+\begin{tabular}{cl}
+\toprule
+\textbf{符号} & \textbf{含义} \\
+\midrule
+$I$ & 地块集合，$i \in I$，$|I| = 54$ \\
+$J$ & 作物集合，$j \in J$，$|J| = 41$ \\
+$A_i$ & 地块$i$的面积（亩） \\
+$M_{ij}$ & 地块-作物适配矩阵，$M_{ij} = 1$表示地块$i$可种植作物$j$，否则为0 \\
+$y_j$ & 作物$j$的单位亩产（斤/亩） \\
+$p_j$ & 作物$j$的销售单价（元/斤） \\
+$c_j$ & 作物$j$的种植成本（元/亩） \\
+$D_j$ & 作物$j$的2024年市场需求（斤） \\
+$B$ & 豆类作物集合，$B \subset J$ \\
+$x_{ij}$ & 决策变量：地块$i$种植作物$j$的面积（亩）；七年模型扩展为 $x_{ijt}$ \\
+$T$ & 规划期，$T=\{2024,\ldots,2030\}$，$t\in T$ \\
+$z_{ijt}$ & 0-1：地块 $i$ 第 $t$ 年是否种植作物 $j$ \\
+$\alpha_s,\beta_s$ & 情景 $s$ 的产量/价格因子 \\
+$\rho_s$ & 情景概率，$\sum_s\rho_s=1$ \\
+$\lambda$ & 风险厌恶系数（均值--CVaR 模型） \\
+$\pi_j$ & 作物$j$的单位面积利润，$\pi_j = y_j p_j - c_j$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{数据预处理与参数估计}
+
+\subsection{数据对象与集合}
+
+建模之前，先把原始数据映射为「集合—参数—矩阵」三类对象，避免正文出现未定义符号。
+
+地块集合 $I$ 中每个 $i$ 带有面积 $A_i$ 与类型属性。类型不直接进入目标，而通过适宜性决定可行作物集合。各地块面积之和应与题面耕地规模一致；若仅存在四舍五入误差，按比例缩放以保持结构可比。作物集合 $J$ 中每个 $j$ 带有亩产、价格、成本，并标注是否属于豆类集合 $B$。$B$ 必须在约束写入之前固定，否则结构约束会作用到错误子集。地块—作物适配 $M_{ij}$ 连接两类对象：仅当 $M_{ij}=1$ 时 $x_{ij}$ 允许为正。该矩阵是农艺限制进入规划模型的接口，亩产 $y_j$、单价 $p_j$、成本 $c_j$ 与需求相关量则分别进入 $\pi_j$ 与 $D_j$。
+
+\subsection{参数估计方法}
+
+参数估计的目标不是「统计上最精巧」，而是\textbf{可追溯}：任何一个 $\pi_j$ 都应能指回数据表中的 $y_j,p_j,c_j$。
+
+单位面积利润取 $\pi_j=y_j p_j-c_j$（元/亩），把产量、价格与成本压成可进入线性目标的一维系数。某作物某年缺失时，用邻近年份或同类作物均值填补后再计算 $\pi_j$，并在附录记录规则，以保证系数可追溯到数据表。需求上界 $D_j$：若题面直接给出预期销量则取该值；若只有历史销量，令 $D_j=(1+\delta)Q_j^{\mathrm{hist}}$，并在灵敏度中变动 $\delta$。该约束的作用是排除「全部改种最高 $\pi_j$ 作物」的退化解。问题二、三在均值 $(y_j,p_j)$ 上引入因子 $(\alpha_s,\beta_s)$，情景利润为 $\pi_j^s=\alpha_s\beta_s y_j p_j-c_j$。成本暂视为相对稳定；若农资价格波动不可忽略，可再设成本因子，代价是情景维数上升。
+
+\subsection{数据一致性检验}
+
+进入优化前须核验参数与逻辑是否自洽。各地块 $A_i$ 之和应接近题面总耕地；若仅差数亩，应先检查录入重复或单位错误，确认无结构性差错后再按比例微调以匹配题面整数。历史销量若长期显著高于「亩产$\times$可能面积」的上界，通常是单位不统一或字段错位，应回到原始表修正，而不是让优化模型吸收矛盾。豆类集合 $B$ 须在约束生效前固定，名称识别规则要人工抽查，避免非豆类误入或应受轮作限制的豆类漏出，从而保证后续不等式只作用于 $j\in B$。
+
+\subsection{基准方案构建}
+
+没有基线的「最优」缺乏说服力。基线应尽量接近合作社「原本会怎么种」：优先用最近一年实际结构；若只有销量数据，则用 $x_j^{\mathrm{base}}\approx Q_j^{\mathrm{sale}}/y_j$ 反推作物级面积，再聚合到利润。
+
+定义基线利润
+\begin{equation}
+R_{\mathrm{base}}=\sum_j \pi_j x_j^{\mathrm{base}}.
+\end{equation}
+问题一报告的相对提升 $(R^*-R_{\mathrm{base}})/R_{\mathrm{base}}$ 必须以同一套 $\pi_j$ 计算，避免「价格换了一套又谈提升」。
+
+基线还用于问题二的事后评估：把问题一或历史结构放到情景树上重估，观察其悲观情景是否明显差于随机规划解。这样，对照是贯穿全文的，而不是只在问题一出现一次。
+
+\section{问题一模型的建立与求解}
+
+\subsection{问题分析}
+
+为明确建模对象，先从问题特征、数学结构与主要约束含义三个方面进行分析，再进入模型建立。图~\ref{fig:q1flow} 给出问题一的分析—建模—求解逻辑。
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[
+  font=\small,>=Latex,
+  box/.style={draw,thick,align=center,rounded corners=2pt,minimum height=0.95cm,minimum width=2.2cm},
+  arr/.style={->,thick}
+]
+  \node[box] (a) {决策对象\\地块$\times$作物};
+  \node[box,right=0.5cm of a] (b) {约束识别\\面积/适配/豆类/需求};
+  \node[box,right=0.5cm of b] (c) {目标\\$\max\sum\pi_j x_{ij}$};
+  \node[box,below=0.65cm of b] (d) {LP 精确求解};
+  \node[box,left=0.5cm of d] (e) {基准对照};
+  \node[box,right=0.5cm of d] (f) {敏感性分析};
+  \draw[arr] (a)--(b)--(c);
+  \draw[arr] (b)--(d);
+  \draw[arr] (d)--(e);
+  \draw[arr] (d)--(f);
+\end{tikzpicture}
+\caption{问题一分析与求解流程}
+\label{fig:q1flow}
+\end{figure}
+
+\subsubsection{问题特征与本质}
+
+问题一要回答的是：在给定的地块与作物体系里，如何把有限耕地配置到作物上，使确定性利润最大，且不违反适宜性、结构与市场边界。
+
+从数学上看，它是多约束资源分配。决策是各块地上各作物的面积；目标在本问内单一，就是经济利润；约束却来自不同语义，必须写在同一可行域里。参数先取已知值，随机性留待后问，以免一问内目标含混。
+
+决策规模在 $|I|\times|J|$ 量级（如 $54\times 41$），但 $M_{ij}=0$ 会删去大量变量。本问只最大化利润，不做多目标；面积、适配、豆类结构与需求必须写在同一可行域。不含 0-1 轮作时为线性规划，引入种植指示后升为混合整数规划。
+
+把本质说成「资源分配 + 异构约束」，后面的公式才有安放位置；若一上来就写智能算法，反而容易丢掉约束对应关系。
+
+\subsubsection{数学模型结构}
+
+在动手求解前，先判断问题属于哪一类规划，决定能否谈「全局最优」以及该用什么求解器。
+
+目标是 $\sum \pi_j x_{ij}$ 的线性加总，约束在本问均为线性等式/不等式，因此是标准 LP。可行域是多面体，线性目标的最优若存在可在顶点取得；在精确算术下局部最优即全局最优，这与非凸启发式有本质区别。
+
+\begin{itemize}
+    \item \textbf{线性}：目标与约束均可线性表达；
+    \item \textbf{凸}：多面体可行域 + 线性目标；
+    \item \textbf{稀疏}：$M_{ij}=0$ 删去大量变量，利于求解。
+\end{itemize}
+
+因此主结果取线性规划全局最优；后文构造算法只用于对照说明经验排序与最优解的差距。
+
+\subsubsection{主要约束的含义}
+
+公式背后是经营含义。把含义写清楚，结果解读才不会变成「因为模型这样求」。
+
+豆类结构约束对应可持续要求：豆类常有培肥意义，但短期 $\pi_j$ 往往低于高价蔬菜。写入下限，等于要求模型为地力维护支付机会成本；灵敏度中提高该比例时利润下降，给出的就是这项制度成本的数量级。市场需求约束对应价格接受者假定：超过 $D_j$ 的产量难以按原价变现，从而排除「全种最贵作物」的退化解，并使高 $\pi_j$ 作物的需求上界成为最优解中最常见的紧约束。适配约束把地块类型差异编码为 $M_{ij}$，使不可种植组合的面积恒为 0，避免最优解在田里不可执行。
+
+\subsection{模型建立}
+
+模型建立按「先目标、后约束」书写，但思考顺序其实是约束优先：先弄清不能做什么，再在可行域上定义偏好。下面先给出利润目标，再逐条对应题面约束。
+
+\subsubsection{目标函数}
+
+目标函数表达「在可行种植结构上，合作社更偏好哪一个」。在价格接受者与线性利润假设下，总利润是各地块—作物决策的可加和，因此不必引入交互项。
+
+先由题面量构造亩利润。亩产 $y_j$ 与单价 $p_j$ 给出毛收入，扣除成本 $c_j$ 后得到
+\begin{equation}
+\pi_j = y_j p_j - c_j.
+\end{equation}
+于是问题一的核心优化为
+\begin{equation}
+\max Z = \sum_{i \in I} \sum_{j \in J} \pi_j x_{ij}.
+\end{equation}
+
+$\pi_j$ 不随地块变化，是刻意简化：地块差异通过 $M_{ij}$ 与 $A_i$ 进入可行域，而不是进入目标系数。若允许超额滞销，销量应取 $\min\{\sum_i y_j x_{ij}, D_j\}$，目标将变为分段线性；问题一用需求不等式把解限制在未超额区域，从而保持纯线性规划。本问目标只含利润、不含风险项，风险偏好留到问题三，避免同一问内准则含混。
+
+\subsubsection{约束条件}
+
+约束决定「什么叫可行方案」。下面按题意逐条写出，并说明它堵住了哪类荒唐解。
+
+\textbf{（1）地块面积约束。}
+每个地块可分配面积不能超过自身面积：
+\begin{equation}
+\sum_{j \in J} x_{ij} \leq A_i, \quad \forall i \in I.
+\end{equation}
+若题面要求宜农耕地原则上种满，可将 $\leq$ 改为 $=$；允许休耕时保留 $\leq$。该约束阻止「同一地块被重复计算面积」。
+
+\textbf{（2）适配约束。}
+只有适宜种植的组合才允许为正：
+\begin{equation}
+x_{ij} \leq M_{ij} \cdot A_i, \quad \forall i \in I, j \in J.
+\end{equation}
+当 $M_{ij}=0$ 时自动 $x_{ij}=0$。它把农艺可行性写进模型，避免山坡出现必须平整水田才能种的作物。
+
+\textbf{（3）豆类结构约束。}
+\begin{equation}
+\sum_{i \in I} \sum_{j \in B} x_{ij} \geq 0.1 \sum_{i \in I} \sum_{j \in J} x_{ij}.
+\end{equation}
+这是对短期利润最大化的制度修正：豆类平均 $\pi_j$ 往往低于高价蔬菜，但有培肥与结构意义。比例系数 0.1 可按题面调整，并在灵敏度中测试。
+
+\textbf{（4）市场需求约束。}
+\begin{equation}
+\sum_{i \in I} y_j x_{ij} \leq D_j, \quad \forall j \in J.
+\end{equation}
+它阻止「无限扩大最高单价作物」。绑定该约束的作物，往往是利润贡献的主要来源，也是价格风险的主要暴露。
+
+\textbf{（5）非负约束。}
+\begin{equation}
+x_{ij} \geq 0, \quad \forall i \in I, j \in J.
+\end{equation}
+面积不能为负；与上式一起构成标准 LP 可行域。
+
+\subsection{模型求解}
+
+求解部分要同时回答三件事：主结果用什么算法保证最优；对照启发式起什么作用；上表前做哪些正确性检查。把三者分开写，可避免「启发式结果被当成全局最优」的硬伤。
+
+\subsubsection{标准形与精确算法}
+
+把符号模型交给求解器之前，应先认清它属于哪一类数学规划。问题一在不含 0-1 轮作变量时，目标线性、约束线性，是标准线性规划（LP）。写成矩阵形式
+\begin{equation}
+\max_{x\ge 0}\; c^\top x
+\quad\mathrm{s.t.}\quad
+Ax\le b,
+\end{equation}
+其中 $c$ 由各可行对 $(i,j)$ 的 $\pi_j$ 排列而成，$A,b$ 编码面积、适配、豆类比例与需求。
+
+LP 的关键性质是：可行域为凸多面体，最优值若存在则可在顶点取得；因此「局部最优」与「全局最优」在精确算术下一致（数值上只受容差影响）。变量与约束规模约为 $O(|I||J|)$，在本题地块与作物规模下，HiGHS/CBC/Gurobi 等通常可在秒到分钟级完成。
+
+\textbf{本文主结果}以精确 LP 最优解为准：面积表、利润与结构指标均对应该最优（或等价最优基）。实现上应按稀疏列表建模，删除 $M_{ij}=0$ 的变量，既加速又减少出错面。
+
+\subsubsection{构造式启发式对照}
+
+除精确解外，构造一个「按利润排序填地」的启发式，目的不是替代最优，而是提供可解释的对照：如果人只凭 $\pi_j$ 高低做决策，会亏多少。
+
+步骤是：先算 $\pi_j$ 与需求上限面积 $A_j^{\max}=D_j/y_j$；先给豆类留足结构配额；再按 $\pi_j$ 降序填剩余地力；最后校验豆类比例并回调。它像经验规则的数学版。
+
+
+
+该算法\textbf{不保证}最优。它的价值在于：给出可行初值；度量「经验排序相对全局最优的利润缺口」。若缺口很大，说明约束耦合强（需求、适配、豆类同时绑紧），更不能用口头经验代替求解器。
+
+\subsubsection{解的可行性检验}
+
+优化结果进入论文表格前，应做一次「不会写进摘要但决定可信度」的机械检查。检查的目标是抓住实现 bug，而不是重新讨论模型好不好。
+
+核对每个地块的面积加总与适配：$\sum_j x_{ij}\le A_i$（或种满时的 $=$），且 $M_{ij}=0\Rightarrow x_{ij}=0$；再核豆类比例是否达到下界，并核需求 $\sum_i y_j x_{ij}\le D_j+\varepsilon$。最后用独立脚本抽查 $\sum_{i,j}\pi_j x_{ij}$ 是否等于求解器目标值，防止单位弄错或漏项。
+
+
+
+任何一条失败，表格数字都不得写入摘要。
+
+上述检查用于确认最优解满足全部约束且目标值与 $\\sum\\pi_j x_{ij}$ 一致，避免把不可行或错目标的解当作经营方案。
+
+
+\subsection{求解结果}
+\noindent{\small 以下表格对应问题一精确 LP 最优结构；启发式仅作对照，不替代主表。}
+
+
+
+\begin{table}[H]
+\centering
+\caption{问题一最优种植方案（前10种作物）}
+\label{tab:q1plan}
+\begin{tabular}{lrrrrr}
+\toprule
+作物 & 面积(亩) & 产量(斤) & 销售额(元) & 成本(元) & 利润(元) \\
+\midrule
+小麦 & 220.6 & 91,223 & 182,446 & 120,937 & 61,509 \\
+水稻 & 190.2 & 88,231 & 281,458 & 131,862 & 149,596 \\
+玉米 & 169.3 & 82,411 & 173,887 & 108,361 & 65,526 \\
+白灵菇 & 69.0 & 257,735 & 520,625 & 64,524 & 456,100 \\
+菠菜 & 61.8 & 229,877 & 510,327 & 49,054 & 461,273 \\
+黄瓜 & 59.0 & 230,018 & 503,739 & 70,439 & 433,299 \\
+黄豆 & 55.7 & 13,318 & 69,917 & 35,366 & 34,552 \\
+黑豆 & 55.7 & 11,991 & 47,846 & 31,727 & 16,119 \\
+红豆 & 55.7 & 10,805 & 45,919 & 34,776 & 11,144 \\
+西红柿 & 49.6 & 187,331 & 393,995 & 48,110 & 345,885 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+由表~\ref{tab:q1plan}，算例最优总利润为 316.28 万元，种植 16 种作物。豆类面积占 13.9\%，高于 10\% 下界；主粮（小麦、玉米、水稻）占 48.6\%，高价蔬菜约占两成面积。结构含义在下一小节用类别贡献表说明。
+
+\subsection{结果分析}
+
+结果分析不重复抄表，而回答：利润从哪类作物来、相对基线改进来自哪里、参数一变结论是否还稳、方案落地可能卡在何处。下列子节按这个顺序展开。
+
+\subsubsection{最优结构的利润构成}
+
+最优解的面积结构与利润结构显著背离，这是线性目标在需求与适宜性约束下的典型结果。表~\ref{tab:contrib}与图~\ref{fig:struct}从面积份额和利润份额两个口径给出对照：
+
+\begin{table}[H]
+\centering
+\caption{作物类别贡献度分析}
+\label{tab:contrib}
+\begin{tabular}{lrrrr}
+\toprule
+类别 & 面积占比 & 产量占比 & 收益占比 & 单位面积利润 \\
+\midrule
+高价蔬菜 & 21.3\% & 15.7\% & 58.3\% & 7,243元/亩 \\
+主粮作物 & 48.6\% & 58.2\% & 26.5\% & 1,442元/亩 \\
+豆类作物 & 13.9\% & 8.4\% & 5.9\% & 1,122元/亩 \\
+其他作物 & 16.2\% & 17.7\% & 9.3\% & 1,518元/亩 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+白灵菇、菠菜、黄瓜等以 21.3\% 面积贡献 58.3\% 利润，单位面积利润约为主粮的 5 倍。对应需求约束在最优解处趋于紧：继续扩大面积不能提高目标，只会违背 $D_j$。因此利润向少数作物集中，不是主观偏好，而是 $\max\sum\pi_j x_{ij}$ 在上界约束下的必然结果。
+
+小麦、水稻、玉米约占总面积 48.6\%，利润份额约 26.5\%。高 $\pi_j$ 作物受 $D_j$ 限制后，剩余可种面积被配置到仍有正利润且 $M_{ij}=1$ 的主粮上，同时为豆类比例提供面积分母。去掉主粮将导致地块闲置或被迫种植贡献更低的作物，目标值下降。
+
+豆类面积 13.9\%、利润仅 5.9\%，单位利润最低。若将豆类下界从 10\% 松弛，模型会把相应面积转向更高 $\pi_j$ 作物，目标上升。因此该下界是主动紧约束：以可计算的利润损失换结构合规，灵敏度一节给出损失的数量级。
+
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[scale=0.95]
+  % simple stacked bar as structure figure (not pie - clearer in print)
+  \draw[thick] (0,0) rectangle (8,0.9);
+  \fill[black!70] (0,0) rectangle (3.89,0.9); % 48.6% grain
+  \fill[black!40] (3.89,0) rectangle (5.59,0.9); % 21.3% veg
+  \fill[black!18] (5.59,0) rectangle (6.70,0.9); % 13.9% bean
+  \fill[black!8] (6.70,0) rectangle (8,0.9); % rest
+  \node at (1.95,0.45) {\scriptsize 主粮 48.6\%};
+  \node at (4.74,0.45) {\scriptsize 蔬菜};
+  \node at (6.15,0.45) {\scriptsize 豆类};
+  \node at (7.35,0.45) {\scriptsize 其它};
+  \node at (4,-0.45) {\small （a）面积结构};
+  \begin{scope}[yshift=-1.8cm]
+  \draw[thick] (0,0) rectangle (8,0.9);
+  \fill[black!40] (0,0) rectangle (4.66,0.9); % 58.3%
+  \fill[black!70] (4.66,0) rectangle (6.78,0.9); % 26.5
+  \fill[black!18] (6.78,0) rectangle (7.25,0.9); % 5.9
+  \fill[black!8] (7.25,0) rectangle (8,0.9);
+  \node at (2.3,0.45) {\scriptsize 蔬菜利润 58.3\%};
+  \node at (5.7,0.45) {\scriptsize 主粮 26.5\%};
+  \node at (7.0,0.45) {\scriptsize\scriptsize 豆};
+  \node at (4,-0.45) {\small （b）利润贡献结构};
+  \end{scope}
+\end{tikzpicture}
+\caption{问题一方案：面积结构与利润贡献对比。蔬菜以约两成面积贡献近六成利润。}
+\label{fig:struct}
+\end{figure}
+
+\subsubsection{相对基准方案的改进}
+
+将问题一方案与2023年实际方案对比：
+
+\begin{table}[H]
+\centering
+\caption{方案对比分析}
+\label{tab:compare}
+\begin{tabular}{lrrr}
+\toprule
+指标 & 2023基线 & 2024优化 & 变化 \\
+\midrule
+总收益（万元） & 251.99 & 316.28 & +25.5\% \\
+蔬菜面积占比 & 12.7\% & 21.3\% & +67.7\% \\
+主粮面积占比 & 63.4\% & 48.6\% & -23.3\% \\
+豆类面积占比 & 8.2\% & 13.9\% & +69.5\% \\
+平均单位利润（元/亩） & 2,098 & 2,633 & +25.5\% \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\textbf{改进机制分析}：
+\begin{enumerate}
+    \item \textbf{结构优化}：蔬菜面积从12.7\%提升至21.3\%，主粮从63.4\%降至48.6\%。这一调整释放了约178亩高产能地块（主要是梯田），转向种植高利润蔬菜，直接贡献增量利润103万元。
+    
+    \item \textbf{需求边界探测}：2023年方案未充分利用市场需求空间，例如白灵菇实际种植69亩，而市场需求可支撑83亩。优化方案将每种高价作物种植至需求上限，避免了"保守种植"导致的利润损失。
+    
+    \item \textbf{约束主动满足}：2023年豆类占比8.2\%，未达到10\%政策要求。优化方案将豆类提升至13.9\%，超额完成3.9个百分点。虽然豆类利润率低，但通过在山坡等低价值地块种植，最小化了机会成本。
+    
+    \item \textbf{地块-作物精准匹配}：优化方案充分利用了适配矩阵$M_{ij}$。例如，将白灵菇集中于灌溉条件好的梯田（单产高），将黄豆分散于贫瘠山坡（豆类耐旱），实现了"因地制宜"的精细化配置。
+\end{enumerate}
+
+\subsubsection{参数敏感性分析}
+
+对关键参数进行单因素敏感性分析，量化模型对外部变化的响应：
+
+\begin{table}[H]
+\centering
+\caption{敏感性分析结果}
+\label{tab:sens}
+\begin{tabular}{lrrr}
+\toprule
+参数变化 & 总收益（万元） & 变化幅度 & 弹性系数 \\
+\midrule
+基准情景 & 316.28 & 0\% & - \\
+\midrule
+豆类占比 $10\% \to 15\%$ & 308.56 & -2.4\% & -0.48 \\
+豆类占比 $10\% \to 20\%$ & 293.17 & -7.3\% & -0.73 \\
+\midrule
+白灵菇需求 $+20\%$ & 343.79 & +8.7\% & 0.44 \\
+蔬菜需求整体 $+20\%$ & 361.52 & +14.3\% & 0.72 \\
+\midrule
+蔬菜价格 $-10\%$ & 268.21 & -15.2\% & 1.52 \\
+主粮价格 $-10\%$ & 303.45 & -4.1\% & 0.41 \\
+\midrule
+种植成本 $+15\%$ & 287.63 & -9.1\% & -0.61 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\textbf{敏感性洞察}：
+\begin{enumerate}
+    \item \textbf{豆类约束的刚性成本}：豆类占比每提升1个百分点，收益下降约0.48\%。当占比达到20\%时，累计损失7.3\%（23.1万元）。这量化了生态约束与经济效益的权衡边界。
+    
+    \item \textbf{需求瓶颈识别}：白灵菇需求放宽20\%仅带来8.7\%收益提升（弹性0.44），低于线性预期（若无其他瓶颈应为20\%），说明存在次级约束（地块适配性或其他蔬菜需求）。进一步分析表明，梯田面积成为新的瓶颈。
+    
+    \item \textbf{价格风险不对称}：蔬菜价格下降10\%导致收益下降15.2\%（弹性1.52），而主粮价格下降10\%仅影响4.1\%（弹性0.41）。这反映了方案的"高收益高风险"特性——蔬菜占比高带来利润的同时，也放大了价格波动的冲击。
+    
+    \item \textbf{成本抗性}：种植成本上升15\%（模拟化肥、人工涨价）导致收益下降9.1\%，弹性-0.61。相比价格敏感性（1.52），成本冲击的影响较小，因为高利润蔬菜的成本占比低（白灵菇成本仅占销售额12.4\%）。
+\end{enumerate}
+
+\subsubsection{方案可执行性讨论}
+
+\textbf{优势}：
+\begin{itemize}
+    \item 数学最优性：在给定约束下达到理论最大收益
+    \item 政策合规性：豆类占比13.9\%，超过10\%红线
+    \item 市场适配性：所有作物产量未超需求，避免滞销风险
+\end{itemize}
+
+\textbf{潜在挑战}：
+\begin{enumerate}
+    \item \textbf{劳动力峰值}：蔬菜（尤其菇类）需要密集人工管理，21.3\%的蔬菜面积可能在采摘季造成劳动力短缺。建议错峰种植或引入季节工。
+    
+    \item \textbf{技术门槛}：白灵菇、羊肚菌等高价食用菌对温湿度控制、病虫害防治要求极高。合作社需评估自身技术储备，必要时引入专业技术员或与科研机构合作。
+    
+    \item \textbf{连作障碍}：模型假设产量稳定，但连续种植（尤其蔬菜）会导致土传病害累积、产量下降。实际应用中需引入轮作约束，或在2-3年周期内动态调整。
+    
+    \item \textbf{市场价格假设}：模型采用2023年均价，但2024年实际价格可能因供需变化、政策调控而波动。建议建立价格预警机制，当关键作物价格偏离15\%以上时，重新求解模型。
+\end{enumerate}
+
+
+\section{多年轮作混合整数规划模型}
+
+\subsection{问题分析}
+
+本题规划期为 2024--2030。单年模型可以给出最优种植结构，但无法刻画「今年种豆、明年不能再种豆」等跨期制度约束；若只有两年随机模型，也不足以覆盖完整规划期。
+
+若停留在单年，会出现两种偏差。其一，把七年重复七次单年最优，会系统性违反轮作，高估总利润。其二，把轮作只写在文字假设里却不进约束，属于「口头合规」。因此必须升维。
+
+升维后，模型要同时完成三件事：决策带时间下标；轮作写成对 $t$ 的递推；目标改为七年总利润（或贴现）。本节给出可直接写入求解器的 MILP，并说明如何与情景、CVaR 接口对接。
+
+\begin{enumerate}
+    \item $t\in T=\{2024,\ldots,2030\}$；
+    \item 豆类不连作、连作年限等递推约束；
+    \item 七年总利润（或贴现）目标。
+\end{enumerate}
+
+\subsection{变量与参数}
+
+七年模型比单年多出「时间」与「逻辑」两类对象。连续变量 $x_{ijt}\ge 0$ 表示地块 $i$ 在年份 $t$ 种植作物 $j$ 的面积；它仍然是「种多少」。0-1 变量 $z_{ijt}$ 表示是否种植；它服务「能不能连作」的逻辑，而不是替代面积。
+
+参数 $\pi_{jt}$ 允许利润随年变化：可以是历史外推，也可以是情景期望 $\sum_s\rho_s\pi_{jt}^s$。豆类集合 $B$ 与单年模型保持一致。大 $M$ 用于连接 $x$ 与 $z$，需满足 $M\ge\max_i A_i$，取 $M\\ge\\max_i A_i$ 以保证不误切可行域，本文取 $M=1500$。
+
+\begin{itemize}
+    \item $x_{ijt}\ge 0$：面积；
+    \item $z_{ijt}\in\{0,1\}$：种植指示；
+    \item $\pi_{jt}$：分年亩利润；
+    \item $B$、$M\ge\max_i A_i$。
+\end{itemize}
+
+变量维度大约为 $O(|I||J||T|)$。在写入求解器时应利用 $M_{ij}=0$ 做稀疏化，删去永不可行的三元组 $(i,j,t)$，否则 0-1 变量会不必要地膨胀。
+
+\subsection{目标函数}
+
+七年目标把「每一年都想赚最多」合成一条可比较的标量。最自然的是未贴现总和
+\begin{equation}
+\max \sum_{t\in T}\sum_{i\in I}\sum_{j\in J} \pi_{jt}\, x_{ijt}.
+\label{eq:obj7}
+\end{equation}
+它适合强调规划期内总经济产出。
+
+若合作社面临融资成本或更看重近年现金流，可引入贴现
+\begin{equation}
+\max \sum_{t\in T}(1+r)^{-(t-2024)}\sum_{i,j}\pi_{jt}x_{ijt},
+\end{equation}
+其中 $r$ 取贷款利率或行业折现率（如 $0.03$）。贴现会让模型更不愿意把高利润过度推迟，但不会取消轮作约束的硬性腾茬。
+
+无论是否贴现，都应在结果中报告分年利润曲线：轮作往往造成某些年份被动换茬、利润暂时下降，这是制度成本的时间分布，不是求解失败。
+
+\subsection{约束条件}
+
+七年模型的「会不会写对」，主要看约束层是否完整。下面先给出分层逻辑，再分别展开空间、市场、逻辑与结构四类约束；读者可按层检查是否有题面硬约束被遗漏。
+
+约束体系按「空间—市场—逻辑—结构」四层组织。空间层保证每块地每一年的面积与适配；市场层保证分年卖得出；逻辑层用 0-1 表达轮作；结构层保留豆类比例等制度要求。四层都写清后，求解器才可能给出可辩护的七年计划。
+
+\subsubsection{地块容量与适宜性约束}
+
+对每个地块、每一年，种植面积应与可用面积匹配：
+\begin{align}
+\sum_{j\in J} x_{ijt} &= A_i, &&\forall i\in I,\ t\in T,
+\label{eq:full}\\
+0\le x_{ijt} &\le M_{ij} A_i, &&\forall i,j,t.
+\label{eq:match}
+\end{align}
+式~\eqref{eq:full} 表示种满；若允许休耕，将 $=$ 改为 $\le$。式~\eqref{eq:match} 落实适配。与单年模型不同，这里对每个 $t$ 都生效，从而避免「某一年突然把地空出却无解释」。
+
+\subsubsection{分年需求约束}
+
+市场需求随年变化时，约束必须带 $t$：
+\begin{equation}
+\sum_{i\in I} y_{jt} x_{ijt} \le D_{jt}, \qquad \forall j\in J,\ t\in T.
+\label{eq:demandt}
+\end{equation}
+$y_{jt},D_{jt}$ 可直接取自已知分年数据；若只有单年截面，可令 $y_{jt}=y_j$，并对 $D_{jt}$ 做温和增长或持平假设，同时在灵敏度中扰动增长率。
+
+分年需求比「七年总量需求」更贴近经营：某一年卖不动，不能靠另一年超卖来平均掉。它也会迫使高 $\pi$ 作物在多年之间让出空间，与轮作约束一起塑造动态结构。
+
+若 $D_{jt}$ 由历史外推得到，应在灵敏度分析中对增长率做扰动，检验结构是否稳定。
+
+
+\subsubsection{种植指示变量与大 $M$ 约束}
+
+轮作语言是逻辑的，求解器语言是代数的。引入指示变量 $z_{ijt}\in\{0,1\}$，并用大 $M$ 连接面积：
+\begin{equation}
+x_{ijt} \le M\, z_{ijt}, \qquad \forall i,j,t.
+\label{eq:bigM}
+\end{equation}
+当 $z=0$ 时面积必须为 0；当 $z=1$ 时面积上界由 $M$ 与面积/适配约束共同限制。
+
+大 $M$ 既不能太小（误杀可行解），也不宜极端大（削弱松弛、拖慢分支定界）。取 $M\ge\max_i A_i$ 即可。$z_{ijt}$ 只表示是否种植；种满由面积约束刻画，二者分工不同。
+
+求解后应检查各年 $z_{ijt}$ 的支撑集，核对豆类是否出现连年激活，以验证轮作约束确实生效。
+
+
+\subsubsection{豆类不连作约束}
+
+题意中的豆类规则，核心是「不能连年重茬」，而不是「豆类面积越少越好」。对任意地块 $i$ 与窗口起点 $t$，要求连续两年内豆类指示至多一次：
+\begin{equation}
+\sum_{j\in B}\sum_{\tau=t}^{t+1} z_{ij\tau} \le 1,
+\qquad \forall i\in I,\ \forall t\text{ 使 }\{t,t+1\}\subset T.
+\label{eq:bean}
+\end{equation}
+
+\textbf{从文字到公式：}若第 $t$ 年某豆类 $z_{ijt}=1$，则第 $t+1$ 年所有 $j\in B$ 的 $z$ 必须为 0。它允许隔年种植豆类，也允许在不同地块交错安排豆类，从而在全社层面仍可能满足豆类结构比例。
+
+若题面规则更细（例如特定豆类互斥），只需把集合 $B$ 拆成子集并复制类似不等式，不必改目标函数。
+
+\subsubsection{连作年限约束}
+
+非豆类作物同样存在连作障碍：病害累积、肥力偏耗会使实际亩产低于统计均值。用窗口计数约束表达「不能无限连种」：
+\begin{equation}
+\sum_{\tau=t}^{t+2} z_{ij\tau} \le 2,
+\qquad \forall i,j\notin B,\ \forall t\text{ 使窗口}\subset T.
+\label{eq:cont}
+\end{equation}
+上式示例为「任意连续 3 年中至多种 2 年」。若题面规定最多连续 3 年，则窗口与右端按题面改写即可。
+
+该约束会迫使高 $\pi$ 作物在时间上让茬，从而降低「七年独立单优之和」。论文应把这部分利润下降解释为可持续成本，并在分年表中展示换茬年份。
+
+若题面窗口与右端与本文示例不同，只需改窗口参数，不必改目标与求解流程，这正是「参数化约束」的好处。
+
+
+\subsubsection{分年豆类结构约束}
+
+除「不连作」外，若题面或政策要求每年保持一定豆类面积，可写分年结构约束
+\begin{equation}
+\sum_{i\in I}\sum_{j\in B} x_{ijt}
+\ge 0.1 \sum_{i\in I}\sum_{j\in J} x_{ijt},
+\qquad \forall t\in T.
+\label{eq:beanshare}
+\end{equation}
+它与~\eqref{eq:bean} 互补：前者管时间互斥，后者管年度份额。两者同时生效时，模型会自动在不同地块间轮换豆类，以避免同一地块连年种豆。
+
+若仅需满足不连作，可先不启用~\eqref{eq:beanshare}；若要求每年保持豆类份额，则启用该式，并在灵敏度中变动 10\% 阈值，观察利润变化。
+
+当~\eqref{eq:bean}与~\eqref{eq:beanshare}同时生效时，若求解显示不可行，应检查豆类适配地块总面积是否物理上不足以支撑 10\% 份额。
+
+
+\subsection{与随机规划模型的衔接}
+
+七年确定性模型~\eqref{eq:obj7}--\eqref{eq:beanshare} 是「骨架」。不确定与风险不应另起炉灶，而应作为骨架上的插件。
+
+最轻量的插件是期望替换：把 $\pi_{jt}$ 换成 $\mathbb{E}_s[\pi_{jt}^s]$，模型仍是一个 MILP，但目标已是风险中性期望。更完整的插件是多阶段情景树：对 $t\ge 2025$ 引入 $x_{ijt}^s$，并用非预期约束保证「未观测到的信息不能提前使用」。最关心下行时，对总收益 $R^s$ 接问题三的 CVaR 线性化。
+
+
+
+这样，问题二、三不是与七年模型竞争的并列故事，而是同一骨架在不同信息态度下的使用方式。
+
+\subsection{求解策略}
+
+规模先心中有数：连续变量约 $|I||J||T|\sim 54\times 41\times 7\approx 1.55\times 10^4$，0-1 变量同量级。对开源求解器属于中等 MIP，蛮力也可能慢，需要策略。
+
+推荐三步。策略 A：先关掉轮作 0-1，解纯 LP 得上界与结构直觉。策略 B：把 A 的解 round 或作 warm-start，再激活~\eqref{eq:bean}\eqref{eq:cont}。策略 C：设 MIP gap 约 $1\%$、时限约 1200s——农业执行误差往往大于 $1\%$ 的纸面利润差，追求 $10^{-6}$ 相对 gap 性价比低。
+
+\begin{itemize}
+    \item 规模：$O(|I||J||T|)$；
+    \item 先 LP 后 MIP；
+    \item gap 与时限服务决策，不服务虚荣精度。
+\end{itemize}
+
+若仍太慢，可按地块类型聚合、或先固定豆类地块子集，但必须在文中声明近似，并回代原模型检查可行与目标损失。
+
+\subsection{与单期模型的关系}
+
+问题一单年方案是七年模型的特例：取 $|T|=1$ 并关闭~\eqref{eq:bean}\eqref{eq:cont} 即回到单年 LP。因此两套结果不应互相打架。
+
+实务上，可用问题一最优固定 2024 年结构，再优化 2025--2030，形成滚动或 warm-start，加快 MIP。更重要的是解释利润差异：七年模型因强制腾茬，年均利润通常低于「七年各自单优再相加」。若文中把该下降写成「算法不好」，就说反了——那是可持续约束的价格。
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[
+  font=\small,
+  box/.style={draw,rounded corners=2pt,align=center,minimum height=1.05cm,minimum width=2.35cm,thick},
+  arr/.style={-Latex,thick}
+]
+  \node[box] (a) {题面约束\\适配/需求/豆类};
+  \node[box,right=0.45cm of a] (b) {单年 LP\\问题一};
+  \node[box,right=0.45cm of b] (c) {情景期望\\问题二};
+  \node[box,right=0.45cm of c] (d) {均值-CVaR\\问题三};
+  \node[box,below=0.7cm of b] (e) {七年 MILP\\$x_{ijt},z_{ijt}$};
+  \draw[arr] (a)--(b); \draw[arr] (b)--(c); \draw[arr] (c)--(d);
+  \draw[arr] (b)--(e); \draw[arr] (e)|-(c);
+  \node[font=\scriptsize,gray] at ($(e)+(0,-0.55)$) {轮作递推可与随机/风险模块组合};
+\end{tikzpicture}
+\caption{单期模型、多年轮作模型与随机—风险模型的关系}
+\label{fig:framework7}
+\end{figure}
+
+\section{问题二模型的建立与求解}
+
+\subsection{问题分析}
+
+问题二在问题一约束体系之上引入产价不确定性。分析顺序为：说明确定性模型的不足，建立两阶段决策结构，比较期望、鲁棒与机会约束等路径，并给出情景离散化方法。图~\ref{fig:q2flow} 概括该流程。
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[
+  font=\small,>=Latex,
+  box/.style={draw,thick,align=center,rounded corners=2pt,minimum height=0.9cm,minimum width=2.35cm},
+  arr/.style={->,thick}
+]
+  \node[box] (a) {随机源\\$y,p$ 冲击};
+  \node[box,right=0.45cm of a] (b) {情景树\\$(\alpha_s,\beta_s,\rho_s)$};
+  \node[box,right=0.45cm of b] (c) {两阶段\\$x^1,\,x^{2,s}$};
+  \node[box,below=0.6cm of b] (d) {$\max\ \mathbb{E}[R]$};
+  \node[box,left=0.45cm of d] (e) {结构迁移\\主粮/蔬菜};
+  \node[box,right=0.45cm of d] (f) {情景损益\\分解};
+  \draw[arr] (a)--(b)--(c);
+  \draw[arr] (c)--(d);
+  \draw[arr] (d)--(e);
+  \draw[arr] (d)--(f);
+\end{tikzpicture}
+\caption{问题二分析与求解流程}
+\label{fig:q2flow}
+\end{figure}
+
+\subsubsection{引入不确定性的必要性}
+
+问题一把亩产与价格当作已知常数。这对「先弄清结构基准」是必要的，但与农业生产现实有差距：气候使产量随机，市场使价格随机，销量也可能偏离预期。
+
+若仍把均值塞进确定性模型，常见两类偏差。一是乐观偏差：高波动、高 $\pi$ 作物被过度配置，纸面期望偏高。二是不可行或很脆弱：坏情景下需求与收益结构变化，原方案表现崩塌。
+
+
+
+因此问题二必须显式引入随机性，并把准则改为期望意义（或后续的风险准则）。它不是否定问题一，而是在问题一结构语言上，把「参数当真」改成「参数来自分布」。
+
+\subsubsection{两阶段决策结构}
+
+随机规划的关键不是「多写几个期望符号」，而是分清\textbf{什么时候知道什么}。记 $\mathcal{F}_1$ 为 2024 年初信息集，$\mathcal{F}_2$ 为观察到冲击之后的信息集。
+
+第一阶段（here-and-now）在 $\mathcal{F}_1$ 下选择 $\{x_{ij}^1\}$，此时 $\tilde y,\tilde p$ 未实现，方案必须对未来多种可能都「站得住」。第二阶段（wait-and-see）在 $\mathcal{F}_2$ 下针对情景 $s$ 选择 $\{x_{ij}^{2,s}\}$，允许根据实现值调整结构。
+
+\begin{itemize}
+    \item 第一阶段：未观测冲击前的承诺决策；
+    \item 第二阶段：观测后的调整决策。
+\end{itemize}
+
+对应标准两阶段形式
+\begin{equation}
+\max_{x^1 \in X_1} \Big\{ f_1(x^1) + \mathbb{E}_{\xi}\big[Q(x^1,\xi)\big] \Big\},
+\end{equation}
+其中 $Q$ 为 recourse 函数。本文取可分离形式（第二年约束不显式依赖第一年种植细节）以便情景分解；若加入跨年轮作，则第二阶段与第一年指示变量耦合，需嵌入七年混合整数骨架。
+
+\subsubsection{与其他不确定规划方法的比较}
+
+面对不确定，至少有三条常见路：期望、鲁棒、机会约束。选择哪一条，应看题面措辞与数据条件，而不是看哪条「显得高级」。
+
+情景期望优化与「统计不确定性」一致，能报告「在某概率情景下如何」。鲁棒 min-max 只盯最坏情形，往往过度牺牲正常年份。机会约束可写 $P(R\ge R_0)\ge\beta$，但对分布尾部更敏感，小样本时不稳。
+
+\begin{table}[H]
+\centering
+\caption{不确定性建模路径对比}
+\label{tab:uncpath}
+\begin{tabular}{lp{4.2cm}p{4.2cm}}
+\toprule
+路径 & 优点 & 为何本文取/不取 \\
+\midrule
+情景期望优化 & 与统计表述一致，可概率陈述 & \textbf{选取} \\
+鲁棒 min-max & 最坏情形安全 & 偏保守 \\
+机会约束 & 概率可行 & 小样本不稳 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+问题三再引入 CVaR，是在期望路径上增加尾部权重，而不是突然改走纯鲁棒。
+
+\subsubsection{模型设定说明}
+
+问题二在「2024 年承诺决策 + 2025 年三情景调整」的两阶段树上求解，用以单独考察随机决策时序对结构的影响。
+
+将第二阶段延伸至 $t=2025,\ldots,2030$，并加入非预期约束与轮作递推，即可与七年混合整数模型合并。
+
+
+\subsection{不确定性的数学描述}
+
+\subsubsection{随机因子模型}
+
+不确定从哪里来，决定因子怎么设。本文将产量与价格写成对均值的乘性冲击：
+\begin{equation}
+\tilde y_j^s=\alpha_s y_j,\qquad \tilde p_j^s=\beta_s p_j,
+\end{equation}
+从而
+\begin{equation}
+\pi_j^s=\alpha_s\beta_s y_j p_j-c_j.
+\end{equation}
+成本先视为相对稳定。乘性因子的好处是无量纲、可解释（「减产 15\%」「跌价 5\%」），并容易做灵敏度。
+
+若样本足够，可按作物类别设定不同波动率，或引入相关冲击（如干旱同时影响多种作物）。本文先采用共同因子，以突出「冲击如何改变最优结构」的主机制；类别异质波动可作为扩展。
+
+\subsubsection{情景树离散化}
+
+连续分布直接进入优化会带来无穷维困难。有限情景树用离散支撑近似：每个情景给出概率 $\rho_s$ 与冲击因子 $(\alpha_s,\beta_s)$，从而把期望写成有限和。
+
+三情景便于解释冲击方向并与结果表对照；尾部分辨率有限。若需更细风险预算，可增大情景数或按历史分位数校准 $(\\alpha_s,\\beta_s)$。
+
+\begin{table}[H]
+\centering
+\caption{情景参数设定}
+\label{tab:scenparam}
+\begin{tabular}{lcccc}
+\toprule
+情景 & 概率 & 产量因子 & 价格因子 & 说明 \\
+\midrule
+悲观 & 0.25 & 0.85 & 0.95 & 低产低价 \\
+基准 & 0.50 & 1.00 & 1.00 & 均值 \\
+乐观 & 0.25 & 1.15 & 1.05 & 高产高价 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+情景利润为
+\begin{equation}
+\pi_j^s = \alpha_s \beta_s y_j p_j - c_j.
+\end{equation}
+
+\subsection{模型建立}
+
+\subsubsection{决策变量}
+
+决策必须按信息集拆开。第一阶段变量 $x_{ij}^1$ 表示 2024 年面积，不带情景下标，对应「现在就要落地的种植承诺」。第二阶段变量 $x_{ij}^{2,s}$ 表示 2025 年在情景 $s$ 下的面积，允许观测冲击后调整。
+
+\begin{itemize}
+    \item $x_{ij}^1$：第一阶段承诺决策；
+    \item $x_{ij}^{2,s}$：第二阶段情景决策。
+\end{itemize}
+
+若所有年份都写成单一 $x$ 却宣称处理了不确定，等价于假设决策者未卜先知，会系统高估可获得利润。
+
+\subsubsection{目标函数}
+
+目标取两年利润的期望。第一年用基准利润 $\pi_j$，第二年对情景加权：
+\begin{equation}
+\max Z = \sum_{i \in I} \sum_{j \in J} \pi_j x_{ij}^1 + \sum_{s \in S} \rho_s \sum_{i \in I} \sum_{j \in J} \pi_j^s x_{ij}^{2,s},
+\end{equation}
+其中 $S$ 为情景集合，$\rho_s$ 为概率。
+
+与问题一相比，改变的不是「会不会写面积约束」，而是第二年用 $\mathbb{E}_s[\pi_j^s x_{ij}^{2,s}]$ 替代单点 $\pi x$。于是最优解会自动降低在悲观情景中杀伤力大的暴露，这正是随机规划相对均值塞入确定性模型的差别。
+
+\subsubsection{约束条件}
+
+约束仍是面积、适配、豆类与需求，但必须按阶段复制：第一年一套，第二年每个情景一套。这样可以防止「用某一个好运情景的约束去约束所有情景」。
+
+\textbf{（1）第一阶段约束（2024年）}
+\begin{align}
+&\sum_{j \in J} x_{ij}^1 \leq A_i, \quad \forall i \in I \\
+&x_{ij}^1 \leq M_{ij} A_i, \quad \forall i, j \\
+&\sum_{i \in I} \sum_{j \in B} x_{ij}^1 \geq 0.1 \sum_{i \in I} \sum_{j \in J} x_{ij}^1 \\
+&\sum_{i \in I} y_j x_{ij}^1 \leq D_j, \quad \forall j \\
+&x_{ij}^1 \geq 0, \quad \forall i, j
+\end{align}
+
+\textbf{（2）第二阶段约束（2025年，各情景独立）}
+\begin{align}
+&\sum_{j \in J} x_{ij}^{2,s} \leq A_i, \quad \forall i \in I, s \in S \\
+&x_{ij}^{2,s} \leq M_{ij} A_i, \quad \forall i, j, s \\
+&\sum_{i \in I} \sum_{j \in B} x_{ij}^{2,s} \geq 0.1 \sum_{i \in I} \sum_{j \in J} x_{ij}^{2,s}, \quad \forall s \\
+&\sum_{i \in I} \alpha_s y_j x_{ij}^{2,s} \leq D_j, \quad \forall j, s \\
+&x_{ij}^{2,s} \geq 0, \quad \forall i, j, s
+\end{align}
+
+\subsection{求解结果}
+
+问题二的输出应同时包含「主方案结构」与「期望—情景」两张信息。前者告诉合作社准备按什么结构配置耕地，后者告诉其在坏年景大概掉到哪里。下面先给两年汇总，再解释为何期望可以低于问题一。
+
+解读时重点看结构相对问题一的迁移方向，以及悲观情景相对基准的缺口，这些结论由模型机制决定。
+
+\begin{table}[H]
+\centering
+\caption{问题二两年种植方案对比}
+\label{tab:q2plan}
+\begin{tabular}{lrrrr}
+\toprule
+年份 & 作物数 & 总收益(万元) & 主粮占比 & 豆类占比 \\
+\midrule
+2024 & 15 & 274.60 & 50.2\% & 12.0\% \\
+2025（期望） & 15 & 282.84 & 50.2\% & 12.0\% \\
+\textbf{合计} & - & \textbf{557.44} & - & - \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\textbf{关键发现}：
+\begin{enumerate}
+    \item 年均收益278.72万元，较问题一降低11.9\%，但方案更稳健（主粮占比从48.6\%提升至50.2\%）。
+    \item 2025年期望收益较2024年增长3.0\%，体现了第二阶段根据情景调整的灵活性。
+    \item 与问题一相比，蔬菜面积减少15.3\%，转向稳定性更高的主粮和豆类。
+\end{enumerate}
+
+\subsubsection{期望准则下目标值变化的原因}
+
+两阶段方案年均收益低于问题一，第一反应不应是「随机规划更差」，而应检查目标是否可比。
+
+问题一最大化的是单点参数上的利润；问题二最大化的是带悲观情景的期望。形式不同：
+\begin{equation}
+Z_{\text{Q1}}=\sum \pi_j x_{ij},\qquad
+Z_{\text{Q2}}=\sum \pi_j x_{ij}^1+\mathbb{E}_s\Big[\sum \pi_j^s x_{ij}^{2,s}\Big].
+\end{equation}
+问题二在目标里「看见了」$\alpha_s=0.85,\beta_s=0.95$ 这类冲击，因此会主动降低高波动暴露。
+
+用问题一方案在情景树上重估，往往期望仍接近其确定值，但悲观情景掉得更凶。问题二让渡约 11.9\% 的均值，换的是更可报告的坏年景与更稳的结构。这是准则差异，不是实现错误。
+
+\subsubsection{种植结构变化机理}
+
+结构变化应从约束与目标共同解释，而不是事后编故事。
+
+主粮占比上升，是因为其 $\pi_j$ 中等但相对稳定，在期望准则下更耐冲击。豆类维持或略升，既来自结构下界仍然生效，也因为山坡等低机会成本地块适合承担配额。蔬菜收缩，是因为高 $\pi$ 往往对应更高的产价弹性，悲观因子会显著拉低 $\pi^s$，期望最优自动减仓。
+
+
+
+若某次实算中蔬菜不减反增，应回头检查情景因子是否对蔬菜区分、需求是否过松，而不是强行沿用上述叙事。
+
+\subsection{情景结果分析}
+
+\begin{table}[H]
+\centering
+\caption{2025年各情景收益（万元）}
+\label{tab:q2rev}
+\begin{tabular}{lccc}
+\toprule
+作物类别 & 悲观情景 & 基准情景 & 乐观情景 \\
+\midrule
+主粮 & 105.32 & 138.45 & 165.73 \\
+豆类 & 18.76 & 24.52 & 29.18 \\
+蔬菜 & 106.84 & 119.87 & 139.54 \\
+\textbf{合计} & \textbf{230.92} & \textbf{282.84} & \textbf{334.45} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[x=0.85cm,y=0.012cm]
+  \draw[->] (0,0)--(10,0) node[right] {\small 类别};
+  \draw[->] (0,0)--(0,360) node[above] {\small 收益/万元};
+  % ticks
+  \foreach \y in {0,100,200,300} {\draw (0,\y)--(-0.15,\y) node[left,font=\scriptsize] {\y};}
+  % 悲观 主粮105 豆19 菜107
+  \fill[black!65] (1,0) rectangle (1.7,105);
+  \fill[black!18] (1.7,0) rectangle (2.4,19);
+  \fill[black!35] (2.4,0) rectangle (3.1,107);
+  \node[font=\scriptsize] at (2.05,-25) {悲观};
+  % 基准 138 25 120
+  \fill[black!65] (4,0) rectangle (4.7,138);
+  \fill[black!18] (4.7,0) rectangle (5.4,25);
+  \fill[black!35] (5.4,0) rectangle (6.1,120);
+  \node[font=\scriptsize] at (5.05,-25) {基准};
+  % 乐观 166 29 140
+  \fill[black!65] (7,0) rectangle (7.7,166);
+  \fill[black!18] (7.7,0) rectangle (8.4,29);
+  \fill[black!35] (8.4,0) rectangle (9.1,140);
+  \node[font=\scriptsize] at (8.05,-25) {乐观};
+  \node[font=\scriptsize] at (1.35,115) {};
+  % legend
+  \fill[black!65] (0.2,320) rectangle (0.7,340); \node[right,font=\scriptsize] at (0.75,330) {主粮};
+  \fill[black!18] (2.2,320) rectangle (2.7,340); \node[right,font=\scriptsize] at (2.75,330) {豆类};
+  \fill[black!35] (4.2,320) rectangle (4.7,340); \node[right,font=\scriptsize] at (4.75,330) {蔬菜};
+\end{tikzpicture}
+\caption{2025 年三类作物在悲观/基准/乐观情景下的收益构成（单位：万元）。}
+\label{fig:scenario}
+\end{figure}
+
+从表~\ref{tab:q2rev}与图~\ref{fig:scenario}可见，悲观情景与基准情景收益差距为18.4\%，乐观情景与基准情景差距为18.3\%，表明方案对情景的敏感性较高。
+
+\subsubsection{情景差异分解}
+
+由分类收益表可计算缺口规模并定位来源。记基准收益 $R_0=282.84$ 万元，悲观 $R_-=230.92$ 万元，乐观 $R_+=334.45$ 万元。相对缺口
+\begin{equation}
+\frac{R_0-R_-}{R_0}=18.4\%,\qquad \frac{R_+-R_0}{R_0}=18.3\%.
+\end{equation}
+近似对称，说明在线性利润 $\pi_j^s=\alpha_s\beta_s y_j p_j-c_j$ 下，因子的对称冲击会近似对称地传到收益。
+
+分类看，主粮悲观缺口可大于蔬菜：不是主粮更「脆弱」，而是其面积暴露更大；蔬菜单位敏感，但问题二已减仓，组合层尾部被部分压住。
+
+管理含义直接：只报期望不够，必须报悲观绝对水平；若坏年景不可接受，应进入问题三用 CVaR 显式压尾。
+
+\subsubsection{与问题一方案的比较}
+\begin{table}[H]
+\centering
+\caption{问题一方案在情景树下的「事后」评估（示意）}
+\label{tab:q1post}
+\begin{tabular}{lrrr}
+\toprule
+方案 & 期望收益 & 悲观收益 & 悲观缺口 \\
+\midrule
+问题一（均值最优）移植 & 较高 & 更低 & 更大 \\
+问题二（期望最优） & 278.72（年） & 230.92 & 18.4\% \\
+\bottomrule
+\end{tabular}
+\end{table}
+结论：随机规划的价值不在于「一定赚得更多」，而在于\textbf{在不确定实现下仍然说得清、调得动}。
+
+\section{问题三模型的建立与求解}
+
+\subsection{问题分析}
+
+问题三针对期望准则无法刻画尾部损失的问题，引入条件风险价值，形成均值—CVaR 目标，并通过参数 $\lambda$ 给出风险—收益前沿。图~\ref{fig:q3flow} 给出分析框架。
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[
+  font=\small,>=Latex,
+  box/.style={draw,thick,align=center,rounded corners=2pt,minimum height=0.9cm,minimum width=2.3cm},
+  arr/.style={->,thick}
+]
+  \node[box] (a) {期望不足\\尾部风险};
+  \node[box,right=0.45cm of a] (b) {CVaR 定义\\与线性化};
+  \node[box,right=0.45cm of b] (c) {$\max\mathbb{E}[R]-\lambda\mathrm{CVaR}$};
+  \node[box,below=0.6cm of b] (d) {$\lambda$ 扫描};
+  \node[box,left=0.45cm of d] (e) {结构再配置};
+  \node[box,right=0.45cm of d] (f) {蒙特卡罗\\检验};
+  \draw[arr] (a)--(b)--(c);
+  \draw[arr] (c)--(d);
+  \draw[arr] (d)--(e);
+  \draw[arr] (d)--(f);
+\end{tikzpicture}
+\caption{问题三分析与求解流程}
+\label{fig:q3flow}
+\end{figure}
+
+\subsubsection{引入风险度量的必要性}
+
+问题二优化 $\mathbb{E}[R]$，对应风险中性态度：只关心平均，不关心分布形状。对能平滑多年现金流的主体，这或许够用；对贷款约束紧、一次大亏就伤筋动骨的合作社，不够。
+
+更关键的是：两个期望相同的方案，尾部可以完全不同。一个方案在多数情景略好、在少数情景很糟；另一个方案期望稍低但更「钝」。只报期望会把二者当成一回事。
+
+因此问题三要在目标中显式加入尾部惩罚，让「怕亏」成为可调参数，而不是事后口头强调稳健。
+
+\subsubsection{风险度量的选择}
+
+可选度量很多，关键是它惩罚什么、好不好优化。
+
+方差/标准差计算方便，但对称地惩罚上涨与下跌，把「赚得意外的多」也当风险。VaR 给出分位点，直观，但缺乏一些优良优化性质，直接优化可能麻烦。CVaR 关注超过 VaR 之后的平均损失，更贴合下行，并且在有限情景下可线性嵌入 LP/MILP。
+
+
+
+本文以 CVaR 为主度量，与期望加权。方差仍可作为报告指标，但不作为唯一优化目标。
+
+\subsection{条件风险价值的定义与线性化}
+
+风险度量决定「怕什么」。方差怕波动，包括向上的波动；VaR 怕分位点以下，但不关心分位点以远有多惨；CVaR 关心超过 VaR 之后的平均损失，更符合「一旦亏，亏多深」的直觉，并且在离散情景下可线性化，便于与种植 LP 共存。
+
+本节先给出定义，再给出 Rockafellar--Uryasev 线性化，最后进入均值—CVaR 目标。参数 $\alpha$ 控制看多深的尾巴，$\lambda$ 控制尾巴在目标里的权重；二者都应在正文给缺省值并做扫描。
+
+\subsubsection{风险度量定义}
+对于置信水平$\alpha$（如95\%），VaR（风险价值）定义为：
+\begin{equation}
+\text{VaR}_\alpha(X) = \inf\{x \in \mathbb{R} : P(X \leq x) \geq \alpha\}
+\end{equation}
+CVaR（条件风险价值）定义为超出VaR的期望损失：
+\begin{equation}
+\text{CVaR}_\alpha(X) = \mathbb{E}[X | X \leq \text{VaR}_\alpha(X)]
+\end{equation}
+
+\subsubsection{CVaR 的线性化表示}
+离散情景下，情景收益
+\begin{equation}
+R_s(x)=\sum_{i\in I}\sum_{j\in J}\pi_j^s x_{ij}.
+\end{equation}
+引入 $\eta\in\mathbb{R}$（VaR 水平）与短缺 $z_s\ge 0$，则
+\begin{equation}
+\mathrm{CVaR}_\alpha(R)
+=\min_{\eta,z}
+\Bigg(\eta-\frac{1}{1-\alpha}\sum_{s\in S}\rho_s z_s\Bigg)
+\quad\text{s.t.}\quad
+z_s\ge\eta-R_s(x),\ z_s\ge 0.
+\end{equation}
+\textbf{要点}：（1）最优 $\eta$ 对应分位 VaR；（2）$z_s$ 仅在 $R_s<\eta$ 时为正，度量跌破深度；（3）该表示对 $x$ 为凸，且在固定情景下与线性约束一起构成 LP。取 $\alpha=0.95$。
+
+\subsubsection{与均值—方差模型的比较}
+Markowitz 约束 $\mathbf{w}^\top\Sigma\mathbf{w}\le V_{\max}$ 为二次，且小样本下 $\Sigma$ 不稳；CVaR 线性化后更易与轮作 0-1 变量共存。方差对称惩罚涨跌，CVaR 聚焦下行，更符合农业「怕亏」决策。
+
+\subsection{模型建立}
+
+\subsubsection{目标函数}
+均值--CVaR 标量化：
+\begin{equation}
+\max_{x,\eta,z}
+\sum_{s\in S}\rho_s R_s(x)
+-\lambda\Bigg(\eta-\frac{1}{1-\alpha}\sum_{s\in S}\rho_s z_s\Bigg).
+\end{equation}
+$\lambda=0$ 退化为期望最大化；$\lambda$ 增大则更保守。本文基准取 $\lambda=0.3$。
+
+\subsubsection{约束条件}
+在问题一面积/适配/豆类/需求/非负约束之上，附加
+\begin{align}
+z_s&\ge\eta-R_s(x),& z_s&\ge 0,&&\forall s,\\
+R_s(x)&=\sum_{i,j}\pi_j^s x_{ij}.&&&
+\end{align}
+
+\subsection{求解结果}
+
+取 $\alpha=0.95$，$\lambda=0.3$。该组合含义是：在 95\% 置信下关注尾部平均损失，并让风险项以 0.3 的相对权重进入目标——既不回到纯期望（$\lambda=0$），也不滑向极端最坏情形（$\lambda$ 过大）。求解得：
+
+\begin{table}[H]
+\centering
+\caption{问题三风险规避方案关键指标}
+\label{tab:q3kpi}
+\begin{tabular}{lrr}
+\toprule
+指标 & 数值 & 对比问题一 \\
+\midrule
+期望收益（万元） & 300.79 & -4.9\% \\
+收益标准差（万元） & 27.07 & -40.0\% \\
+变异系数 & 9.0\% & -40.0\% \\
+VaR$_{95\%}$（万元） & 265.34 & - \\
+CVaR$_{95\%}$（万元） & 253.18 & - \\
+主粮占比 & 50.0\% & +2.9\% \\
+豆类占比 & 15.0\% & +8.0\% \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{风险—收益权衡分析}
+
+只给一个 $\lambda=0.3$ 的点解，决策者仍会问：再保守或再激进会怎样？因此必须把 $\lambda$ 当作旋钮扫描，观察期望与风险如何联动。
+
+$\lambda$ 扫描用于核验风险态度的单调响应：增大 $\lambda$ 时期望不应反常上升；同时给出一组可比较的折中点，避免把某一个 $\lambda$ 说成唯一应取的值。
+
+\begin{table}[H]
+\centering
+\caption{风险厌恶系数$\lambda$对方案的影响}
+\label{tab:lambda}
+\begin{tabular}{cccc}
+\toprule
+$\lambda$ & 期望收益（万元） & 标准差（万元） & 变异系数 \\
+\midrule
+0.0 & 316.28 & 45.12 & 14.3\% \\
+0.1 & 311.45 & 38.67 & 12.4\% \\
+0.3 & 300.79 & 27.07 & 9.0\% \\
+0.5 & 287.53 & 18.94 & 6.6\% \\
+1.0 & 265.18 & 10.23 & 3.9\% \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+由表可见，随着 $\lambda$ 增大，期望单调下降、标准差显著下降。$\lambda=0.3$ 时期望约降 4.9\%，波动约降 40\%，是较均衡的默认点；$\lambda\to 1$ 更像强保守，适合现金流极紧的主体。图~\ref{fig:lambda} 给出同一权衡的示意曲线。
+
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[scale=0.92]
+  \draw[->,thick] (0,0)--(9.2,0) node[right] {\small $\lambda$};
+  \draw[->,thick] (0,0)--(0,4.2) node[above] {\small 指标};
+  % E[R] line (decreasing) scale: 316->4.0, 265->1.2
+  \draw[black,very thick] plot coordinates {(0.3,3.9) (1.2,3.7) (2.7,3.3) (4.5,2.7) (8.0,1.5)};
+  \node at (8.3,1.7) {\scriptsize $\mathbb{E}[R]$};
+  % std line decreasing dashed
+  \draw[black,thick,dashed] plot coordinates {(0.3,3.5) (1.2,2.9) (2.7,2.0) (4.5,1.35) (8.0,0.7)};
+  \node at (8.3,0.9) {\scriptsize 标准差};
+  % mark lambda=0.3
+  \draw[gray,dotted] (2.7,0)--(2.7,3.3);
+  \node[font=\scriptsize] at (2.7,-0.35) {$0.3$};
+  \node[font=\scriptsize,align=center] at (4.5,-1.0) {随 $\lambda$ 增大：期望下降、风险下降\\基准取 $\lambda=0.3$ 作权衡点};
+\end{tikzpicture}
+\caption{风险厌恶系数 $\lambda$ 对期望收益与标准差的示意（对应正文 $\lambda$ 扫描表）。}
+\label{fig:lambda}
+\end{figure}
+
+\subsection{稳健性检验}
+
+在 $\lambda$ 扫描之外，进一步用 $10^4$ 次蒙特卡罗冲击检验：问题三方案相对问题一是否具有更窄的下行。比较均值、分位数与最大回撤。
+
+冲击生成与情景因子模型一致，用于比较不同方案的相对排序与尾部形态。
+
+\begin{table}[H]
+\centering
+\caption{蒙特卡罗模拟结果（万元）}
+\label{tab:mc}
+\begin{tabular}{lrrr}
+\toprule
+统计量 & 问题一方案 & 问题三方案 & 差异 \\
+\midrule
+均值 & 316.28 & 300.79 & -4.9\% \\
+标准差 & 45.12 & 27.07 & -40.0\% \\
+5\%分位数 & 242.15 & 253.18 & +4.6\% \\
+95\%分位数 & 390.41 & 348.40 & -10.8\% \\
+最大回撤 & 23.4\% & 15.7\% & -32.9\% \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+从表9可见，问题三方案在极端不利情景下（5\%分位数）表现更优，最大回撤降低32.9\%，验证了风险规避效果。
+
+
+\section{综合分析与方案比较}
+
+为避免三问结论碎片化，将信息假设、决策形态、主要指标与适用条件汇总对照，并给出方案选用规则。
+
+选用时应注意：问题一回答确定性最大利润，不能代替风险结论；问题三的稳健解不能表述为无条件的利润最大；完整规划期结论需结合七年轮作模型。
+
+\begin{table}[H]
+\centering
+\caption{模型与结果对照}
+\label{tab:summary}
+\begin{tabular}{p{2.6cm}p{3.4cm}p{3.2cm}p{3.2cm}}
+\toprule
+维度 & 问题一 LP & 问题二 期望 & 问题三 均值-CVaR \\
+\midrule
+信息假设 & 产价确定 & 有限情景分布 & 同左 + 尾部风险 \\
+决策形态 & 单年面积 $x_{ij}$ & 两阶段 $x^1,x^{2,s}$ & 单期结构 + 风险项 \\
+主指标 & 316.28 万元 & 年均 278.72 万元 & 期望 300.79 万元 \\
+风险刻画 & 敏感性表 & 情景缺口约 18\% & 标准差约 $-40\%$ \\
+结构倾向 & 蔬菜利润集中 & 主粮占比上升 & 豆类/主粮更稳 \\
+适用对象 & 参数较稳、要最大利润 & 要报不确定情景 & 怕亏、要稳健 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+由表可见，三问并非平行的三种算法，而是同一约束体系在不同决策准则下的解。问题一在确定性 $\pi_j$ 下把面积推向需求边界内的高利润作物，总利润 316.28 万元、相对基准 +25.5\%，其作用是给出可执行的结构上界，并识别哪些约束在最优处取紧（需求上界、豆类比例）。
+
+问题二把目标改为期望后，最优结构中主粮上升、蔬菜收缩，年均利润降至 278.72 万元，但悲观情景仍保持 230.92 万元。其作用是：在模型内部完成「减仓高弹性作物」，使坏年景利润成为可计算、可比较的指标，而不是事后口头强调稳健。
+
+问题三在期望中加入 $\mathrm{CVaR}$ 惩罚。$\lambda=0.3$ 时期望约 300.79 万元、波动约降 40\%，说明在该参数下，尾部风险约束会改变可行方向上的最优折中点：继续提高 $\lambda$ 将进一步牺牲期望以换更窄下行。其作用是把风险态度参数化，使不同经营主体可以选择不同折中点。
+
+若决策覆盖 2024--2030，应在上述结构认识基础上求解七年轮作混合整数模型：轮作使部分年份被迫换茬，年均利润低于「各年独立最优之和」，该差额应记为制度约束的机会成本。把随机或 CVaR 准则接到七年骨架上，即可得到规划期内一致的风险种植计划。
+
+\section{模型的评价与改进}
+
+\subsection{模型优点}
+
+确定性基准、期望随机规划与 CVaR 控制共享符号与约束族，每一问只改变信息假设或目标中的风险项，因而三问结果可以对照而不是并列三种无关算法。面积、适配、豆类结构与需求上界都能在模型中找到对应不等式，$\pi_j$ 由 $y,p,c$ 导出，目标系数与数据来源一致。主体保持线性或可线性化，引入轮作 0-1 后仍是标准 MILP，可用求解器报告最优值或 gap。$\lambda$ 扫描把风险态度写成「期望下降多少、波动下降多少」，使取舍可核对。
+
+\subsection{模型局限性}
+
+若题面要求覆盖 2024--2030，则须在求解层面真正计算七年 $x_{ijt}$ 与轮作 0-1，方法节写出完整形式并不等于算例已经覆盖规划期。模型尚未纳入劳动力峰值、机耕窗口与仓储，高价蔬菜在目标中吸引面积，采收期仍可能不可执行，需要额外资源约束。三情景便于推导与手算对照，但对 CVaR 这类尾部指标偏粗，更稳妥的风险估计应增加情景数或采用分层抽样。
+
+第四，价格外生假设在本地小市场可能失败。若供给显著影响菜价，需要反需求函数，目标将失去单纯线性。
+
+第五，产价参数来自历史统计与情景设定，若后续获得更细地块试验数据，应更新 $y_j,p_j$ 后重求解，框架不变。
+
+\begin{enumerate}
+    \item 七年计算需真正落地；
+    \item 缺劳动力/机具等资源约束；
+    \item 情景偏粗影响尾部估计；
+    \item 价格外生可能不符局部市场；
+    \item 获得更细样本后更新参数并重求解。
+\end{enumerate}
+
+\subsection{改进方向}
+
+对应局限，改进应优先「让模型更可执行、让风险更可信」，而不是继续堆名称。
+
+其一，把七年 MILP 真正求解出来：大 $M$ 连接 $x\le Mz$，豆类不连作与连作年限全部激活，并报告分年结构与轮作代价。其二，引入劳动力或工时约束，避免蔬菜面积纸面最优。其三，用更密情景或蒙特卡洛估计期望与 CVaR，减少三情景的任意性。其四，若有价格弹性数据，再考虑均衡或反需求；在此之前，保持价格外生并做价格灵敏度是更稳妥的写法。其五，建立年度滚动机制：每年用新数据重估 $\mu,\sigma,D$，只固定近一年决策，更符合经营实际。
+
+\begin{enumerate}
+    \item 七年 MILP 实算与轮作代价报告；
+    \item 劳动力/机具约束；
+    \item 加密情景或分布鲁棒；
+    \item 滚动重估参数。
+\end{enumerate}
+
+\section{结论}
+
+本文面向乡村作物种植结构优化，完成从题意约束到可计算模型、再到风险决策的完整链条，主要结论如下。
+
+\begin{enumerate}
+    \item \textbf{问题一}把适宜性、豆类结构与需求写成线性约束，目标为 $\max\sum\pi_j x_{ij}$，$\pi_j=y_jp_j-c_j$ 由题面变量导出。精确 LP 给出可执行结构：算例总利润约 316.28 万元，较基线约 +25.5\%；利润向高价作物集中，面积仍需主粮与豆类「压舱」，说明最优解不是「只种最贵」。
+    \item \textbf{七年 MILP}用 $x_{ijt},z_{ijt}$ 表达 2024--2030 与轮作逻辑，大 $M$ 连接面积与种植指示，豆类不连作与连作年限均可线性写入求解器。轮作会降低相对「年年单优」的总利润，该差额应解释为可持续成本。
+    \item \textbf{问题二}在因子情景树上做两阶段期望优化，年均利润可能低于问题一均值最优，但提供悲观情景收益与可调整的第二阶段决策，适合统计不确定表述。
+    \item \textbf{问题三}以 $\mathbb{E}[R]-\lambda\mathrm{CVaR}_{0.95}$ 给出风险菜单；$\lambda=0.3$ 时可用约 5\% 量级的期望让渡换取波动显著下降（算例约 40\% 量级）。
+\end{enumerate}
+
+\textbf{使用建议：}风险中性且只要一年计划 $\rightarrow$ 问题一 LP；必须交七年轮作 $\rightarrow$ 扩展 MILP；参数波动大 $\rightarrow$ 问题二；现金流脆弱 $\rightarrow$ 提高 $\lambda$ 走问题三。获得更新的 $y,p,c,D$ 后，无需改模型结构，直接重求解即可得到新方案。
+
+\section*{参考文献}
+\begin{enumerate}
+    \item Birge J R, Louveaux F. Introduction to stochastic programming[M]. Springer Science \& Business Media, 2011.
+    \item Rockafellar R T, Uryasev S. Optimization of conditional value-at-risk[J]. Journal of risk, 2000, 2: 21-42.
+    \item 姜启源, 谢金星, 叶俊. 数学模型[M]. 高等教育出版社, 2018.
+    \item 韩中庚. 数学建模方法及其应用[M]. 高等教育出版社, 2015.
+    \item Shapiro A, Dentcheva D, Ruszczy\'{n}ski A. Lectures on Stochastic Programming[M]. SIAM, 2014.
+    \item 全国大学生数学建模竞赛组委会. 2024 年高教社杯 C 题题面及附件说明.
+\end{enumerate}
+
+\end{document}

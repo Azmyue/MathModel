@@ -1,7 +1,7 @@
 # 国赛建模全文端到端工作流（怎么想 · 怎么做）
 
 > 来源：2024 国赛 C 题实战样张  
-> 样张：`/mnt/data20g/math-modeling/papers/2024-cumcm-c/paper.pdf`  
+> 样张：`papers/2024-cumcm-c/paper.pdf`  
 > 原则：**先钉交付物和硬约束，再写公式；L1 论证 → L2 填数 → L3 PDF。**
 
 ---

@@ -18,7 +18,8 @@
 | [`A2026_Huashu/`](A2026_Huashu/) | 2026 华数杯 A | 微构体导电渗流与混合介质成本优化 |
 | [`C2026_Huashu/`](C2026_Huashu/) | 2026 华数杯 C | 面向算电协同的多目标调度 |
 | [`CUMCM2026_D/`](CUMCM2026_D/) | 2026 国赛 D | 复杂电磁环境时频冲突检测与消解 |
-| [`skills/`](skills/) | 工作流 | 竞赛分工、论文模板、建模规范 |
+| [`papers/2024-cumcm-c/`](papers/2024-cumcm-c/) | 写稿样张 | 2024 国赛 C：L1 论证 → L2 求解 → L3 全文 |
+| [`skills/`](skills/) | 工作流 | 怎么写完整论文、进化、硬规则 |
 | [`bin/`](bin/) | 脚本 | `mma`、`tex_to_docx.py` |
 | [`wiki/`](wiki/) | 知识库 | 案例 / 概念 / 硬规则；由进化轮次写入 |
 
@@ -82,6 +83,35 @@ bash compile_check.sh          # 默认 cumcm-layout.tex
 ```
 
 已提交的 `paper/main.pdf`、`paper/paper.docx` 可直接阅读，不必先编译。
+
+---
+
+## 怎么写一篇完整论文
+
+指南已经在 `skills/` 里，按这个顺序读：
+
+| 顺序 | 文件 | 内容 |
+|------|------|------|
+| 1 | [`skills/math-modeling-contest/references/end-to-end-workflow.md`](skills/math-modeling-contest/references/end-to-end-workflow.md) | 怎么想、怎么做：L0 开工 → L1 论证 → L2 填数 → L3 PDF |
+| 2 | [`skills/math-modeling-contest/references/contest-runbook.md`](skills/math-modeling-contest/references/contest-runbook.md) | 接到题面后的可执行步骤 P1–P7 |
+| 3 | [`skills/math-modeling-contest/references/contest-paper-structure.md`](skills/math-modeling-contest/references/contest-paper-structure.md) | 国赛/美赛章节顺序、摘要数字清单、页数 |
+| 4 | [`skills/math-modeling-contest/references/thinking-patterns.md`](skills/math-modeling-contest/references/thinking-patterns.md) | 拆题思考：约束、信息集、主备模型 |
+| 5 | [`skills/paper-writing-templates/SKILL.md`](skills/paper-writing-templates/SKILL.md) | 国赛格式（边距、摘要页、Word 交稿）、图宽、三线表 |
+
+**一层一层写（不要先铺 20 页空壳）：**
+
+1. **L1 论证**：`L1-proof.md` — 重述、假设三件套、符号、分问模型；数字可写 `[待填]`
+2. **L2 填数**：附件 → 精确求解 → baseline / 灵敏度；摘要只报已算出的数
+3. **L3 排版**：`paper.tex` / `paper.docx`；`xelatex` 两遍，错误必须为 0
+
+**对照样张（完整一篇）：** [`papers/2024-cumcm-c/`](papers/2024-cumcm-c/)
+
+- 论证：`L1-proof.md`
+- 源码：`paper.tex`、`cumcm-2024c.tex`
+- 成品：`paper.pdf`、`paper.docx`
+- 流程说明：该目录 `README.md`、`DELIVERY-FINAL.md`
+
+排版短模板（只测版心/字体，不是全文）：`wiki/latex/cumcm-layout.tex`。
 
 ---
 
